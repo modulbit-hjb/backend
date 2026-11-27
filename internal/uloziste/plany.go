@@ -17,6 +17,9 @@ type UlozenaVeta struct {
 	ID string `json:"id"`
 	plan.Veta
 	TextPuvodni string `json:"text_puvodni"`
+	// Reakce: the patient's latest reaction (rozumim | nerozumim), nil if none.
+	Reakce    *string `json:"reakce"`
+	Nerozumim int     `json:"nerozumim"`
 }
 
 type UlozenyPlan struct {
@@ -54,14 +57,16 @@ func nactiPlan(ctx context.Context, q querier, pacientID, stavPlanu string) (*Ul
 		return nil, err
 	}
 	rows, err := q.Query(ctx, `
-		select id::text, oblast, poradi, coalesce(stav, ''), text, text_puvodni, jednodussi, zdroje, klic
-		from plan_veta where plan_id = $1 order by poradi`, p.ID)
+		select v.id::text, v.oblast, v.poradi, coalesce(v.stav, ''), v.text, v.text_puvodni, v.jednodussi, v.zdroje, v.klic,
+		       (select typ from reakce where plan_veta_id = v.id order by cas desc, id desc limit 1),
+		       (select count(*) from reakce where plan_veta_id = v.id and typ = 'nerozumim')
+		from plan_veta v where v.plan_id = $1 order by v.poradi`, p.ID)
 	if err != nil {
 		return nil, err
 	}
 	p.Vety, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (UlozenaVeta, error) {
 		var v UlozenaVeta
-		err := row.Scan(&v.ID, &v.Oblast, &v.Poradi, &v.Stav, &v.Text, &v.TextPuvodni, &v.Jednodussi, &v.Zdroje, &v.Klic)
+		err := row.Scan(&v.ID, &v.Oblast, &v.Poradi, &v.Stav, &v.Text, &v.TextPuvodni, &v.Jednodussi, &v.Zdroje, &v.Klic, &v.Reakce, &v.Nerozumim)
 		return v, err
 	})
 	return &p, err
@@ -168,15 +173,14 @@ func (u *Uloziste) Prepocitej(ctx context.Context, pacientID, kdo string) (Prepo
 
 // Schval approves a concept: the previous approved plan becomes nahrazeny
 // first (one approved plan per patient), then the concept becomes schvaleny.
-func (u *Uloziste) Schval(ctx context.Context, planID, schvalil string) error {
+func (u *Uloziste) Schval(ctx context.Context, planID, schvalil string) (pacientID string, err error) {
 	if strings.TrimSpace(schvalil) == "" {
-		return &ChybaVstupu{"schvalil is required"}
+		return "", &ChybaVstupu{"schvalil is required"}
 	}
 	if err := platneID(planID); err != nil {
-		return err
+		return "", err
 	}
-	return pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
-		var pacientID string
+	err = pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
 		if err := tx.QueryRow(ctx, `select pacient_id::text from plan where id = $1`, planID).Scan(&pacientID); errors.Is(err, pgx.ErrNoRows) {
 			return ErrNenalezen
 		} else if err != nil {
@@ -201,20 +205,21 @@ func (u *Uloziste) Schval(ctx context.Context, planID, schvalil string) error {
 		}
 		return audit(ctx, tx, pacientID, schvalil, "schvaleni", map[string]any{"plan": planID})
 	})
+	return pacientID, err
 }
 
 // UpravVetu changes the text of a sentence in a concept. text_puvodni and
 // zdroje stay, so the source stays traceable.
-func (u *Uloziste) UpravVetu(ctx context.Context, vetaID, text, kdo string) error {
+func (u *Uloziste) UpravVetu(ctx context.Context, vetaID, text, kdo string) (pacientID string, err error) {
 	text = strings.TrimSpace(text)
 	if text == "" {
-		return &ChybaVstupu{"text is required"}
+		return "", &ChybaVstupu{"text is required"}
 	}
 	if err := platneID(vetaID); err != nil {
-		return err
+		return "", err
 	}
-	return pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
-		var pacientID, stavPlanu, puvodni string
+	err = pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
+		var stavPlanu, puvodni string
 		err := tx.QueryRow(ctx, `
 			select p.pacient_id::text, p.stav, v.text from plan_veta v join plan p on p.id = v.plan_id
 			where v.id = $1 for update of p, v`, vetaID).Scan(&pacientID, &stavPlanu, &puvodni)
@@ -234,6 +239,7 @@ func (u *Uloziste) UpravVetu(ctx context.Context, vetaID, text, kdo string) erro
 		}
 		return audit(ctx, tx, pacientID, kdo, "uprava_vety", map[string]any{"veta": vetaID, "pred": puvodni, "po": text})
 	})
+	return pacientID, err
 }
 
 type PacientskaVeta struct {
@@ -242,6 +248,9 @@ type PacientskaVeta struct {
 	Stav       plan.StavVety `json:"stav,omitempty"`
 	Text       string        `json:"text"`
 	Jednodussi []string      `json:"jednodussi"`
+	// So the tablet can restore its state after a reload.
+	Reakce    *string `json:"reakce,omitempty"`
+	Nerozumim int     `json:"nerozumim"`
 }
 
 type PacientskyPlan struct {
@@ -286,7 +295,8 @@ func (u *Uloziste) PlanProPacienta(ctx context.Context, pacientID string) (*Paci
 			}
 			continue
 		}
-		out.Vety = append(out.Vety, PacientskaVeta{ID: v.ID, Oblast: v.Oblast, Stav: v.Stav, Text: v.Text, Jednodussi: v.Jednodussi})
+		out.Vety = append(out.Vety, PacientskaVeta{ID: v.ID, Oblast: v.Oblast, Stav: v.Stav, Text: v.Text,
+			Jednodussi: v.Jednodussi, Reakce: v.Reakce, Nerozumim: v.Nerozumim})
 	}
 	return out, nil
 }
