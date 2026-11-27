@@ -1,0 +1,190 @@
+# Pacient 002 (FIKT-002). Vygenerováno: go test ./internal/plan -run TestSnapshoty -update
+
+## 2026-11-23T13:00 – příjem k plánované operaci
+
+[jidlo_piti:stav] ano (O01)
+  Smíte jíst podle své diety: Racionální (běžná).
+    1> Smíte jíst. Máte běžnou stravu.
+    2> Smíte jíst běžnou stravu.
+[dieta:O01] ano (O01)
+  Máte dietu č. 3: Racionální (běžná). Běžná strava. Poslední jídlo nejpozději do půlnoci. Máte předepsanou běžnou nemocniční stravu bez zvláštního dietního omezení.
+    1> Máte dietu č. 3: Racionální (běžná). Běžná strava. Poslední jídlo nejpozději do půlnoci.
+    2> Máte běžnou stravu. Běžná strava. Poslední jídlo nejpozději do půlnoci.
+[mobilita:O02] ano (O02)
+  Můžete se volně pohybovat. Bez omezení.
+    1> Můžete chodit. Bez omezení.
+[leky:O03] ano (O03)
+  Lék Ramipril 5 mg (ústy): 1 tableta ráno. Dnes ráno užil doma. Zítra ráno NEUŽÍVAT. Je na: krevní tlak.
+    1> Lék Ramipril 5 mg (ústy): 1 tableta ráno. Dnes ráno užil doma. Zítra ráno NEUŽÍVAT.
+    2> Ramipril 5 mg: 1 tableta ráno. Dnes ráno užil doma. Zítra ráno NEUŽÍVAT.
+
+## 2026-11-23T16:30 – večer před operací, čas potvrzen
+
+[jidlo_piti:stav] ano (O01)
+  Smíte jíst podle své diety: Racionální (běžná).
+    1> Smíte jíst. Máte běžnou stravu.
+    2> Smíte jíst běžnou stravu.
+[jidlo_piti:O05] ne (O05)
+  Od půlnoci (v úterý 24. 11. od 0:00): Nejíst od půlnoci. Od 24:00 bez tuhé stravy. Tekutiny smí do 24. 11. do 5:00. Důvod: Operace v celkové anestezii.
+    1> Od půlnoci (v úterý 24. 11. od 0:00): Nejíst od půlnoci. Od 24:00 bez tuhé stravy. Tekutiny smí do 24. 11. do 5:00.
+[jidlo_piti:O07] ne (O07)
+  V úterý 24. 11. od 5:00: Nepít od 5:00. Do 5:00 smí pít čiré tekutiny — vodu nebo čaj bez mléka. Potom už nic, ani vodu, kromě doušku vody k ranním tabletám. Důvod: Operace v celkové anestezii.
+    1> V úterý 24. 11. od 5:00: Nepít od 5:00. Do 5:00 smí pít čiré tekutiny — vodu nebo čaj bez mléka. Potom už nic, ani vodu, kromě doušku vody k ranním tabletám.
+[dieta:O01] ano (O01)
+  Máte dietu č. 3: Racionální (běžná). Běžná strava. Poslední jídlo nejpozději do půlnoci. Máte předepsanou běžnou nemocniční stravu bez zvláštního dietního omezení.
+    1> Máte dietu č. 3: Racionální (běžná). Běžná strava. Poslední jídlo nejpozději do půlnoci.
+    2> Máte běžnou stravu. Běžná strava. Poslední jídlo nejpozději do půlnoci.
+[mobilita:O02] ano (O02)
+  Můžete se volně pohybovat. Bez omezení.
+    1> Můžete chodit. Bez omezení.
+[operace:U06] ano (U06)
+  Plánovaná operace tříselné kýly: připravuje se. Odvoz na sál: v úterý 24. 11. v 7:30.
+    1> Plánovaná operace tříselné kýly: na sál pojedete v úterý 24. 11. v 7:30.
+    2> Operace: na sál pojedete v úterý 24. 11. v 7:30.
+[priprava:U04] ano (U04)
+  Poučení chirurgem a informovaný souhlas: hotovo.
+    1> Souhlas: je hotovo.
+[priprava:O08] ano (O08)
+  V úterý 24. 11. od 6:30 nový lék Midazolam 7,5 mg (premedikace) (ústy): jednorázově zítra v 6:30 s douškem vody. Je na: zklidnění před operací.
+    1> V úterý 24. 11. od 6:30 nový lék Midazolam 7,5 mg (premedikace) (ústy): jednorázově zítra v 6:30 s douškem vody.
+    2> V úterý 24. 11. od 6:30 nový lék Midazolam 7,5 mg (premedikace): jednorázově zítra v 6:30 s douškem vody.
+[odbery:U02] ano (U02)
+  Odběr krve: hotovo.
+    1> Odběr: je hotovo.
+[ct_uzv:U03] ano (U03)
+  EKG: hotovo.
+[ct_uzv:U05] ano (U05)
+  Vyšetření anesteziologem: hotovo.
+[leky:O03] ano (O03)
+  Lék Ramipril 5 mg (ústy): 1 tableta ráno. Dnes ráno užil doma. Zítra ráno NEUŽÍVAT. Je na: krevní tlak.
+    1> Lék Ramipril 5 mg (ústy): 1 tableta ráno. Dnes ráno užil doma. Zítra ráno NEUŽÍVAT.
+    2> Ramipril 5 mg: 1 tableta ráno. Dnes ráno užil doma. Zítra ráno NEUŽÍVAT.
+[leky:O04] ano (O04)
+  Lék Metoprolol 50 mg (ústy): 1 tableta ráno. Užívat i v den operace — ráno v 6:00 s douškem vody. Je na: krevní tlak a srdeční rytmus.
+    1> Lék Metoprolol 50 mg (ústy): 1 tableta ráno. Užívat i v den operace — ráno v 6:00 s douškem vody.
+    2> Metoprolol 50 mg: 1 tableta ráno. Užívat i v den operace — ráno v 6:00 s douškem vody.
+[leky:O06] ne (O06)
+  Od půlnoci (v úterý 24. 11. od 0:00) bude lék Ramipril 5 mg (ústy) pozastavený. Ráno v den operace se podle anesteziologa podává, jen pokud je systolický tlak krve vyšší než 150 mmHg. Tlak změří sestra. Je na: krevní tlak.
+    1> Od půlnoci (v úterý 24. 11. od 0:00) bude lék Ramipril 5 mg (ústy) pozastavený. Ráno v den operace se podle anesteziologa podává, jen pokud je systolický tlak krve vyšší než 150 mmHg. Tlak změří sestra.
+[leky:O09] ano (O09)
+  Od 21:00 nový lék Zolpidem 10 mg (ústy): při potřebě na spaní, nejpozději ve 22:00. Je na: spánek před operací.
+    1> Od 21:00 nový lék Zolpidem 10 mg (ústy): při potřebě na spaní, nejpozději ve 22:00.
+    2> Od 21:00 nový lék Zolpidem 10 mg: při potřebě na spaní, nejpozději ve 22:00.
+[vysledky:V01] ano (V01)
+  Předoperační odběry: Bez překážek k operaci.
+[vysledky:V02] ano (V02)
+  EKG: výsledek je hotový. Vysvětlí Vám ho lékař.
+    1> EKG: výsledek Vám řekne lékař.
+
+## 2026-11-24T06:30 – ráno před operací, lačnění
+
+[jidlo_piti:stav] ne (O05, O07)
+  Teď nesmíte jíst. Platí víc pokynů najednou. Když si nejste jistí, zeptejte se sestry.
+    1> Teď nic nejezte. Pokynů je víc, zeptejte se sestry.
+    2> Nejezte. Zeptejte se sestry.
+[jidlo_piti:O05] ne (O05)
+  Nejíst od půlnoci. Od 24:00 bez tuhé stravy. Tekutiny smí do 24. 11. do 5:00. Důvod: Operace v celkové anestezii.
+    1> Nejíst od půlnoci. Od 24:00 bez tuhé stravy. Tekutiny smí do 24. 11. do 5:00.
+[jidlo_piti:O07] ne (O07)
+  Nepít od 5:00. Do 5:00 smí pít čiré tekutiny — vodu nebo čaj bez mléka. Potom už nic, ani vodu, kromě doušku vody k ranním tabletám. Důvod: Operace v celkové anestezii.
+    1> Nepít od 5:00. Do 5:00 smí pít čiré tekutiny — vodu nebo čaj bez mléka. Potom už nic, ani vodu, kromě doušku vody k ranním tabletám.
+[mobilita:O02] ano (O02)
+  Můžete se volně pohybovat. Bez omezení.
+    1> Můžete chodit. Bez omezení.
+[operace:U06] ano (U06)
+  Plánovaná operace tříselné kýly: připravuje se. Odvoz na sál: v 7:30.
+    1> Plánovaná operace tříselné kýly: na sál pojedete v 7:30.
+    2> Operace: na sál pojedete v 7:30.
+[priprava:U07] ano (U07)
+  Ranní příprava před operací: hotovo.
+    1> Příprava: je hotovo.
+[leky:O04] ano (O04)
+  Lék Metoprolol 50 mg (ústy): 1 tableta ráno. Užívat i v den operace — ráno v 6:00 s douškem vody. Je na: krevní tlak a srdeční rytmus.
+    1> Lék Metoprolol 50 mg (ústy): 1 tableta ráno. Užívat i v den operace — ráno v 6:00 s douškem vody.
+    2> Metoprolol 50 mg: 1 tableta ráno. Užívat i v den operace — ráno v 6:00 s douškem vody.
+[leky:O06] ne (O06)
+  Lék Ramipril 5 mg (ústy) je teď pozastavený. Ráno v den operace se podle anesteziologa podává, jen pokud je systolický tlak krve vyšší než 150 mmHg. Tlak změří sestra. Je na: krevní tlak.
+    1> Lék Ramipril 5 mg (ústy) je teď pozastavený. Ráno v den operace se podle anesteziologa podává, jen pokud je systolický tlak krve vyšší než 150 mmHg. Tlak změří sestra.
+    2> Lék Ramipril 5 mg teď nedostáváte. Ráno v den operace se podle anesteziologa podává, jen pokud je systolický tlak krve vyšší než 150 mmHg. Tlak změří sestra.
+[vysledky:V01] ano (V01)
+  Předoperační odběry: Bez překážek k operaci.
+[vysledky:V02] ano (V02)
+  EKG: výsledek je hotový. Vysvětlí Vám ho lékař.
+    1> EKG: výsledek Vám řekne lékař.
+
+## 2026-11-24T11:30 – po operaci, propuštění objednáno
+
+[jidlo_piti:stav] ne (O05, O07)
+  Teď nesmíte jíst. Platí víc pokynů najednou. Když si nejste jistí, zeptejte se sestry.
+    1> Teď nic nejezte. Pokynů je víc, zeptejte se sestry.
+    2> Nejezte. Zeptejte se sestry.
+[jidlo_piti:O05] ne (O05)
+  Nejíst od půlnoci. Od 24:00 bez tuhé stravy. Tekutiny smí do 24. 11. do 5:00. Důvod: Operace v celkové anestezii.
+    1> Nejíst od půlnoci. Od 24:00 bez tuhé stravy. Tekutiny smí do 24. 11. do 5:00.
+[jidlo_piti:O07] ne (O07)
+  Nepít od 5:00. Do 5:00 smí pít čiré tekutiny — vodu nebo čaj bez mléka. Potom už nic, ani vodu, kromě doušku vody k ranním tabletám. Důvod: Operace v celkové anestezii.
+    1> Nepít od 5:00. Do 5:00 smí pít čiré tekutiny — vodu nebo čaj bez mléka. Potom už nic, ani vodu, kromě doušku vody k ranním tabletám.
+[dieta:O12] ano (O12)
+  Od 12:00: Budete mít dietu č. 0S: Čajová. Od 12:00 smí pít čaj nebo vodu po doušcích. Momentálně máte povoleny pouze určené tekutiny, například čaj. Jiné nápoje nebo jídlo konzumujte až po souhlasu zdravotnického personálu.
+    1> Od 12:00: Budete mít dietu č. 0S: Čajová. Od 12:00 smí pít čaj nebo vodu po doušcích.
+    2> Od 12:00: Budete mít jen čaj. Od 12:00 smí pít čaj nebo vodu po doušcích.
+[dieta:O13] ano (O13)
+  Od 18:00: Budete mít dietu č. 3N: Nenadýmavá. Od večeře nenadýmavá strava — jen pokud mu odpoledne nebude zle a nebude zvracet. Jinak zůstává čajová. Dostáváte stravu s omezením potravin, které mohou způsobovat zvýšenou tvorbu plynů ve střevech.
+    1> Od 18:00: Budete mít dietu č. 3N: Nenadýmavá. Od večeře nenadýmavá strava — jen pokud mu odpoledne nebude zle a nebude zvracet. Jinak zůstává čajová.
+    2> Od 18:00: Budete mít stravu, která nenadýmá. Od večeře nenadýmavá strava — jen pokud mu odpoledne nebude zle a nebude zvracet. Jinak zůstává čajová.
+[mobilita:O10] ne (O10)
+  Zůstaňte ležet na lůžku. Sami nevstávejte. Po operaci ležet na lůžku. Sám nevstává.
+    1> Zůstaňte v posteli. Nevstávejte. Po operaci ležet na lůžku. Sám nevstává.
+    2> Ležte. Nevstávejte. Po operaci ležet na lůžku. Sám nevstává.
+[mobilita:O11] zeptat_se (O11)
+  Od 14:00: Před každým vstáním z lůžka zavolejte sestru. Od 14:00 smí vstát, poprvé jen se sestrou. Potom chodit, ale před každým vstáním zavolat sestru — do rána.
+    1> Od 14:00: Než vstanete, zavolejte sestru. Od 14:00 smí vstát, poprvé jen se sestrou. Potom chodit, ale před každým vstáním zavolat sestru — do rána.
+    2> Od 14:00: Sami nevstávejte. Zavolejte sestru. Od 14:00 smí vstát, poprvé jen se sestrou. Potom chodit, ale před každým vstáním zavolat sestru — do rána.
+[mobilita:U11] ano (U11)
+  První vstávání po operaci: objednáno. Čas: v 14:00.
+    1> První vstávání po operaci: bude v 14:00.
+    2> Vstávání: bude v 14:00.
+[operace:U06] ano (U06)
+  Plánovaná operace tříselné kýly: hotovo.
+    1> Operace: je hotovo.
+[operace:U09] ano (U09)
+  Návrat na oddělení: hotovo.
+    1> Přesun: je hotovo.
+[operace:U12] ano (U12)
+  Propuštění domů: objednáno. Přesný čas zatím nevíme.
+    1> Propuštění domů: bude, čas ještě nevíme.
+    2> Odchod domů: bude, čas ještě nevíme.
+[priprava:U07] ano (U07)
+  Ranní příprava před operací: hotovo.
+    1> Příprava: je hotovo.
+[priprava:U08] ano (U08)
+  Uložení cenností do trezoru: hotovo.
+    1> Cennosti: je hotovo.
+[leky:O15] ano (O15)
+  Nový lék Metamizol (Novalgin) 1 g (do žíly): 1 g při silnější bolesti navíc, nejdříve po 6 hodinách, nejvýše 4× za 24 hodin. Je na: bolest po operaci.
+    1> Nový lék Metamizol (Novalgin) 1 g (do žíly): 1 g při silnější bolesti navíc, nejdříve po 6 hodinách, nejvýše 4× za 24 hodin.
+    2> Nový lék Metamizol (Novalgin) 1 g: 1 g při silnější bolesti navíc, nejdříve po 6 hodinách, nejvýše 4× za 24 hodin.
+[leky:O04] ano (O04)
+  Lék Metoprolol 50 mg (ústy): 1 tableta ráno. Užívat i v den operace — ráno v 6:00 s douškem vody. Je na: krevní tlak a srdeční rytmus.
+    1> Lék Metoprolol 50 mg (ústy): 1 tableta ráno. Užívat i v den operace — ráno v 6:00 s douškem vody.
+    2> Metoprolol 50 mg: 1 tableta ráno. Užívat i v den operace — ráno v 6:00 s douškem vody.
+[leky:O06] ne (O06)
+  Lék Ramipril 5 mg (ústy) je teď pozastavený. Ráno v den operace se podle anesteziologa podává, jen pokud je systolický tlak krve vyšší než 150 mmHg. Tlak změří sestra. Je na: krevní tlak.
+    1> Lék Ramipril 5 mg (ústy) je teď pozastavený. Ráno v den operace se podle anesteziologa podává, jen pokud je systolický tlak krve vyšší než 150 mmHg. Tlak změří sestra.
+    2> Lék Ramipril 5 mg teď nedostáváte. Ráno v den operace se podle anesteziologa podává, jen pokud je systolický tlak krve vyšší než 150 mmHg. Tlak změří sestra.
+[leky:O14] ano (O14)
+  Od 12:00 nový lék Paracetamol 1 g (do žíly): 1 g pravidelně po 8 hodinách — ve 12:00, 20:00 a 4:00. Je na: bolest po operaci.
+    1> Od 12:00 nový lék Paracetamol 1 g (do žíly): 1 g pravidelně po 8 hodinách — ve 12:00, 20:00 a 4:00.
+    2> Od 12:00 nový lék Paracetamol 1 g: 1 g pravidelně po 8 hodinách — ve 12:00, 20:00 a 4:00.
+[leky:O16] ano (O16)
+  Ve středu 25. 11. od 7:00 lék Ramipril 5 mg (ústy): 1 tableta ráno. Znovu od zítřejšího rána, jen při systolickém tlaku nad 140 mmHg. Je na: krevní tlak.
+    1> Ve středu 25. 11. od 7:00 lék Ramipril 5 mg (ústy): 1 tableta ráno. Znovu od zítřejšího rána, jen při systolickém tlaku nad 140 mmHg.
+    2> Ve středu 25. 11. od 7:00 ramipril 5 mg: 1 tableta ráno. Znovu od zítřejšího rána, jen při systolickém tlaku nad 140 mmHg.
+[vysledky:V01] ano (V01)
+  Předoperační odběry: Bez překážek k operaci.
+[vysledky:V02] ano (V02)
+  EKG: výsledek je hotový. Vysvětlí Vám ho lékař.
+    1> EKG: výsledek Vám řekne lékař.
+[vysledky:U10] ano (U10)
+  Lékař Vám v 11:00 vysvětlil: operace proběhla bez komplikací; kýla zpevněna síťkou.
+    1> Lékař Vám řekl: operace proběhla bez komplikací; kýla zpevněna síťkou.

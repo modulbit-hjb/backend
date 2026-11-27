@@ -1,0 +1,93 @@
+# Pacient 005 (FIKT-005). Vygenerováno: go test ./internal/plan -run TestSnapshoty -update
+
+## 2026-11-23T07:00 – JIP po operaci, dieta neurčena
+
+[jidlo_piti:stav] zeptat_se (FIKT-005)
+  Zeptejte se sestry, jestli smíte jíst a pít.
+    1> Než budete jíst nebo pít, zeptejte se sestry.
+    2> Zeptejte se sestry, než se najíte.
+[odbery:U01] ano (U01)
+  Ranní kontrola na JIP: hotovo.
+    1> Kontrola: je hotovo.
+[leky:zadne] zeptat_se (FIKT-005)
+  Na své léky se zeptejte sestry.
+    1> Na léky se zeptejte sestry.
+
+## 2026-11-23T09:15 – překlad na standardní oddělení
+
+[jidlo_piti:stav] ano (O02)
+  Smíte jíst podle své diety: Tekutá chirurgická.
+    1> Smíte jíst. Máte tekutou stravu.
+    2> Smíte jíst tekutou stravu.
+[dieta:O02] ano (O02)
+  Máte dietu č. 0CH: Tekutá chirurgická. Pokračovat v příjmu stravy podle tolerance. Dostáváte tekutou stravu upravenou pro chirurgické pacienty. Její složení se liší od běžné tekuté diety.
+    1> Máte dietu č. 0CH: Tekutá chirurgická. Pokračovat v příjmu stravy podle tolerance.
+    2> Máte tekutou stravu. Pokračovat v příjmu stravy podle tolerance.
+[mobilita:O03] ano (O03)
+  Můžete chodit, ale jen s dohledem. Samostatná chůze s dohledem.
+    1> Choďte jen s doprovodem. Samostatná chůze s dohledem.
+[operace:U03] ano (U03)
+  Překlad na standardní oddělení: hotovo.
+    1> Přesun: je hotovo.
+[konzilia:U02] ano (U02)
+  Vizita na JIP: hotovo.
+    1> Vizita: je hotovo.
+[odbery:U01] ano (U01)
+  Ranní kontrola na JIP: hotovo.
+    1> Kontrola: je hotovo.
+[leky:zadne] zeptat_se (FIKT-005)
+  Na své léky se zeptejte sestry.
+    1> Na léky se zeptejte sestry.
+
+## 2026-11-23T20:00 – večer
+
+[jidlo_piti:stav] ano (O06)
+  Smíte jíst podle své diety: Bezezbytková.
+    1> Smíte jíst. Máte stravu s málo vlákninou.
+    2> Smíte jíst stravu s málo vlákninou.
+[dieta:O06] ano (O06)
+  Máte dietu č. 5: Bezezbytková. Rozšíření diety po klinickém zhodnocení, při toleranci příjmu a obnovené pasáži. Malé porce. Dostáváte stravu s omezením vlákniny a nestravitelných zbytků, aby se snížilo množství střevního obsahu.
+    1> Máte dietu č. 5: Bezezbytková. Rozšíření diety po klinickém zhodnocení, při toleranci příjmu a obnovené pasáži. Malé porce.
+    2> Máte stravu s málo vlákninou. Rozšíření diety po klinickém zhodnocení, při toleranci příjmu a obnovené pasáži. Malé porce.
+[dieta:U07] ano (U07)
+  Oběd: hotovo.
+[dieta:U11] ano (U11)
+  Večeře: hotovo.
+[mobilita:O03] ano (O03)
+  Můžete chodit, ale jen s dohledem. Samostatná chůze s dohledem.
+    1> Choďte jen s doprovodem. Samostatná chůze s dohledem.
+[mobilita:O07] ano (O07)
+  Mobilizace a dechová rehabilitace. Chůze po oddělení, postupně zvyšovat zátěž podle tolerance.
+[mobilita:U08] ano (U08)
+  Chůze a dechová rehabilitace: hotovo.
+    1> Vstávání: je hotovo.
+[operace:U03] ano (U03)
+  Překlad na standardní oddělení: hotovo.
+    1> Přesun: je hotovo.
+[konzilia:U02] ano (U02)
+  Vizita na JIP: hotovo.
+[konzilia:U06] ano (U06)
+  Zhodnocení lékařem: hotovo.
+[konzilia:U12] ano (U12)
+  Večerní zhodnocení: hotovo.
+[odbery:O04] ano (O04)
+  Kontrola střevní pasáže. Sledovat odchod plynů, stolici, nevolnost a toleranci stravy.
+[odbery:O08] ano (O08)
+  Pravidelné sledování. Kontrola fyziologických funkcí, bolesti, operačních ran, příjmu a vyprazdňování.
+[odbery:U01] ano (U01)
+  Ranní kontrola na JIP: hotovo.
+[odbery:U04] ano (U04)
+  Střevní pasáž: hotovo.
+[odbery:U05] ano (U05)
+  Kontrolní odběry: hotovo. Výsledek Vám vysvětlí lékař.
+    1> Kontrolní odběry: je hotovo, výsledek Vám řekne lékař.
+    2> Odběr: je hotovo, výsledek Vám řekne lékař.
+[odbery:U09] ano (U09)
+  Stolice: hotovo.
+[odbery:U10] ano (U10)
+  Kontrola sestrou: hotovo.
+[leky:zadne] zeptat_se (FIKT-005)
+  Na své léky se zeptejte sestry.
+    1> Na léky se zeptejte sestry.
+[vysledky:V01] ano (V01)
+  Kontrolní odběry: Uspokojivý pooperační průběh; zánětlivé parametry hodnotit v trendu.

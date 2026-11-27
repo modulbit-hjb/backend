@@ -1,0 +1,280 @@
+# Pacient 001 (FIKT-001). Vygenerováno: go test ./internal/plan -run TestSnapshoty -update
+
+## 2026-11-23T11:00 – ambulance, čeká na vyšetření
+
+[jidlo_piti:stav] ne (O01)
+  Teď nesmíte jíst.
+    1> Teď nic nejezte.
+    2> Nejezte.
+[jidlo_piti:O01] ne (O01)
+  Nic ústy. Nejíst, nepít — ani vodu. Platí do odvolání. Důvod: Podezření na neprůchodnost střeva; čekají ho vyšetření a možná operace.
+    1> Nic ústy. Nejíst, nepít — ani vodu. Platí do odvolání.
+[dieta:O02] nevime (O02)
+  Dietu Vám lékař zatím neurčil. Platí lačnění. Dieta bude určena až podle dalšího postupu.
+    1> Lékař Vám zatím neřekl, co smíte jíst. Platí lačnění. Dieta bude určena až podle dalšího postupu.
+[ct_uzv:U03] ano (U03)
+  RTG břicha vestoje a RTG hrudníku: naplánováno. Přesný čas zatím nevíme.
+    1> RTG břicha vestoje a RTG hrudníku: bude, čas ještě nevíme.
+[ct_uzv:U04] ano (U04)
+  Ultrazvuk břicha: objednáno. Přesný čas zatím nevíme.
+    1> Ultrazvuk břicha: bude, čas ještě nevíme.
+[leky:O05] ne (O05)
+  Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje. Naposledy: 22. 11. v 7:00 doma (dnes ráno kvůli zvracení neužil). Je na: krevní tlak.
+    1> Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje. Naposledy: 22. 11. v 7:00 doma (dnes ráno kvůli zvracení neužil).
+    2> Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje.
+    3> Lék Amlodipin 5 mg teď nedostáváte. Nic ústy. Krevní tlak se sleduje.
+[leky:O06] ne (O06)
+  Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří. Naposledy: 22. 11. v 18:00 doma (dnes ráno kvůli zvracení neužil). Je na: cukrovka.
+    1> Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří. Naposledy: 22. 11. v 18:00 doma (dnes ráno kvůli zvracení neužil).
+    2> Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří.
+    3> Lék Metformin 1000 mg teď nedostáváte. Nic ústy. Cukr v krvi se měří.
+[leky:O07] ne (O07)
+  Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy. Naposledy: 22. 11. v 21:00 doma. Je na: cholesterol.
+    1> Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy. Naposledy: 22. 11. v 21:00 doma.
+    2> Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy.
+    3> Lék Atorvastatin 20 mg teď nedostáváte. Nic ústy.
+
+## 2026-11-23T13:55 – příprava na CT s kontrastem
+
+[jidlo_piti:stav] ne (O01)
+  Teď nesmíte jíst.
+    1> Teď nic nejezte.
+    2> Nejezte.
+[jidlo_piti:O01] ne (O01)
+  Nic ústy. Nejíst, nepít — ani vodu. Platí do odvolání. Důvod: Podezření na neprůchodnost střeva; čekají ho vyšetření a možná operace.
+    1> Nic ústy. Nejíst, nepít — ani vodu. Platí do odvolání.
+[dieta:O02] nevime (O02)
+  Dietu Vám lékař zatím neurčil. Platí lačnění. Dieta bude určena až podle dalšího postupu.
+    1> Lékař Vám zatím neřekl, co smíte jíst. Platí lačnění. Dieta bude určena až podle dalšího postupu.
+[mobilita:O03] zeptat_se (O03)
+  Před každým vstáním z lůžka zavolejte sestru. Může chodit, ale před každým vstáním z lůžka zavolá sestru.
+    1> Než vstanete, zavolejte sestru. Může chodit, ale před každým vstáním z lůžka zavolá sestru.
+    2> Sami nevstávejte. Zavolejte sestru. Může chodit, ale před každým vstáním z lůžka zavolá sestru.
+[operace:U06] ano (U06)
+  Přijetí na standardní oddělení: hotovo.
+    1> Přesun: je hotovo.
+[konzilia:U08] ano (U08)
+  Interní konzilium u lůžka: objednáno. Přesný čas zatím nevíme.
+    1> Interní konzilium u lůžka: bude, čas ještě nevíme.
+    2> Vyšetření u dalšího lékaře: bude, čas ještě nevíme.
+[odbery:O10] ano (O10)
+  Glykemie každých 6 hodin, inzulin podle schématu. Sestra měří cukr v krvi z prstu; podle hodnoty podá inzulin pod kůži. Důvod: Cukrovka; tablety na cukrovku jsou pozastavené.
+    1> Glykemie každých 6 hodin, inzulin podle schématu. Sestra měří cukr v krvi z prstu; podle hodnoty podá inzulin pod kůži.
+[odbery:U02] ano (U02)
+  Zavedení kanyly a odběr krve: hotovo.
+    1> Odběr: je hotovo.
+[ct_uzv:U03] ano (U03)
+  RTG břicha vestoje a RTG hrudníku: hotovo. Výsledek Vám vysvětlí lékař.
+    1> RTG břicha vestoje a RTG hrudníku: je hotovo, výsledek Vám řekne lékař.
+[ct_uzv:U04] ne (U04)
+  Ultrazvuk břicha: zrušeno. Důvod: Rozšířené střevo s plyny by ultrazvuk zakrylo. CT ukáže přesněji, kde a proč je střevo neprůchodné.
+    1> Ultrazvuk břicha: zrušeno.
+    2> Ultrazvuk břicha: nebude.
+[ct_uzv:U05] ano (U05)
+  CT břicha a pánve s kontrastní látkou do žíly: připravuje se. Čas: v 14:15.
+    1> CT břicha a pánve s kontrastní látkou do žíly: bude v 14:15.
+[ct_uzv:U05:info] ano (U05)
+  Před CT Vám položíme několik otázek důležitých pro bezpečnost vyšetření. Odpovězte prosím co nejpřesněji.
+    1> Před CT se Vás zeptáme na pár otázek. Odpovězte prosím přesně.
+    2> Před CT se Vás na něco zeptáme.
+[ct_uzv:U05:kontrast] ano (U05)
+  Při vyšetření Vám může být do žíly podána kontrastní látka, díky které jsou některé struktury lépe viditelné. Při podání můžete krátce pocítit teplo nebo zvláštní chuť v ústech.
+    1> Do žíly Vám možná dají látku, aby bylo na snímcích víc vidět. Může Vám být chvíli teplo.
+    2> Možná dostanete do žíly látku pro lepší snímky.
+[ct_uzv:U07] ano (U07)
+  EKG u lůžka: hotovo.
+[leky:O08] ano (O08)
+  Nový lék Metamizol (Novalgin) 1 g (do žíly): při bolesti, nejvýše 4× za 24 hodin. Je na: bolest.
+    1> Nový lék Metamizol (Novalgin) 1 g (do žíly): při bolesti, nejvýše 4× za 24 hodin.
+    2> Nový lék Metamizol (Novalgin) 1 g: při bolesti, nejvýše 4× za 24 hodin.
+[leky:O09] ano (O09)
+  Nový lék Ondansetron 4 mg (do žíly): při nevolnosti, nejvýše 3× za 24 hodin. Je na: nevolnost.
+    1> Nový lék Ondansetron 4 mg (do žíly): při nevolnosti, nejvýše 3× za 24 hodin.
+    2> Nový lék Ondansetron 4 mg: při nevolnosti, nejvýše 3× za 24 hodin.
+[leky:O04] ano (O04)
+  Infuze: Plasmalyte 1000 ml do žíly. Kontinuálně, 1000 ml za 8 hodin, opakovat do odvolání.
+    1> Kapačka: Plasmalyte 1000 ml do žíly. Kontinuálně, 1000 ml za 8 hodin, opakovat do odvolání.
+[leky:O05] ne (O05)
+  Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje. Naposledy: 22. 11. v 7:00 doma (dnes ráno kvůli zvracení neužil). Je na: krevní tlak.
+    1> Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje. Naposledy: 22. 11. v 7:00 doma (dnes ráno kvůli zvracení neužil).
+    2> Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje.
+    3> Lék Amlodipin 5 mg teď nedostáváte. Nic ústy. Krevní tlak se sleduje.
+[leky:O06] ne (O06)
+  Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří. Naposledy: 22. 11. v 18:00 doma (dnes ráno kvůli zvracení neužil). Je na: cukrovka.
+    1> Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří. Naposledy: 22. 11. v 18:00 doma (dnes ráno kvůli zvracení neužil).
+    2> Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří.
+    3> Lék Metformin 1000 mg teď nedostáváte. Nic ústy. Cukr v krvi se měří.
+[leky:O07] ne (O07)
+  Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy. Naposledy: 22. 11. v 21:00 doma. Je na: cholesterol.
+    1> Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy. Naposledy: 22. 11. v 21:00 doma.
+    2> Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy.
+    3> Lék Atorvastatin 20 mg teď nedostáváte. Nic ústy.
+[vysledky:V01] ano (V01)
+  Krevní obraz a biochemie z ambulance: Známky zánětu a mírné dehydratace. Bez známek zánětu slinivky.
+[vysledky:V02] ano (V02)
+  Popis RTG břicha a hrudníku: výsledek je hotový. Vysvětlí Vám ho lékař.
+    1> Popis RTG břicha a hrudníku: výsledek Vám řekne lékař.
+
+## 2026-11-23T19:30 – příprava na akutní operaci
+
+[jidlo_piti:stav] ne (O01)
+  Teď nesmíte jíst.
+    1> Teď nic nejezte.
+    2> Nejezte.
+[jidlo_piti:O01] ne (O01)
+  Nic ústy. Nejíst, nepít — ani vodu. Platí do odvolání. Důvod: Podezření na neprůchodnost střeva; čekají ho vyšetření a možná operace.
+    1> Nic ústy. Nejíst, nepít — ani vodu. Platí do odvolání.
+[dieta:O02] nevime (O02)
+  Dietu Vám lékař zatím neurčil. Platí lačnění. Dieta bude určena až podle dalšího postupu.
+    1> Lékař Vám zatím neřekl, co smíte jíst. Platí lačnění. Dieta bude určena až podle dalšího postupu.
+[mobilita:O03] zeptat_se (O03)
+  Před každým vstáním z lůžka zavolejte sestru. Může chodit, ale před každým vstáním z lůžka zavolá sestru.
+    1> Než vstanete, zavolejte sestru. Může chodit, ale před každým vstáním z lůžka zavolá sestru.
+    2> Sami nevstávejte. Zavolejte sestru. Může chodit, ale před každým vstáním z lůžka zavolá sestru.
+[operace:U06] ano (U06)
+  Přijetí na standardní oddělení: hotovo.
+    1> Přesun: je hotovo.
+[operace:U11] ano (U11)
+  Akutní operace břicha: připravuje se. Odvoz na sál: v 20:15.
+    1> Akutní operace břicha: na sál pojedete v 20:15.
+    2> Operace: na sál pojedete v 20:15.
+[priprava:U10] ano (U10)
+  Informovaný souhlas s operací: hotovo.
+    1> Souhlas: je hotovo.
+[konzilia:U08] ano (U08)
+  Interní konzilium u lůžka: hotovo.
+    1> Vyšetření u dalšího lékaře: je hotovo.
+[odbery:O10] ano (O10)
+  Glykemie každých 6 hodin, inzulin podle schématu. Sestra měří cukr v krvi z prstu; podle hodnoty podá inzulin pod kůži. Důvod: Cukrovka; tablety na cukrovku jsou pozastavené.
+    1> Glykemie každých 6 hodin, inzulin podle schématu. Sestra měří cukr v krvi z prstu; podle hodnoty podá inzulin pod kůži.
+[odbery:U02] ano (U02)
+  Zavedení kanyly a odběr krve: hotovo.
+    1> Odběr: je hotovo.
+[ct_uzv:U03] ano (U03)
+  RTG břicha vestoje a RTG hrudníku: hotovo. Výsledek Vám vysvětlí lékař.
+    1> RTG břicha vestoje a RTG hrudníku: je hotovo, výsledek Vám řekne lékař.
+[ct_uzv:U04] ne (U04)
+  Ultrazvuk břicha: zrušeno. Důvod: Rozšířené střevo s plyny by ultrazvuk zakrylo. CT ukáže přesněji, kde a proč je střevo neprůchodné.
+    1> Ultrazvuk břicha: zrušeno.
+    2> Ultrazvuk břicha: nebude.
+[ct_uzv:U05] ano (U05)
+  CT břicha a pánve s kontrastní látkou do žíly: hotovo. Výsledek Vám vysvětlí lékař.
+    1> CT břicha a pánve s kontrastní látkou do žíly: je hotovo, výsledek Vám řekne lékař.
+[ct_uzv:U05:info] ano (U05)
+  CT vyšetření skončilo. Lékař se seznámí s výsledkem a vysvětlí Vám další postup. Pokud se necítíte dobře, ihned to sdělte personálu.
+    1> CT je hotové. Výsledek Vám řekne lékař. Když Vám není dobře, řekněte to.
+    2> CT je hotové. Když Vám není dobře, řekněte to.
+[ct_uzv:U07] ano (U07)
+  EKG u lůžka: hotovo.
+[leky:O08] ano (O08)
+  Nový lék Metamizol (Novalgin) 1 g (do žíly): při bolesti, nejvýše 4× za 24 hodin. Je na: bolest.
+    1> Nový lék Metamizol (Novalgin) 1 g (do žíly): při bolesti, nejvýše 4× za 24 hodin.
+    2> Nový lék Metamizol (Novalgin) 1 g: při bolesti, nejvýše 4× za 24 hodin.
+[leky:O09] ano (O09)
+  Nový lék Ondansetron 4 mg (do žíly): při nevolnosti, nejvýše 3× za 24 hodin. Je na: nevolnost.
+    1> Nový lék Ondansetron 4 mg (do žíly): při nevolnosti, nejvýše 3× za 24 hodin.
+    2> Nový lék Ondansetron 4 mg: při nevolnosti, nejvýše 3× za 24 hodin.
+[leky:O04] ano (O04)
+  Infuze: Plasmalyte 1000 ml do žíly. Kontinuálně, 1000 ml za 8 hodin, opakovat do odvolání.
+    1> Kapačka: Plasmalyte 1000 ml do žíly. Kontinuálně, 1000 ml za 8 hodin, opakovat do odvolání.
+[leky:O05] ne (O05)
+  Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje. Naposledy: 22. 11. v 7:00 doma (dnes ráno kvůli zvracení neužil). Je na: krevní tlak.
+    1> Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje. Naposledy: 22. 11. v 7:00 doma (dnes ráno kvůli zvracení neužil).
+    2> Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje.
+    3> Lék Amlodipin 5 mg teď nedostáváte. Nic ústy. Krevní tlak se sleduje.
+[leky:O06] ne (O06)
+  Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří. Naposledy: 22. 11. v 18:00 doma (dnes ráno kvůli zvracení neužil). Je na: cukrovka.
+    1> Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří. Naposledy: 22. 11. v 18:00 doma (dnes ráno kvůli zvracení neužil).
+    2> Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří.
+    3> Lék Metformin 1000 mg teď nedostáváte. Nic ústy. Cukr v krvi se měří.
+[leky:O07] ne (O07)
+  Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy. Naposledy: 22. 11. v 21:00 doma. Je na: cholesterol.
+    1> Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy. Naposledy: 22. 11. v 21:00 doma.
+    2> Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy.
+    3> Lék Atorvastatin 20 mg teď nedostáváte. Nic ústy.
+[vysledky:V01] ano (V01)
+  Krevní obraz a biochemie z ambulance: Známky zánětu a mírné dehydratace. Bez známek zánětu slinivky.
+[vysledky:V02] ano (V02)
+  Popis RTG břicha a hrudníku: výsledek je hotový. Vysvětlí Vám ho lékař.
+    1> Popis RTG břicha a hrudníku: výsledek Vám řekne lékař.
+[vysledky:V04] ano (V04)
+  EKG: výsledek je hotový. Vysvětlí Vám ho lékař.
+    1> EKG: výsledek Vám řekne lékař.
+[vysledky:U09] ano (U09)
+  Lékař Vám v 16:30 vysvětlil: tlusté střevo je neprůchodné; příčinou je krátký úsek na esovitém tračníku; nález by mohl být nádorem — ze samotného CT to nepoznáme, potvrdí to až operace a vyšetření odstraněné tkáně pod mikroskopem; nutnost akutní operace; operace z řezu, laparoskopie nyní není možná kvůli rozšíření střeva; nejpravděpodobněji odstranění postiženého úseku a dočasná stomie, kterou bude možné asi po 6 měsících zrušit a konce střeva napojit.
+    1> Lékař Vám řekl: tlusté střevo je neprůchodné; příčinou je krátký úsek na esovitém tračníku; nález by mohl být nádorem — ze samotného CT to nepoznáme, potvrdí to až operace a vyšetření odstraněné tkáně pod mikroskopem; nutnost akutní operace; operace z řezu, laparoskopie nyní není možná kvůli rozšíření střeva; nejpravděpodobněji odstranění postiženého úseku a dočasná stomie, kterou bude možné asi po 6 měsících zrušit a konce střeva napojit.
+
+## 2026-11-24T08:00 – ráno po operaci na JIP
+
+[jidlo_piti:stav] ne (O01, O14)
+  Teď nesmíte jíst. Platí víc pokynů najednou. Když si nejste jistí, zeptejte se sestry.
+    1> Teď nic nejezte. Pokynů je víc, zeptejte se sestry.
+    2> Nejezte. Zeptejte se sestry.
+[jidlo_piti:O01] ne (O01)
+  Nic ústy. Nejíst, nepít — ani vodu. Platí do odvolání. Důvod: Podezření na neprůchodnost střeva; čekají ho vyšetření a možná operace.
+    1> Nic ústy. Nejíst, nepít — ani vodu. Platí do odvolání.
+[jidlo_piti:O14] ne (O14)
+  Smí pít vodu a čaj. Smí pít vodu nebo čaj po doušcích. Jídlo zatím ne. Důvod: Po operaci střeva a se sondou do žaludku.
+    1> Smí pít vodu a čaj. Smí pít vodu nebo čaj po doušcích. Jídlo zatím ne.
+[dieta:O02] nevime (O02)
+  Dietu Vám lékař zatím neurčil. Platí lačnění. Dieta bude určena až podle dalšího postupu.
+    1> Lékař Vám zatím neřekl, co smíte jíst. Platí lačnění. Dieta bude určena až podle dalšího postupu.
+[mobilita:O11] ne (O11)
+  Zůstaňte ležet na lůžku. Sami nevstávejte. Po operaci jen na lůžku. Otáčení a polohování s pomocí sestry. Sám nevstává.
+    1> Zůstaňte v posteli. Nevstávejte. Po operaci jen na lůžku. Otáčení a polohování s pomocí sestry. Sám nevstává.
+    2> Ležte. Nevstávejte. Po operaci jen na lůžku. Otáčení a polohování s pomocí sestry. Sám nevstává.
+[konzilia:U15] nevime (U15)
+  Edukace o pomůckách a stomii: odloženo. Nový čas zatím nevíme.
+    1> Edukace o pomůckách a stomii: bude později, čas ještě nevíme.
+    2> Poučení: bude později, čas ještě nevíme.
+[odbery:O10] ano (O10)
+  Glykemie každých 6 hodin, inzulin podle schématu. Sestra měří cukr v krvi z prstu; podle hodnoty podá inzulin pod kůži. Důvod: Cukrovka; tablety na cukrovku jsou pozastavené.
+    1> Glykemie každých 6 hodin, inzulin podle schématu. Sestra měří cukr v krvi z prstu; podle hodnoty podá inzulin pod kůži.
+[odbery:U16] ano (U16)
+  Ranní odběry na JIP: hotovo.
+[leky:O09] ano (O09)
+  Nový lék Ondansetron 4 mg (do žíly): při nevolnosti, nejvýše 3× za 24 hodin. Je na: nevolnost.
+    1> Nový lék Ondansetron 4 mg (do žíly): při nevolnosti, nejvýše 3× za 24 hodin.
+    2> Nový lék Ondansetron 4 mg: při nevolnosti, nejvýše 3× za 24 hodin.
+[leky:O12] ano (O12)
+  Nový lék Analgetika pumpou do žíly, do žíly (CŽK): kontinuálně, rychlost upravuje sestra podle bolesti. Je na: bolest po operaci.
+    1> Nový lék Analgetika pumpou do žíly, do žíly (CŽK): kontinuálně, rychlost upravuje sestra podle bolesti.
+    2> Nový lék Analgetika pumpou do žíly: kontinuálně, rychlost upravuje sestra podle bolesti.
+[leky:O04] ano (O04)
+  Infuze: Plasmalyte 1000 ml do žíly. Kontinuálně, 1000 ml za 8 hodin, opakovat do odvolání.
+    1> Kapačka: Plasmalyte 1000 ml do žíly. Kontinuálně, 1000 ml za 8 hodin, opakovat do odvolání.
+[leky:O05] ne (O05)
+  Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje. Naposledy: 22. 11. v 7:00 doma (dnes ráno kvůli zvracení neužil). Je na: krevní tlak.
+    1> Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje. Naposledy: 22. 11. v 7:00 doma (dnes ráno kvůli zvracení neužil).
+    2> Lék Amlodipin 5 mg (ústy) je teď pozastavený. Nic ústy. Krevní tlak se sleduje.
+    3> Lék Amlodipin 5 mg teď nedostáváte. Nic ústy. Krevní tlak se sleduje.
+[leky:O06] ne (O06)
+  Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří. Naposledy: 22. 11. v 18:00 doma (dnes ráno kvůli zvracení neužil). Je na: cukrovka.
+    1> Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří. Naposledy: 22. 11. v 18:00 doma (dnes ráno kvůli zvracení neužil).
+    2> Lék Metformin 1000 mg (ústy) je teď pozastavený. Nic ústy. Cukr v krvi se měří.
+    3> Lék Metformin 1000 mg teď nedostáváte. Nic ústy. Cukr v krvi se měří.
+[leky:O07] ne (O07)
+  Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy. Naposledy: 22. 11. v 21:00 doma. Je na: cholesterol.
+    1> Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy. Naposledy: 22. 11. v 21:00 doma.
+    2> Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy.
+    3> Lék Atorvastatin 20 mg teď nedostáváte. Nic ústy.
+[leky:O13] ano (O13)
+  Od 20:00 nový lék Enoxaparin 0,4 ml (pod kůži): 1× denně ve 20:00. Je na: prevence krevních sraženin.
+    1> Od 20:00 nový lék Enoxaparin 0,4 ml (pod kůži): 1× denně ve 20:00.
+    2> Od 20:00 nový lék Enoxaparin 0,4 ml: 1× denně ve 20:00.
+[vysledky:V01] ano (V01)
+  Krevní obraz a biochemie z ambulance: Známky zánětu a mírné dehydratace. Bez známek zánětu slinivky.
+[vysledky:V02] ano (V02)
+  Popis RTG břicha a hrudníku: výsledek je hotový. Vysvětlí Vám ho lékař.
+    1> Popis RTG břicha a hrudníku: výsledek Vám řekne lékař.
+[vysledky:V04] ano (V04)
+  EKG: výsledek je hotový. Vysvětlí Vám ho lékař.
+    1> EKG: výsledek Vám řekne lékař.
+[vysledky:V06] ano (V06)
+  Ranní odběry na JIP: Očekávané hodnoty po operaci.
+[vysledky:U09] ano (U09)
+  Lékař Vám v pondělí 23. 11. v 16:30 vysvětlil: tlusté střevo je neprůchodné; příčinou je krátký úsek na esovitém tračníku; nález by mohl být nádorem — ze samotného CT to nepoznáme, potvrdí to až operace a vyšetření odstraněné tkáně pod mikroskopem; nutnost akutní operace; operace z řezu, laparoskopie nyní není možná kvůli rozšíření střeva; nejpravděpodobněji odstranění postiženého úseku a dočasná stomie, kterou bude možné asi po 6 měsících zrušit a konce střeva napojit.
+    1> Lékař Vám řekl: tlusté střevo je neprůchodné; příčinou je krátký úsek na esovitém tračníku; nález by mohl být nádorem — ze samotného CT to nepoznáme, potvrdí to až operace a vyšetření odstraněné tkáně pod mikroskopem; nutnost akutní operace; operace z řezu, laparoskopie nyní není možná kvůli rozšíření střeva; nejpravděpodobněji odstranění postiženého úseku a dočasná stomie, kterou bude možné asi po 6 měsících zrušit a konce střeva napojit.
+[vysledky:U17] ano (U17)
+  Lékař Vám v 7:30 vysvětlil: odstranění postiženého úseku tlustého střeva; střevo nebylo spojeno; vyvedena koncová kolostomie; tkáň odeslána na histologii.
+    1> Lékař Vám řekl: odstranění postiženého úseku tlustého střeva; střevo nebylo spojeno; vyvedena koncová kolostomie; tkáň odeslána na histologii.
