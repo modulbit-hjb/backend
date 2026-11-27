@@ -18,7 +18,7 @@ Tablet ukazuje jen plán, který sestra schválila, a potřebuje párovací kód
 ./scripts/tablet.sh FIKT-002 2026-11-23T21:00
 ```
 
-Posune simulovaný čas pacienta (nepovinné), schválí čekající plán a vypíše šestimístný kód platný 10 minut. Pro jiný okamžik ho stačí pustit znovu s jiným časem, tablet se sám obnoví (viz bod 6). Užitečné okamžiky jsou v `internal/plan/testdata/snapshoty/`, tam je i přesně to, co tablet v daný okamžik dostane.
+Posune simulovaný čas pacienta (nepovinné), schválí čekající plán a vypíše šestimístný kód platný 30 minut. Pro jiný okamžik ho stačí pustit znovu s jiným časem, tablet se sám obnoví (viz bod 6). Užitečné okamžiky jsou v `internal/plan/testdata/snapshoty/`, tam je i přesně to, co tablet v daný okamžik dostane.
 
 Po změně schématu (`db/schema.sql`) je potřeba databázi vytvořit znovu: `docker compose down -v`, `docker compose up -d --build`, `./scripts/seed.sh`.
 

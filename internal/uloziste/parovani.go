@@ -15,7 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-const PlatnostKodu = 10 * time.Minute
+const PlatnostKodu = 30 * time.Minute
 
 var ErrNeplatnyKod = errors.New("invalid, expired or used pairing code")
 

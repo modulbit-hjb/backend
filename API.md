@@ -163,7 +163,7 @@ Tělo volitelné: `{"kdo": "sestra Jana"}`. Archivace zruší všechna párován
 
 ### `POST /api/pacienti/{id}/parovaci-kod`
 
-Tělo volitelné: `{"kdo": "sestra Jana"}`. Vytvoří jednorázový šestimístný kód platný 10 minut. Předchozí nepoužité kódy pacienta tím přestanou platit. U archivovaného pacienta vrací 409.
+Tělo volitelné: `{"kdo": "sestra Jana"}`. Vytvoří jednorázový šestimístný kód platný 30 minut. Předchozí nepoužité kódy pacienta tím přestanou platit. U archivovaného pacienta vrací 409.
 
 ```json
 {"kod": "408677", "plati_do": "2026-11-27T21:33:04.912+01:00"}
