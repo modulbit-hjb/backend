@@ -70,7 +70,7 @@
   Ultrazvuk břicha: zrušeno. Důvod: Rozšířené střevo s plyny by ultrazvuk zakrylo. CT ukáže přesněji, kde a proč je střevo neprůchodné.
     1> Ultrazvuk břicha: zrušeno.
     2> Ultrazvuk břicha: nebude.
-[ct_uzv:U05] ano (U05)
+[ct_uzv:U05] ano (U05) cas=23.11. 14:15
   CT břicha a pánve s kontrastní látkou do žíly: připravuje se. Čas: v 14:15.
     1> CT břicha a pánve s kontrastní látkou do žíly: bude v 14:15.
 [ct_uzv:U05:info] ano (U05)
@@ -134,7 +134,7 @@
 [operace:U06] ano (U06)
   Přijetí na standardní oddělení: hotovo.
     1> Přesun: je hotovo.
-[operace:U11] ano (U11)
+[operace:U11] ano (U11) cas=23.11. 20:15
   Akutní operace břicha: připravuje se. Odvoz na sál: v 20:15.
     1> Akutní operace břicha: na sál pojedete v 20:15.
     2> Operace: na sál pojedete v 20:15.
@@ -258,7 +258,7 @@
     1> Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy. Naposledy: 22. 11. v 21:00 doma.
     2> Lék Atorvastatin 20 mg (ústy) je teď pozastavený. Nic ústy.
     3> Lék Atorvastatin 20 mg teď nedostáváte. Nic ústy.
-[leky:O13] ano (O13)
+[leky:O13] ano (O13) od=24.11. 20:00
   Od 20:00 nový lék Enoxaparin 0,4 ml (pod kůži): 1× denně ve 20:00. Je na: prevence krevních sraženin.
     1> Od 20:00 nový lék Enoxaparin 0,4 ml (pod kůži): 1× denně ve 20:00.
     2> Od 20:00 nový lék Enoxaparin 0,4 ml: 1× denně ve 20:00.

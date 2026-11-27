@@ -54,7 +54,14 @@ func TestSnapshoty(t *testing.T) {
 				_, p := sestav(t, k, at(t, m[0]))
 				fmt.Fprintf(&b, "\n## %s – %s\n\n", m[0], m[1])
 				for _, v := range p.Vety {
-					fmt.Fprintf(&b, "[%s] %s (%s)\n  %s\n", v.Klic, v.Stav, strings.Join(v.Zdroje, ", "), v.Text)
+					fmt.Fprintf(&b, "[%s] %s (%s)", v.Klic, v.Stav, strings.Join(v.Zdroje, ", "))
+					if v.Cas != nil {
+						fmt.Fprintf(&b, " cas=%s", v.Cas.In(prague).Format("2.1. 15:04"))
+					}
+					if v.Od != nil {
+						fmt.Fprintf(&b, " od=%s", v.Od.In(prague).Format("2.1. 15:04"))
+					}
+					fmt.Fprintf(&b, "\n  %s\n", v.Text)
 					for i, j := range v.Jednodussi {
 						fmt.Fprintf(&b, "    %d> %s\n", i+1, j)
 					}

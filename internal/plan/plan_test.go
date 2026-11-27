@@ -156,6 +156,7 @@ func TestInvarianty(t *testing.T) {
 					}
 				}
 				kontrolujVarianty(t, where, s, v)
+				kontrolujCas(t, where, s, v)
 				if v.Klic == "jidlo_piti:stav" {
 					stavJidla = append(stavJidla, v)
 				}
@@ -251,6 +252,61 @@ func TestZvazovanaOperaceBezOrdinace(t *testing.T) {
 		if !strings.Contains(strings.ToLower(j), "nejezte a nepijte") {
 			t.Errorf("simpler variant dropped the fasting instruction: %q", j)
 		}
+	}
+}
+
+// cas and od come from the card (a confirmed event time, the start of an
+// ordinance not yet in effect) and the text states the same time.
+func kontrolujCas(t *testing.T, where string, s *stav.Stav, v Veta) {
+	t.Helper()
+	if v.Cas != nil {
+		ok := slices.ContainsFunc(s.Udalosti, func(u stav.Udalost) bool {
+			return slices.Contains(v.Zdroje, u.ID) && u.PotvrzenyCas != nil && u.PotvrzenyCas.Equal(*v.Cas)
+		})
+		if !ok || !ZminujeCas(v.Text, *v.Cas) {
+			t.Errorf("%s: cas %s not a confirmed event time stated in %q", where, v.Cas, v.Text)
+		}
+	}
+	if v.Od != nil {
+		ok := slices.ContainsFunc(s.Ordinace, func(o stav.Ordinace) bool {
+			return slices.Contains(v.Zdroje, o.ID) && o.Faze == stav.Nadchazejici && o.PlatnostOd.Equal(*v.Od)
+		})
+		if !ok || !ZminujeCas(v.Text, *v.Od) {
+			t.Errorf("%s: od %s not the start of an upcoming ordinance stated in %q", where, v.Od, v.Text)
+		}
+	}
+}
+
+func TestZminujeCas(t *testing.T) {
+	t730 := at(t, "2026-11-24T07:30")
+	for text, want := range map[string]bool{
+		"Odvoz na sál: v 7:30.": true,
+		"Čas: v 17:30.":         false,
+		"7:30":                  true,
+		"v 7:305":               false,
+		"Přesný čas nevíme.":    false,
+	} {
+		if got := ZminujeCas(text, t730); got != want {
+			t.Errorf("ZminujeCas(%q) = %v", text, got)
+		}
+	}
+	if !ZminujeCas("Od půlnoci (v úterý 24. 11. od 0:00): …", at(t, "2026-11-24T00:00")) {
+		t.Error("midnight")
+	}
+}
+
+func TestCasUdalostiJenPotvrzeny(t *testing.T) {
+	k, _ := nacti(t, "002") // U06 time confirmed at 16:30
+	_, p := sestav(t, k, at(t, "2026-11-23T16:29"))
+	if v := veta(p, "operace:U06"); v == nil || v.Cas != nil {
+		t.Errorf("16:29: want no cas, got %+v", v)
+	}
+	_, p = sestav(t, k, at(t, "2026-11-23T16:30"))
+	if v := veta(p, "operace:U06"); v == nil || v.Cas == nil || !v.Cas.Equal(at(t, "2026-11-24T07:30")) {
+		t.Errorf("16:30: want cas 7:30, got %+v", v)
+	}
+	if v := veta(p, "jidlo_piti:O05"); v == nil || v.Od == nil || !v.Od.Equal(at(t, "2026-11-24T00:00")) {
+		t.Errorf("fasting from midnight: want od, got %+v", v)
 	}
 }
 

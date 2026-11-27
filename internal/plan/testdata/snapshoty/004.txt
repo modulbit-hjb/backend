@@ -32,7 +32,7 @@
 [mobilita:O02] ano (O02)
   Můžete se volně pohybovat. Bez omezení. Při chůzi nosit brýle a pevnou obuv.
     1> Můžete chodit. Bez omezení. Při chůzi nosit brýle a pevnou obuv.
-[ct_uzv:U07] ano (U07)
+[ct_uzv:U07] ano (U07) cas=24.11. 13:00
   ERCP — endoskopické vyšetření žlučovodu: připravuje se. Čas: v 13:00.
     1> ERCP — endoskopické vyšetření žlučovodu: bude v 13:00.
 [leky:O04] ano (O04)
@@ -69,7 +69,7 @@
   Zůstaňte ležet na lůžku. Sami nevstávejte. Po výkonu 2 hodiny ležet. Sama nevstává.
     1> Zůstaňte v posteli. Nevstávejte. Po výkonu 2 hodiny ležet. Sama nevstává.
     2> Ležte. Nevstávejte. Po výkonu 2 hodiny ležet. Sama nevstává.
-[mobilita:O09] zeptat_se (O09)
+[mobilita:O09] zeptat_se (O09) od=24.11. 16:15
   Od 16:15: Před každým vstáním z lůžka zavolejte sestru. Od 16:15 smí vstát, ale vždy nejdřív zavolá sestru — do zítřejšího rána.
     1> Od 16:15: Než vstanete, zavolejte sestru. Od 16:15 smí vstát, ale vždy nejdřív zavolá sestru — do zítřejšího rána.
     2> Od 16:15: Sami nevstávejte. Zavolejte sestru. Od 16:15 smí vstát, ale vždy nejdřív zavolá sestru — do zítřejšího rána.
@@ -78,7 +78,7 @@
 [operace:U11] nevime (U11)
   Operace žlučníku: ještě nevíme, jestli bude.
     1> Operace: ještě nevíme, jestli bude.
-[odbery:U10] ano (U10)
+[odbery:U10] ano (U10) cas=24.11. 20:00
   Kontrolní odběr po ERCP: objednáno. Čas: v 20:00.
     1> Kontrolní odběr po ERCP: bude v 20:00.
 [ct_uzv:U07] ano (U07)
