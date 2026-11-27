@@ -61,7 +61,13 @@ func TestSnapshoty(t *testing.T) {
 					if v.Od != nil {
 						fmt.Fprintf(&b, " od=%s", v.Od.In(prague).Format("2.1. 15:04"))
 					}
+					if v.Do != nil {
+						fmt.Fprintf(&b, " do=%s", v.Do.In(prague).Format("2.1. 15:04"))
+					}
 					fmt.Fprintf(&b, "\n  %s\n", v.Text)
+					if pole := polaVety(v); pole != "" {
+						fmt.Fprintf(&b, "    · %s\n", pole)
+					}
 					for i, j := range v.Jednodussi {
 						fmt.Fprintf(&b, "    %d> %s\n", i+1, j)
 					}
@@ -88,6 +94,28 @@ func TestSnapshoty(t *testing.T) {
 			}
 		})
 	}
+}
+
+// polaVety lists the structured card fields of a sentence on one line.
+func polaVety(v Veta) string {
+	var out []string
+	add := func(k string, s *string) {
+		if s != nil {
+			out = append(out, k+"="+*s)
+		}
+	}
+	add("nazev", v.Nazev)
+	add("duvod", v.Duvod)
+	if l := v.Lek; l != nil {
+		add("cesta", l.Cesta)
+		add("davkovani", l.Davkovani)
+		add("ucel", l.Ucel)
+		add("duvod_stavu", l.DuvodStavu)
+		if l.Novy {
+			out = append(out, "novy")
+		}
+	}
+	return strings.Join(out, " | ")
 }
 
 // prvniRozdil shows the first differing line with a little context.

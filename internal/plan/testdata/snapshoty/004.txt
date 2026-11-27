@@ -8,9 +8,11 @@
     2> Zeptejte se sestry, než se najíte.
 [odbery:U02] ano (U02)
   Odběr krve: hotovo.
+    · nazev=Odběr krve
     1> Odběr: je hotovo.
 [ct_uzv:U04] ano (U04)
   Ultrazvuk břicha: objednáno. Přesný čas zatím nevíme.
+    · nazev=Ultrazvuk břicha
     1> Ultrazvuk břicha: bude, čas ještě nevíme.
     2> Vyšetření: bude, čas ještě nevíme.
 [leky:zadne] zeptat_se (FIKT-004)
@@ -25,32 +27,40 @@
     2> Nejezte. Zeptejte se sestry.
 [jidlo_piti:O05] ne (O05)
   Nejíst od půlnoci. Od 24:00 nic k jídlu. Důvod: Zítra endoskopické vyšetření v sedaci.
+    · nazev=Nejíst od půlnoci | duvod=Zítra endoskopické vyšetření v sedaci.
     1> Nejíst od půlnoci. Od 24:00 nic k jídlu.
 [jidlo_piti:O06] ne (O06)
   Nepít od 5:00. Do 5:00 smí pít vodu nebo čaj bez mléka. Potom nic, kromě doušku vody k ranní tabletě. Důvod: Endoskopické vyšetření v sedaci.
+    · nazev=Nepít od 5:00 | duvod=Endoskopické vyšetření v sedaci.
     1> Nepít od 5:00. Do 5:00 smí pít vodu nebo čaj bez mléka. Potom nic, kromě doušku vody k ranní tabletě.
-[mobilita:O02] ano (O02)
-  Můžete se volně pohybovat. Bez omezení. Při chůzi nosit brýle a pevnou obuv.
-    1> Můžete chodit. Bez omezení. Při chůzi nosit brýle a pevnou obuv.
+[mobilita:O02] ano (O02) do=24.11. 12:40
+  Můžete se volně pohybovat. Bez omezení. Při chůzi nosit brýle a pevnou obuv. Platí do 12:40.
+    1> Můžete chodit. Bez omezení. Při chůzi nosit brýle a pevnou obuv. Platí do 12:40.
 [ct_uzv:U07] ano (U07) cas=24.11. 13:00
   ERCP — endoskopické vyšetření žlučovodu: připravuje se. Čas: v 13:00.
+    · nazev=ERCP — endoskopické vyšetření žlučovodu
     1> ERCP — endoskopické vyšetření žlučovodu: bude v 13:00.
 [leky:O04] ano (O04)
   Lék Bisoprolol 5 mg (ústy): 1 tableta ráno. Užívat i v den výkonu — ráno v 6:00 s douškem vody. Je na: srdeční rytmus a krevní tlak.
+    · nazev=Bisoprolol 5 mg | cesta=ústy | davkovani=1 tableta ráno | ucel=srdeční rytmus a krevní tlak | duvod_stavu=Užívat i v den výkonu — ráno v 6:00 s douškem vody.
     1> Lék Bisoprolol 5 mg (ústy): 1 tableta ráno. Užívat i v den výkonu — ráno v 6:00 s douškem vody.
     2> Bisoprolol 5 mg: 1 tableta ráno. Užívat i v den výkonu — ráno v 6:00 s douškem vody.
 [leky:O07] ano (O07)
   Infuze: Plasmalyte 1000 ml do žíly. 1000 ml za 10 hodin.
+    · nazev=Plasmalyte 1000 ml do žíly
     1> Kapačka: Plasmalyte 1000 ml do žíly. 1000 ml za 10 hodin.
 [leky:O03] ne (O03)
   Lék Apixaban (Eliquis) 5 mg (ústy) je teď pozastavený. Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu. Naposledy: 22. 11. v 8:00 doma (večerní dávku 22. 11. vynechala, protože jí bylo zle). Je na: ředění krve kvůli nepravidelnému rytmu.
+    · nazev=Apixaban (Eliquis) 5 mg | cesta=ústy | ucel=ředění krve kvůli nepravidelnému rytmu | duvod_stavu=Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu.
     1> Lék Apixaban (Eliquis) 5 mg (ústy) je teď pozastavený. Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu. Naposledy: 22. 11. v 8:00 doma (večerní dávku 22. 11. vynechala, protože jí bylo zle).
     2> Lék Apixaban (Eliquis) 5 mg (ústy) je teď pozastavený. Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu.
     3> Lék Apixaban (Eliquis) 5 mg teď nedostáváte. Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu.
 [vysledky:V01] ano (V01)
   Odběry při přijetí: Známky ucpání vývodu žluči. Slinivka v pořádku. Žlučník nezvětšen a bez známek zánětu.
+    · nazev=Odběry při přijetí
 [vysledky:V02] ano (V02)
   Popis ultrazvuku břicha: výsledek je hotový. Vysvětlí Vám ho lékař.
+    · nazev=Popis ultrazvuku břicha
     1> Popis ultrazvuku břicha: výsledek Vám řekne lékař.
 
 ## 2026-11-24T15:00 – po ERCP, operace žlučníku se zvažuje
@@ -61,44 +71,55 @@
     2> Nejezte. Zeptejte se sestry.
 [jidlo_piti:O05] ne (O05)
   Nejíst od půlnoci. Od 24:00 nic k jídlu. Důvod: Zítra endoskopické vyšetření v sedaci.
+    · nazev=Nejíst od půlnoci | duvod=Zítra endoskopické vyšetření v sedaci.
     1> Nejíst od půlnoci. Od 24:00 nic k jídlu.
 [jidlo_piti:O06] ne (O06)
   Nepít od 5:00. Do 5:00 smí pít vodu nebo čaj bez mléka. Potom nic, kromě doušku vody k ranní tabletě. Důvod: Endoskopické vyšetření v sedaci.
+    · nazev=Nepít od 5:00 | duvod=Endoskopické vyšetření v sedaci.
     1> Nepít od 5:00. Do 5:00 smí pít vodu nebo čaj bez mléka. Potom nic, kromě doušku vody k ranní tabletě.
-[mobilita:O08] ne (O08)
-  Zůstaňte ležet na lůžku. Sami nevstávejte. Po výkonu 2 hodiny ležet. Sama nevstává.
-    1> Zůstaňte v posteli. Nevstávejte. Po výkonu 2 hodiny ležet. Sama nevstává.
-    2> Ležte. Nevstávejte. Po výkonu 2 hodiny ležet. Sama nevstává.
+[mobilita:O08] ne (O08) do=24.11. 16:15
+  Zůstaňte ležet na lůžku. Sami nevstávejte. Po výkonu 2 hodiny ležet. Sama nevstává. Platí do 16:15.
+    1> Zůstaňte v posteli. Nevstávejte. Po výkonu 2 hodiny ležet. Sama nevstává. Platí do 16:15.
+    2> Ležte. Nevstávejte. Po výkonu 2 hodiny ležet. Sama nevstává. Platí do 16:15.
 [mobilita:O09] zeptat_se (O09) od=24.11. 16:15
   Od 16:15: Před každým vstáním z lůžka zavolejte sestru. Od 16:15 smí vstát, ale vždy nejdřív zavolá sestru — do zítřejšího rána.
     1> Od 16:15: Než vstanete, zavolejte sestru. Od 16:15 smí vstát, ale vždy nejdřív zavolá sestru — do zítřejšího rána.
     2> Od 16:15: Sami nevstávejte. Zavolejte sestru. Od 16:15 smí vstát, ale vždy nejdřív zavolá sestru — do zítřejšího rána.
 [operace:U08] ano (U08)
   Návrat na oddělení: hotovo.
+    · nazev=Návrat na oddělení
 [operace:U11] nevime (U11)
   Operace žlučníku: ještě nevíme, jestli bude.
+    · nazev=Operace žlučníku
     1> Operace: ještě nevíme, jestli bude.
 [odbery:U10] ano (U10) cas=24.11. 20:00
   Kontrolní odběr po ERCP: objednáno. Čas: v 20:00.
+    · nazev=Kontrolní odběr po ERCP
     1> Kontrolní odběr po ERCP: bude v 20:00.
 [ct_uzv:U07] ano (U07)
   ERCP — endoskopické vyšetření žlučovodu: hotovo.
+    · nazev=ERCP — endoskopické vyšetření žlučovodu
 [leky:O04] ano (O04)
   Lék Bisoprolol 5 mg (ústy): 1 tableta ráno. Užívat i v den výkonu — ráno v 6:00 s douškem vody. Je na: srdeční rytmus a krevní tlak.
+    · nazev=Bisoprolol 5 mg | cesta=ústy | davkovani=1 tableta ráno | ucel=srdeční rytmus a krevní tlak | duvod_stavu=Užívat i v den výkonu — ráno v 6:00 s douškem vody.
     1> Lék Bisoprolol 5 mg (ústy): 1 tableta ráno. Užívat i v den výkonu — ráno v 6:00 s douškem vody.
     2> Bisoprolol 5 mg: 1 tableta ráno. Užívat i v den výkonu — ráno v 6:00 s douškem vody.
 [leky:O07] ano (O07)
   Infuze: Plasmalyte 1000 ml do žíly. 1000 ml za 10 hodin.
+    · nazev=Plasmalyte 1000 ml do žíly
     1> Kapačka: Plasmalyte 1000 ml do žíly. 1000 ml za 10 hodin.
 [leky:O03] ne (O03)
   Lék Apixaban (Eliquis) 5 mg (ústy) je teď pozastavený. Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu. Naposledy: 22. 11. v 8:00 doma (večerní dávku 22. 11. vynechala, protože jí bylo zle). Je na: ředění krve kvůli nepravidelnému rytmu.
+    · nazev=Apixaban (Eliquis) 5 mg | cesta=ústy | ucel=ředění krve kvůli nepravidelnému rytmu | duvod_stavu=Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu.
     1> Lék Apixaban (Eliquis) 5 mg (ústy) je teď pozastavený. Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu. Naposledy: 22. 11. v 8:00 doma (večerní dávku 22. 11. vynechala, protože jí bylo zle).
     2> Lék Apixaban (Eliquis) 5 mg (ústy) je teď pozastavený. Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu.
     3> Lék Apixaban (Eliquis) 5 mg teď nedostáváte. Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu.
 [vysledky:V01] ano (V01)
   Odběry při přijetí: Známky ucpání vývodu žluči. Slinivka v pořádku. Žlučník nezvětšen a bez známek zánětu.
+    · nazev=Odběry při přijetí
 [vysledky:V02] ano (V02)
   Popis ultrazvuku břicha: výsledek je hotový. Vysvětlí Vám ho lékař.
+    · nazev=Popis ultrazvuku břicha
     1> Popis ultrazvuku břicha: výsledek Vám řekne lékař.
 [vysledky:U09] ano (U09)
   Lékař Vám v 14:40 vysvětlil: kámen ze žlučovodu odstraněn; vývod žlučovodu nastřižen; večer kontrolní odběr krve; o operaci žlučníku se rozhodne později.

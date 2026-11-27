@@ -79,7 +79,7 @@ export const vzato = (vetaId, ano) => api(`/pacient/vety/${vetaId}/vzato`, { met
 2. Kód přijde buď v URL z QR kódu (`?kod=408677`), nebo ho pacient napíše. Pak `sparuj(kod)`; vrátí totéž co `ja()`. Kód z URL po použití smaž (`history.replaceState`).
 3. Chyby: 400 = špatný, prošlý nebo použitý kód („Kód neplatí, požádejte sestru o nový“), 429 = moc pokusů, chvíli počkat.
 
-`ja()` vrací `{jmeno, pokoj, sim_cas}`. **`sim_cas` je „teď“ pro celou aplikaci:** celý pobyt je simulovaný, takže den/noc, „dnes“ a „zítra“ ber z `sim_cas`, ne z hodin tabletu (`new Date()`). Mění se, když porota posune čas; přijde to jako událost `plan` (bod 6), pak načti znovu i `ja()`.
+`ja()` vrací `{jmeno, pokoj, sim_cas}`. **`sim_cas` je „teď“ pro celou aplikaci:** celý pobyt je simulovaný, takže den/noc, „dnes“ a „zítra“ ber z `sim_cas`, ne z hodin tabletu (`new Date()`). Mění se, když porota posune čas; přijde to jako událost `plan` (bod 6). Aktuální `sim_cas` je i v odpovědi `plan()`, takže `ja()` znovu načítat netřeba.
 
 ## 5. Plán → obrazovky
 
@@ -91,6 +91,10 @@ export const vzato = (vetaId, ano) => api(`/pacient/vety/${vetaId}/vzato`, { met
 | `stav` | `ano` (zeleně: smíte / berte / proběhne), `ne` (červeně: nesmíte / neberte / nebude), `nevime` a `zeptat_se` (neutrálně: zeptejte se sestry). U `zmena` chybí. |
 | `cas` | kdy událost proběhne (jen potvrzený čas), jinak `null` |
 | `od` | odkdy platí pokyn, který ještě nezačal, jinak `null` (= platí teď) |
+| `do` | dokdy pokyn platí (ne u lačnění), jinak `null` |
+| `zdroje` | id údajů z karty (`O09`, `U06`), pro „odkud to je“ |
+| `nazev`, `duvod` | název a důvod z karty, doslova; jen když je text věty obsahuje, jinak `null` |
+| `lek` | u léku `{cesta, davkovani, ucel, duvod_stavu, novy}`, každé pole jen když je v textu |
 | `jednodussi` | varianty pro „Nerozumím“ |
 | `reakce`, `nerozumim` | co už pacient u věty stiskl, pro obarvení po obnovení stránky |
 | `vzato` | jen u léku, který jde odškrtnout: `true` vzato dnes / `false` ještě ne; jinak `null` (bez kolečka) |
@@ -124,10 +128,10 @@ export const kdy = (iso) => (iso ? fmt.format(new Date(iso)) : null); // „úte
 
 Jak to sedí na současné obrazovky (data z `src/pacient.js`):
 
-- **Další vás čeká:** `dalsi.text` a velký čas z `kdy(dalsi.cas)`. Při `dalsi === null` sekci skrýt. Popis typu „Jste první na řadě na sále 3“ v kartě není, takže ho API nevrací.
+- **Další vás čeká:** nadpis `dalsi.nazev`, velký čas z `kdy(dalsi.cas)`, pod tím `dalsi.text`. Při `dalsi === null` sekci skrýt. Popis typu „Jste první na řadě na sále 3“ je jen v interním zápisu karty, takže ho API nevrací.
 - **Smíte jíst a pít?** Velká odpověď podle `jidlo.souhrn.stav` a pod ní `jidlo.souhrn.text`, pak `jidlo.pokyny` (lačnění), každý s časem z `kdy(pokyn.od)` nebo „teď“. API **nevrací** zvlášť „jíst“ a „pít“ s `ted: true/false` jako mock. Pití je v kartě jen ve volném textu pokynu („Nepít od 5:00…“) a backend by si ho musel domýšlet. Místo dvou skupin tedy jedna odpověď a pokyny pod ní.
-- **Plán stravy:** `strava`, věta s `od` je dieta, která teprve začne.
-- **Léky:** `stav === 'ano'` = „Vezměte si“, `ne` = „Neberte“ (pozastavený lék), `zeptat_se` = zeptejte se sestry. Čas skupiny z `kdy(lek.od)`, bez `od` platí teď. Že jde o nový lék, je v `text` („Nový lék …“). Premedikace před operací je v oblasti `priprava`. Odškrtnutí „Vzato“: kolečko jen u vět s `vzato !== null`, klepnutí `vzato(veta.id, !veta.vzato)`, stav po obnovení je ve `veta.vzato` (localStorage netřeba). Platí pro simulovaný den, druhý den je lék zase neodškrtnutý. 409 = lék začne později nebo se plán změnil: načíst `plan()` znovu.
+- **Plán stravy:** `strava`, věta s `od` je dieta, která teprve začne, `do` dokdy platí (`kdy(veta.do)`).
+- **Léky:** `stav === 'ano'` = „Vezměte si“, `ne` = „Neberte“ (pozastavený lék), `zeptat_se` = zeptejte se sestry. Čas skupiny z `kdy(lek.od)`, bez `od` platí teď; `veta.do` = „nejpozději do“. Mock rozdělený na `nazev` / `jak` / `naCo` / `proc` / `novy` sedí na `veta.nazev`, `veta.lek.davkovani`, `veta.lek.ucel`, `veta.lek.duvod_stavu`, `veta.lek.novy`; pole, které je `null`, prostě neukazuj (celé je vždy v `text`). Čas jednotlivé dávky („6:00“) API nemá, je jen ve volném textu. Premedikace před operací je v oblasti `priprava`. Odškrtnutí „Vzato“: kolečko jen u vět s `vzato !== null`, klepnutí `vzato(veta.id, !veta.vzato)`, stav po obnovení je ve `veta.vzato` (localStorage netřeba). Platí pro simulovaný den, druhý den je lék zase neodškrtnutý. 409 = lék začne později nebo se plán změnil: načíst `plan()` znovu.
 - **Celý plán:** `vse` v pořadí, jak přijde (oblasti mají pevné pořadí). Nadpis podle `oblast`.
 
 Když `meni_se === true`, ukaž `upozorneni` nahoře. Věty o jídle a pití jsou v tu chvíli nahrazené jednou „Zeptejte se sestry, co teď smíte jíst a pít.“ Ta nemá `id`, takže u ní „Nerozumím“ neukazuj.
