@@ -181,18 +181,17 @@ func (u *Uloziste) Upozorneni(ctx context.Context, vse bool) ([]UpozorneniDetail
 	return pgx.CollectRows(rows, scanUpozorneni)
 }
 
-// Vyrid marks an alert handled and returns its patient.
-func (u *Uloziste) Vyrid(ctx context.Context, id, vyridil string) (string, error) {
+// Vyrid marks an alert handled and returns its patient and type.
+func (u *Uloziste) Vyrid(ctx context.Context, id, vyridil string) (pacientID, typ string, err error) {
 	if strings.TrimSpace(vyridil) == "" {
-		return "", &ChybaVstupu{"vyridil is required"}
+		return "", "", &ChybaVstupu{"vyridil is required"}
 	}
 	if err := platneID(id); err != nil {
-		return "", err
+		return "", "", err
 	}
-	var pacientID string
-	err := pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
+	err = pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
 		var vyrizeno *time.Time
-		err := tx.QueryRow(ctx, `select pacient_id::text, vyrizeno_at from upozorneni where id = $1 for update`, id).Scan(&pacientID, &vyrizeno)
+		err := tx.QueryRow(ctx, `select pacient_id::text, typ, vyrizeno_at from upozorneni where id = $1 for update`, id).Scan(&pacientID, &typ, &vyrizeno)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNenalezen
 		}
@@ -207,5 +206,52 @@ func (u *Uloziste) Vyrid(ctx context.Context, id, vyridil string) (string, error
 		}
 		return audit(ctx, tx, pacientID, vyridil, "vyrizeni_upozorneni", map[string]any{"upozorneni": id})
 	})
-	return pacientID, err
+	return pacientID, typ, err
+}
+
+// OdvolanoPacientem is what a withdrawn alert shows as "vyridil".
+const OdvolanoPacientem = "pacient: odvoláno"
+
+// Odvolej withdraws the patient's own "Je mi zle" or "Zavolat sestru" while
+// it is still open ("byl to omyl"). The alert is not deleted: the nurse still
+// sees it among handled ones, closed by the patient.
+func (u *Uloziste) Odvolej(ctx context.Context, pacientID, id string) (typ string, err error) {
+	if err := platneID(id); err != nil {
+		return "", err
+	}
+	err = pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
+		var vyrizeno *time.Time
+		err := tx.QueryRow(ctx, `
+			select typ, vyrizeno_at from upozorneni where id = $1 and pacient_id = $2 for update`,
+			id, pacientID).Scan(&typ, &vyrizeno)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNenalezen
+		}
+		if err != nil {
+			return err
+		}
+		// "Nerozumím" alerts are closed by "Rozumím" on the sentence.
+		if typ != "je_mi_zle" && typ != "zavolat_sestru" {
+			return &ChybaVstupu{"only je_mi_zle and zavolat_sestru can be withdrawn"}
+		}
+		if vyrizeno != nil {
+			return fmt.Errorf("%w: alert already handled", ErrKonflikt)
+		}
+		if _, err := tx.Exec(ctx, `update upozorneni set vyrizeno_at = now(), vyridil = $2 where id = $1`, id, OdvolanoPacientem); err != nil {
+			return err
+		}
+		return audit(ctx, tx, pacientID, "pacient", "odvolani_upozorneni", map[string]any{"upozorneni": id, "typ": typ})
+	})
+	return typ, err
+}
+
+// UpozorneniPacienta lists the patient's open alerts, oldest first, so the
+// tablet can show "Sestra o vás ví" again after a reload.
+func (u *Uloziste) UpozorneniPacienta(ctx context.Context, pacientID string) ([]UpozorneniDetail, error) {
+	rows, err := u.pool.Query(ctx, upozorneniSelect+`
+		where a.pacient_id = $1 and a.vyrizeno_at is null order by a.vytvoreno_at`, pacientID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, scanUpozorneni)
 }

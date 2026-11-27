@@ -20,6 +20,9 @@ type UlozenaVeta struct {
 	// Reakce: the patient's latest reaction (rozumim | nerozumim), nil if none.
 	Reakce    *string `json:"reakce"`
 	Nerozumim int     `json:"nerozumim"`
+	// Vzato is set only on a medication the patient can tick off now (see
+	// lekKOdskrtnuti): true when ticked off on the current simulated day.
+	Vzato *bool `json:"vzato"`
 }
 
 type UlozenyPlan struct {
@@ -87,7 +90,12 @@ func (u *Uloziste) Plany(ctx context.Context, pacientID string) (koncept, schval
 	if koncept, err = nactiPlan(ctx, u.pool, pacientID, "koncept"); err != nil {
 		return nil, nil, err
 	}
-	schvaleny, err = nactiPlan(ctx, u.pool, pacientID, "schvaleny")
+	if schvaleny, err = nactiPlan(ctx, u.pool, pacientID, "schvaleny"); err != nil {
+		return nil, nil, err
+	}
+	if koncept != nil || schvaleny != nil {
+		err = doplnVzato(ctx, u.pool, pacientID, koncept, schvaleny)
+	}
 	return koncept, schvaleny, err
 }
 
@@ -262,6 +270,8 @@ type PacientskaVeta struct {
 	// So the tablet can restore its state after a reload.
 	Reakce    *string `json:"reakce,omitempty"`
 	Nerozumim int     `json:"nerozumim"`
+	// Vzato: null = nothing to tick off; true/false = medication taken today or not.
+	Vzato *bool `json:"vzato"`
 }
 
 type PacientskyPlan struct {
@@ -320,7 +330,7 @@ func (u *Uloziste) PlanProPacienta(ctx context.Context, pacientID string) (*Paci
 			continue
 		}
 		out.Vety = append(out.Vety, PacientskaVeta{ID: v.ID, Oblast: v.Oblast, Stav: v.Stav, Text: v.Text,
-			Jednodussi: v.Jednodussi, Cas: v.Cas, Od: v.Od, Reakce: v.Reakce, Nerozumim: v.Nerozumim})
+			Jednodussi: v.Jednodussi, Cas: v.Cas, Od: v.Od, Reakce: v.Reakce, Nerozumim: v.Nerozumim, Vzato: v.Vzato})
 	}
 	return out, nil
 }

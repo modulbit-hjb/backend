@@ -36,7 +36,10 @@ func TestBezSessionNicNevraci(t *testing.T) {
 		{"GET", "/api/pacient/plan"},
 		{"GET", "/api/pacient/udalosti"},
 		{"POST", "/api/pacient/vety/00000000-0000-0000-0000-000000000000/reakce"},
+		{"PUT", "/api/pacient/vety/00000000-0000-0000-0000-000000000000/vzato"},
+		{"GET", "/api/pacient/upozorneni"},
 		{"POST", "/api/pacient/upozorneni"},
+		{"POST", "/api/pacient/upozorneni/00000000-0000-0000-0000-000000000000/odvolat"},
 	} {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest(c.method, c.path, strings.NewReader(`{"typ":"je_mi_zle"}`))

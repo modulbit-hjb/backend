@@ -66,6 +66,9 @@ export const sparuj = (kod) => api('/pacient/parovani', { metoda: 'POST', telo: 
 export const reaguj = (vetaId, typ) => api(`/pacient/vety/${vetaId}/reakce`, { metoda: 'POST', telo: { typ } });
 export const upozorni = (typ, vetaId) =>
   api('/pacient/upozorneni', { metoda: 'POST', telo: vetaId ? { typ, veta_id: vetaId } : { typ } });
+export const mojeUpozorneni = () => api('/pacient/upozorneni');
+export const odvolej = (upozorneniId) => api(`/pacient/upozorneni/${upozorneniId}/odvolat`, { metoda: 'POST' });
+export const vzato = (vetaId, ano) => api(`/pacient/vety/${vetaId}/vzato`, { metoda: 'PUT', telo: { vzato: ano } });
 ```
 
 `fetch` na stejnou adresu posílá cookie sám, `credentials` netřeba. Cookie je `HttpOnly`, z JavaScriptu ji nevidíš, a nemusíš.
@@ -90,6 +93,7 @@ export const upozorni = (typ, vetaId) =>
 | `od` | odkdy platí pokyn, který ještě nezačal, jinak `null` (= platí teď) |
 | `jednodussi` | varianty pro „Nerozumím“ |
 | `reakce`, `nerozumim` | co už pacient u věty stiskl, pro obarvení po obnovení stránky |
+| `vzato` | jen u léku, který jde odškrtnout: `true` vzato dnes / `false` ještě ne; jinak `null` (bez kolečka) |
 
 Rozdělení na obrazovky, které jde vzít rovnou:
 
@@ -123,7 +127,7 @@ Jak to sedí na současné obrazovky (data z `src/pacient.js`):
 - **Další vás čeká:** `dalsi.text` a velký čas z `kdy(dalsi.cas)`. Při `dalsi === null` sekci skrýt. Popis typu „Jste první na řadě na sále 3“ v kartě není, takže ho API nevrací.
 - **Smíte jíst a pít?** Velká odpověď podle `jidlo.souhrn.stav` a pod ní `jidlo.souhrn.text`, pak `jidlo.pokyny` (lačnění), každý s časem z `kdy(pokyn.od)` nebo „teď“. API **nevrací** zvlášť „jíst“ a „pít“ s `ted: true/false` jako mock. Pití je v kartě jen ve volném textu pokynu („Nepít od 5:00…“) a backend by si ho musel domýšlet. Místo dvou skupin tedy jedna odpověď a pokyny pod ní.
 - **Plán stravy:** `strava`, věta s `od` je dieta, která teprve začne.
-- **Léky:** `stav === 'ano'` = „Vezměte si“, `ne` = „Neberte“ (pozastavený lék), `zeptat_se` = zeptejte se sestry. Čas skupiny z `kdy(lek.od)`, bez `od` platí teď. Že jde o nový lék, je v `text` („Nový lék …“). Premedikace před operací je v oblasti `priprava`. Odškrtávání „vzato“ backend nemá; zatím ať zůstane jen v tabletu.
+- **Léky:** `stav === 'ano'` = „Vezměte si“, `ne` = „Neberte“ (pozastavený lék), `zeptat_se` = zeptejte se sestry. Čas skupiny z `kdy(lek.od)`, bez `od` platí teď. Že jde o nový lék, je v `text` („Nový lék …“). Premedikace před operací je v oblasti `priprava`. Odškrtnutí „Vzato“: kolečko jen u vět s `vzato !== null`, klepnutí `vzato(veta.id, !veta.vzato)`, stav po obnovení je ve `veta.vzato` (localStorage netřeba). Platí pro simulovaný den, druhý den je lék zase neodškrtnutý. 409 = lék začne později nebo se plán změnil: načíst `plan()` znovu.
 - **Celý plán:** `vse` v pořadí, jak přijde (oblasti mají pevné pořadí). Nadpis podle `oblast`.
 
 Když `meni_se === true`, ukaž `upozorneni` nahoře. Věty o jídle a pití jsou v tu chvíli nahrazené jednou „Zeptejte se sestry, co teď smíte jíst a pít.“ Ta nemá `id`, takže u ní „Nerozumím“ neukazuj.
@@ -134,23 +138,24 @@ Když `meni_se === true`, ukaž `upozorneni` nahoře. Věty o jídle a pití jso
 // src/zive.js
 import { ja, Nesparovano } from './api.js';
 
-export function poslouchej({ obnov, odparovano }) {
+export function poslouchej({ obnov, obnovUpozorneni, odparovano }) {
   const es = new EventSource('/api/pacient/udalosti');
   es.addEventListener('pripojeno', obnov);   // po každém (znovu)připojení
   es.addEventListener('plan', obnov);        // nový koncept, schválení, posun času
   es.addEventListener('odparovano', () => { es.close(); odparovano(); });
+  es.addEventListener('upozorneni_vyrizeno', obnovUpozorneni); // sestra vyřídila → vrátit „Je mi špatně“
   es.onerror = () => ja().catch((e) => { if (e instanceof Nesparovano) { es.close(); odparovano(); } });
   return () => es.close();
 }
 ```
 
-`obnov` = znovu `ja()` a `plan()`. `EventSource` se po výpadku připojuje sám a po připojení přijde `pripojeno`, takže nic nepropadne. Data `plan` události jsou jen nápověda (`{meni_se}`, po schválení `{schvaleno: true}`, pak ukaž `zmeny`); pravda je vždy v `plan()`.
+`obnov` = znovu `ja()` a `plan()`, `obnovUpozorneni` = znovu `mojeUpozorneni()`. `EventSource` se po výpadku připojuje sám a po připojení přijde `pripojeno`, takže nic nepropadne. Data `plan` události jsou jen nápověda (`{meni_se}`, po schválení `{schvaleno: true}`, pak ukaž `zmeny`); pravda je vždy v `plan()`.
 
 ## 7. Tlačítka
 
 - **Rozumím:** `reaguj(veta.id, 'rozumim')`.
 - **Nerozumím:** `reaguj(veta.id, 'nerozumim')` vrátí `{jednodussi, pokus, nabidnout_sestru}`. Místo textu věty ukaž `jednodussi`. Když je `nabidnout_sestru` (po 3. pokusu nebo když varianty došly), nabídni „Zavolat sestru“: `upozorni('zavolat_sestru', veta.id)`.
-- **Je mi špatně:** `upozorni('je_mi_zle')`. Opakovaný stisk nové upozornění nevytvoří, dokud ho sestra nevyřídí (`novy: false`). Odvolat odeslané upozornění backend neumí. Jestli má jít „odvolat, kdyby se uklikl“, udělej to jako krátké odpočítávání **před** odesláním.
+- **Je mi špatně:** `upozorni('je_mi_zle')` vrátí `{upozorneni: {id, …}, novy}`. Opakovaný stisk nové upozornění nevytvoří, dokud ho sestra nevyřídí (`novy: false`). „Odvolat, byl to omyl“ = `odvolej(upozorneni.id)`; 409 znamená, že ho sestra už vyřídila, tlačítko tedy stejně vrať. Po obnovení stránky `mojeUpozorneni()`: je-li v seznamu `je_mi_zle`, ukaž rovnou „Sestra o vás ví“ s jeho `id`.
 - **409** u reakce = plán se mezitím změnil: načti `plan()` znovu a reakci nehlas jako chybu.
 
 ## 8. Rychlá kontrola bez frontendu
