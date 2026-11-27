@@ -40,19 +40,8 @@ create table doplneny_zaznam (
 create index on doplneny_zaznam (pacient_id, znamo_od);
 
 -- ČÍSELNÍKY ----------------------------------------------------------------
-
-create table dieta (
-    kod             text primary key,              -- '0S', '1S/B', '0', '0CH', '1', '2', '3', '3N', '4', '5', '9'
-    nazev           text not null,
-    text_pacient    text not null
-);
-
-create table ct_faze (
-    faze            text primary key,              -- 'indikace','priprava','kontrast','transport','prubeh',…
-    poradi          int  not null,
-    text_pacient    text not null,
-    podminka        text                           -- kdy se smí zobrazit (poznámka pro vývojáře)
-);
+-- Kódy diet a texty k CT podle fáze jsou v kódu (internal/plan/ciselniky.go),
+-- ne v tabulkách: mění se jen s šablonami a testy je kontrolují spolu s nimi.
 
 -- PLÁNY A SCHVALOVÁNÍ ------------------------------------------------------
 
