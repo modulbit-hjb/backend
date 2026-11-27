@@ -24,7 +24,7 @@ create table karta_verze (
 
 -- živé změny zadané sestrou (posunutá operace, horečka, nová ordinace)
 create table doplneny_zaznam (
-    id              text primary key,              -- "S01", "S02"…; nesmí kolidovat s id z karty (O01, U01…)
+    id              text not null,                 -- "S01", "S02"… v rámci pacienta; nesmí kolidovat s id z karty (O01, U01…)
     pacient_id      uuid not null references pacient(id),
     druh            text not null check (druh in ('ordinace','udalost','historie')),
     udalost_id      text,                          -- u druh='historie': ke které události z karty (např. "U07")
@@ -33,7 +33,8 @@ create table doplneny_zaznam (
     sdeleni         text not null check (sdeleni in ('lze_sdelit','po_uvolneni_lekarem','az_po_osobnim_sdeleni')),
     zadal           text,
     vytvoreno_at    timestamptz not null default now(),
-    check ((druh = 'historie') = (udalost_id is not null))
+    check ((druh = 'historie') = (udalost_id is not null)),
+    primary key (pacient_id, id)
 );
 
 create index on doplneny_zaznam (pacient_id, znamo_od);
@@ -65,7 +66,9 @@ create table plan (
     vytvoreno_at    timestamptz not null default now(),
     schvalil        text,                          -- jméno sestry (bez přihlášení jen text)
     schvaleno_at    timestamptz,
-    check ((stav = 'koncept') = (schvaleno_at is null))
+    -- nahrazený může být dřív schválený i nikdy neschválený koncept
+    check (stav <> 'koncept'   or schvaleno_at is null),
+    check (stav <> 'schvaleny' or schvaleno_at is not null)
 );
 
 -- pacient má nejvýš jeden koncept a jeden platný schválený plán
