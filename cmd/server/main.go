@@ -90,7 +90,10 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/pacient", s.getJa())
 	mux.HandleFunc("GET /api/pacient/plan", s.getMujPlan())
 	mux.HandleFunc("POST /api/pacient/vety/{id}/reakce", s.postReakce())
+	mux.HandleFunc("PUT /api/pacient/vety/{id}/vzato", s.putVzato())
+	mux.HandleFunc("GET /api/pacient/upozorneni", s.getMojeUpozorneni())
 	mux.HandleFunc("POST /api/pacient/upozorneni", s.postUpozorneni())
+	mux.HandleFunc("POST /api/pacient/upozorneni/{id}/odvolat", s.postOdvolat())
 	mux.HandleFunc("GET /api/pacient/udalosti", s.getUdalostiPacient())
 	return mux
 }
