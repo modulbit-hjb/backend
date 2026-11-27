@@ -230,6 +230,48 @@ Proud změn pro sesternu, `EventSource("/api/udalosti")`. Události říkají je
 
 Každých 25 s chodí komentář `: ping`, takže spojení přes Cloudflare Tunnel nespadne.
 
+### `GET /api/audit`
+
+Auditní stopa: kdo co kdy změnil, od nejnovějšího. Podklad pro dashboard a pro historii v detailu pacienta.
+
+| Parametr | |
+|---|---|
+| `pacient` | jen tento pacient (UUID), neznámý → 404 |
+| `akce` | jen tyto akce, čárkou: `?akce=schvaleni,uprava_vety` |
+| `limit` | kolik záznamů, výchozí 50, nejvýš 500 |
+| `pred` | další stránka: hodnota `dalsi` z předchozí odpovědi |
+
+```json
+{"zaznamy": [{
+  "id": 13,
+  "pacient_id": "25406044-…", "karta_id": "FIKT-004", "jmeno": "Marie Svobodová",
+  "kdo": "MUDr. Král",
+  "akce": "schvaleni",
+  "data": {"plan": "f0d1b437-…"},
+  "cas": "2026-11-28T00:37:00.6+01:00"
+}], "dalsi": 8}
+```
+
+`dalsi: null` = žádné starší záznamy. `kdo` je jméno zadané ve formuláři, `"pacient"` u akcí z tabletu, `null` když ho nikdo nevyplnil. `cas` je skutečný čas zápisu, ne simulovaný.
+
+| `akce` | `data` |
+|---|---|
+| `nahrani_karty` | `{verze}` |
+| `zmena_casu` | `{sim_cas}` |
+| `novy_udaj` | `{id, druh}` (`S01`…) |
+| `novy_koncept` | `{plan, zmen, sim_cas}` |
+| `uprava_vety` | `{veta, pred, po}` (text před a po úpravě) |
+| `schvaleni` | `{plan}` |
+| `archivace`, `obnoveni` | `{}` |
+| `parovaci_kod` | `{plati_do}` (kód samotný se neukládá) |
+| `sparovani` | `{}` |
+| `zruseni_parovani` | `{session}` (kolik tabletů se odpojilo) |
+| `nove_upozorneni` | `{upozorneni, typ}` („je mi zle“, „zavolat sestru“; opakované stisknutí nový záznam nedělá) |
+| `vyrizeni_upozorneni`, `odvolani_upozorneni` | `{upozorneni}`, u odvolání i `typ` |
+| `vzato_lek`, `vzato_lek_zruseno` | `{ordinace, den, sim_cas}` |
+
+Reakce Rozumím / Nerozumím se do auditu nepíšou, jsou v `GET /api/pacienti/{id}/plany` u vět.
+
 ## Simulace (porota, tým)
 
 ### `PUT /api/pacienti/{id}/sim-cas`

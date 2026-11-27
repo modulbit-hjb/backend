@@ -50,3 +50,16 @@ func TestBezSessionNicNevraci(t *testing.T) {
 		}
 	}
 }
+
+// Bad audit query parameters are refused before the database is touched.
+func TestAuditSpatneParametry(t *testing.T) {
+	s := &server{hub: udalosti.NewHub(), lim: novyOmezovac(10, 100), done: make(chan struct{})}
+	h := s.routes()
+	for _, q := range []string{"limit=0", "limit=abc", "pred=-1", "pred=1.5"} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest("GET", "/api/audit?"+q, nil))
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("?%s: want 400, got %d", q, rec.Code)
+		}
+	}
+}
