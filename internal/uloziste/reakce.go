@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/modulbit-hjb/backend/internal/plan"
 )
 
 // PoKolikaNerozumimSestru: after this many "Nerozumím" on one sentence the
@@ -37,19 +39,24 @@ func (u *Uloziste) Reaguj(ctx context.Context, pacientID, vetaID, typ string) (*
 	}
 	res := &ReakceVysledek{VetaID: vetaID, Typ: typ}
 	err := pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
-		var stavPlanu string
+		var stavPlanu, oblast string
 		var jednodussi []string
+		var meniSe bool
 		// Locking the sentence serialises double taps, so attempts are counted exactly.
 		err := tx.QueryRow(ctx, `
-			select p.stav, v.jednodussi from plan_veta v join plan p on p.id = v.plan_id
-			where v.id = $1 and p.pacient_id = $2 for update of v`, vetaID, pacientID).Scan(&stavPlanu, &jednodussi)
+			select p.stav, v.oblast, v.jednodussi,
+			       exists (select 1 from plan k where k.pacient_id = $2 and k.stav = 'koncept')
+			from plan_veta v join plan p on p.id = v.plan_id
+			where v.id = $1 and p.pacient_id = $2 for update of v`, vetaID, pacientID).Scan(&stavPlanu, &oblast, &jednodussi, &meniSe)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNenalezen
 		}
 		if err != nil {
 			return err
 		}
-		if stavPlanu != "schvaleny" {
+		// While a change waits for approval the tablet hides the fasting
+		// sentences (PlanProPacienta); their variants must not leak back.
+		if stavPlanu != "schvaleny" || (meniSe && oblast == string(plan.JidloPiti)) {
 			return fmt.Errorf("%w: the plan has changed, reload it", ErrKonflikt)
 		}
 

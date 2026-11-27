@@ -30,15 +30,21 @@ func (b *builder) jidloPiti() {
 	switch {
 	case len(lacneni) > 0:
 		parts := []cast{p("Teď nesmíte jíst.")}
+		varianty := []string{"Teď nic nejezte.", "Nejezte."}
 		if len(lacneni) > 1 {
 			parts = append(parts, p("Platí víc pokynů najednou. Když si nejste jistí, zeptejte se sestry."))
+			varianty = []string{"Teď nic nejezte. Pokynů je víc, zeptejte se sestry.", "Nejezte. Zeptejte se sestry."}
 		}
-		b.add(JidloPiti, "stav", Ne, ids(lacneni), parts...)
+		b.addV(JidloPiti, "stav", Ne, ids(lacneni), varianty, parts...)
 
 	// Ordinances win: a "considered" operation only means fasting when no
 	// doctor's diet or fasting order says otherwise.
 	case len(diety) == 0 && len(zvazovane) > 0:
-		b.add(JidloPiti, "stav", Nevime, zvazovane,
+		b.addV(JidloPiti, "stav", Nevime, zvazovane, []string{
+			"Nejezte a nepijte, dokud Vám to sestra nedovolí. Možná budete mít výkon.",
+			"Nejezte a nepijte, dokud Vám to sestra nedovolí.",
+			"Nic nejezte a nepijte.",
+		},
 			p("Zůstaňte nalačno: nejezte a nepijte, dokud Vám sestra neřekne jinak."),
 			p("Ještě nevíme, jestli budete mít výkon."))
 
@@ -47,19 +53,25 @@ func (b *builder) jidloPiti() {
 		info, ok := Diety[*o.Kod]
 		switch {
 		case !ok:
-			b.add(JidloPiti, "stav", ZeptatSe, []string{o.ID}, p("Zeptejte se sestry, co smíte jíst a pít."))
+			b.addV(JidloPiti, "stav", ZeptatSe, []string{o.ID}, zeptatSeNaJidlo, p("Zeptejte se sestry, co smíte jíst a pít."))
 		case info.SmiJist:
-			b.add(JidloPiti, "stav", Ano, []string{o.ID}, p("Smíte jíst podle své diety: "+info.Nazev+"."))
+			b.addV(JidloPiti, "stav", Ano, []string{o.ID},
+				[]string{"Smíte jíst. Máte " + info.Jednoduse + ".", "Smíte jíst " + info.Jednoduse + "."},
+				p("Smíte jíst podle své diety: "+info.Nazev+"."))
 		default:
-			b.add(JidloPiti, "stav", Ne, []string{o.ID}, p("Jíst zatím nesmíte. Smíte jen "+info.Kratce+"."))
+			b.addV(JidloPiti, "stav", Ne, []string{o.ID},
+				[]string{"Nic nejezte. Smíte jen " + info.Kratce + ".", velke(info.Jednoduse) + ", nic jiného."},
+				p("Jíst zatím nesmíte. Smíte jen "+info.Kratce+"."))
 		}
 
 	case len(diety) > 0:
 		// No code ("Dieta neordinována") or several diets at once.
-		b.add(JidloPiti, "stav", ZeptatSe, ids(diety), p("Zeptejte se sestry, co smíte jíst a pít."))
+		b.addV(JidloPiti, "stav", ZeptatSe, ids(diety), zeptatSeNaJidlo, p("Zeptejte se sestry, co smíte jíst a pít."))
 
 	default:
-		b.add(JidloPiti, "stav", ZeptatSe, []string{b.s.Pacient.ID}, p("Zeptejte se sestry, jestli smíte jíst a pít."))
+		b.addV(JidloPiti, "stav", ZeptatSe, []string{b.s.Pacient.ID},
+			[]string{"Než budete jíst nebo pít, zeptejte se sestry.", "Zeptejte se sestry, než se najíte."},
+			p("Zeptejte se sestry, jestli smíte jíst a pít."))
 	}
 
 	for _, o := range lacneni {
@@ -69,6 +81,8 @@ func (b *builder) jidloPiti() {
 		b.add(JidloPiti, o.ID, Ne, []string{o.ID}, p(b.predpona(o)+o.Nazev), p(o.Detail), d(duvod(o.Duvod)))
 	}
 }
+
+var zeptatSeNaJidlo = []string{"Na jídlo a pití se zeptejte sestry.", "Než se najíte nebo napijete, zeptejte se sestry."}
 
 func ids(os []stav.Ordinace) []string {
 	out := make([]string, len(os))

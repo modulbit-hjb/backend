@@ -100,6 +100,13 @@ func p(s string) cast { return cast{text: s} }
 func d(s string) cast { return cast{text: s, volitelna: true} }
 
 func (b *builder) add(o Oblast, klic string, st StavVety, zdroje []string, parts ...cast) {
+	b.addV(o, klic, st, zdroje, nil, parts...)
+}
+
+// addV is add with handwritten simpler variants, from least to most simplified.
+// They must say the same as the sentence in plainer words, keep every card
+// text the sentence contains, and never be less strict (tests check this).
+func (b *builder) addV(o Oblast, klic string, st StavVety, zdroje []string, varianty []string, parts ...cast) {
 	var ps []cast
 	for _, c := range parts {
 		if c.text = vetou(c.text); c.text != "" {
@@ -133,6 +140,11 @@ func (b *builder) add(o Oblast, klic string, st StavVety, zdroje []string, parts
 		cur = slices.Delete(slices.Clone(cur), last, last+1)
 		jednodussi = append(jednodussi, join(cur))
 	}
+	for _, v := range varianty {
+		if v = vetou(v); v != "" && v != text && !slices.Contains(jednodussi, v) {
+			jednodussi = append(jednodussi, v)
+		}
+	}
 	if len(jednodussi) > 3 {
 		jednodussi = jednodussi[len(jednodussi)-3:]
 	}
@@ -165,4 +177,15 @@ func velke(s string) string {
 func male(s string) string {
 	r, n := utf8.DecodeRuneInString(s)
 	return string(unicode.ToLower(r)) + s[n:]
+}
+
+// spoj joins sentence fragments for a variant, skipping empty ones.
+func spoj(parts ...string) string {
+	var out []string
+	for _, p := range parts {
+		if p = vetou(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return strings.Join(out, " ")
 }
