@@ -57,7 +57,7 @@ func nactiPlan(ctx context.Context, q querier, pacientID, stavPlanu string) (*Ul
 		return nil, err
 	}
 	rows, err := q.Query(ctx, `
-		select v.id::text, v.oblast, v.poradi, coalesce(v.stav, ''), v.text, v.text_puvodni, v.jednodussi, v.zdroje, v.klic,
+		select v.id::text, v.oblast, v.poradi, coalesce(v.stav, ''), v.text, v.text_puvodni, v.jednodussi, v.zdroje, v.klic, v.cas, v.od,
 		       (select typ from reakce where plan_veta_id = v.id order by cas desc, id desc limit 1),
 		       (select count(*) from reakce where plan_veta_id = v.id and typ = 'nerozumim')
 		from plan_veta v where v.plan_id = $1 order by v.poradi`, p.ID)
@@ -66,7 +66,7 @@ func nactiPlan(ctx context.Context, q querier, pacientID, stavPlanu string) (*Ul
 	}
 	p.Vety, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (UlozenaVeta, error) {
 		var v UlozenaVeta
-		err := row.Scan(&v.ID, &v.Oblast, &v.Poradi, &v.Stav, &v.Text, &v.TextPuvodni, &v.Jednodussi, &v.Zdroje, &v.Klic, &v.Reakce, &v.Nerozumim)
+		err := row.Scan(&v.ID, &v.Oblast, &v.Poradi, &v.Stav, &v.Text, &v.TextPuvodni, &v.Jednodussi, &v.Zdroje, &v.Klic, &v.Cas, &v.Od, &v.Reakce, &v.Nerozumim)
 		return v, err
 	})
 	return &p, err
@@ -159,9 +159,9 @@ func (u *Uloziste) Prepocitej(ctx context.Context, pacientID, kdo string) (Prepo
 		}
 		for i, v := range vety {
 			if _, err := tx.Exec(ctx, `
-				insert into plan_veta (plan_id, oblast, poradi, stav, text, text_puvodni, jednodussi, zdroje, klic)
-				values ($1, $2, $3, nullif($4, ''), $5, $5, $6, $7, $8)`,
-				res.PlanID, v.Oblast, i+1, v.Stav, v.Text, v.Jednodussi, v.Zdroje, v.Klic); err != nil {
+				insert into plan_veta (plan_id, oblast, poradi, stav, text, text_puvodni, jednodussi, zdroje, klic, cas, od)
+				values ($1, $2, $3, nullif($4, ''), $5, $5, $6, $7, $8, $9, $10)`,
+				res.PlanID, v.Oblast, i+1, v.Stav, v.Text, v.Jednodussi, v.Zdroje, v.Klic, v.Cas, v.Od); err != nil {
 				return err
 			}
 		}
@@ -220,9 +220,10 @@ func (u *Uloziste) UpravVetu(ctx context.Context, vetaID, text, kdo string) (pac
 	}
 	err = pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
 		var stavPlanu, puvodni string
+		var cas, od *time.Time
 		err := tx.QueryRow(ctx, `
-			select p.pacient_id::text, p.stav, v.text from plan_veta v join plan p on p.id = v.plan_id
-			where v.id = $1 for update of p, v`, vetaID).Scan(&pacientID, &stavPlanu, &puvodni)
+			select p.pacient_id::text, p.stav, v.text, v.cas, v.od from plan_veta v join plan p on p.id = v.plan_id
+			where v.id = $1 for update of p, v`, vetaID).Scan(&pacientID, &stavPlanu, &puvodni, &cas, &od)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNenalezen
 		}
@@ -234,7 +235,15 @@ func (u *Uloziste) UpravVetu(ctx context.Context, vetaID, text, kdo string) (pac
 		}
 		// The simpler variants were derived from the generated text and could
 		// contradict the edit; without them "Nerozumím" escalates to the nurse.
-		if _, err := tx.Exec(ctx, `update plan_veta set text = $2, jednodussi = '{}' where id = $1`, vetaID, text); err != nil {
+		// A structured time stays only while the text still states it, so the
+		// tablet never shows a time the nurse edited out.
+		for _, t := range []**time.Time{&cas, &od} {
+			if *t != nil && !plan.ZminujeCas(text, **t) {
+				*t = nil
+			}
+		}
+		if _, err := tx.Exec(ctx, `update plan_veta set text = $2, jednodussi = '{}', cas = $3, od = $4 where id = $1`,
+			vetaID, text, cas, od); err != nil {
 			return err
 		}
 		return audit(ctx, tx, pacientID, kdo, "uprava_vety", map[string]any{"veta": vetaID, "pred": puvodni, "po": text})
@@ -248,6 +257,8 @@ type PacientskaVeta struct {
 	Stav       plan.StavVety `json:"stav,omitempty"`
 	Text       string        `json:"text"`
 	Jednodussi []string      `json:"jednodussi"`
+	Cas        *time.Time    `json:"cas"`
+	Od         *time.Time    `json:"od"`
 	// So the tablet can restore its state after a reload.
 	Reakce    *string `json:"reakce,omitempty"`
 	Nerozumim int     `json:"nerozumim"`
@@ -255,10 +266,14 @@ type PacientskaVeta struct {
 
 type PacientskyPlan struct {
 	// MeniSe: a newer concept waits for approval.
-	MeniSe      bool             `json:"meni_se"`
-	Upozorneni  string           `json:"upozorneni,omitempty"`
-	SchvalenoAt *time.Time       `json:"schvaleno_at"`
-	Vety        []PacientskaVeta `json:"vety"`
+	MeniSe      bool       `json:"meni_se"`
+	Upozorneni  string     `json:"upozorneni,omitempty"`
+	SchvalenoAt *time.Time `json:"schvaleno_at"`
+	// Dalsi is the id of the sentence about the next event with a confirmed
+	// time after the patient's current time ("Další vás čeká"). Nil when there
+	// is none or while the plan is changing.
+	Dalsi *string          `json:"dalsi"`
+	Vety  []PacientskaVeta `json:"vety"`
 }
 
 const (
@@ -286,8 +301,17 @@ func (u *Uloziste) PlanProPacienta(ctx context.Context, pacientID string) (*Paci
 	if out.MeniSe {
 		out.Upozorneni = textMeniSe
 	}
+	var ted time.Time
+	if err := u.pool.QueryRow(ctx, `select sim_cas from pacient where id = $1`, pacientID).Scan(&ted); err != nil {
+		return nil, err
+	}
+	var dalsiCas time.Time
 	jidloHotovo := false
 	for _, v := range schvaleny.Vety {
+		if !out.MeniSe && v.Cas != nil && v.Cas.After(ted) && (out.Dalsi == nil || v.Cas.Before(dalsiCas)) {
+			id := v.ID
+			out.Dalsi, dalsiCas = &id, *v.Cas
+		}
 		if out.MeniSe && v.Oblast == plan.JidloPiti {
 			if !jidloHotovo {
 				out.Vety = append(out.Vety, jidloSestra)
@@ -296,7 +320,7 @@ func (u *Uloziste) PlanProPacienta(ctx context.Context, pacientID string) (*Paci
 			continue
 		}
 		out.Vety = append(out.Vety, PacientskaVeta{ID: v.ID, Oblast: v.Oblast, Stav: v.Stav, Text: v.Text,
-			Jednodussi: v.Jednodussi, Reakce: v.Reakce, Nerozumim: v.Nerozumim})
+			Jednodussi: v.Jednodussi, Cas: v.Cas, Od: v.Od, Reakce: v.Reakce, Nerozumim: v.Nerozumim})
 	}
 	return out, nil
 }

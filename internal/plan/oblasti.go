@@ -70,14 +70,14 @@ func (b *builder) ordinace() {
 			if o.Kod == nil {
 				b.addV(Dieta, o.ID, Nevime, []string{o.ID},
 					[]string{spoj(pre+"Lékař Vám zatím neřekl, co smíte jíst.", o.Detail)},
-					p(pre+"Dietu Vám lékař zatím neurčil."), p(o.Detail))
+					p(pre+"Dietu Vám lékař zatím neurčil."), p(o.Detail)).zacina(o)
 				continue
 			}
 			info, ok := Diety[*o.Kod]
 			if !ok {
 				b.addV(Dieta, o.ID, ZeptatSe, []string{o.ID},
 					[]string{spoj(pre+"Na dietu se zeptejte sestry.", o.Detail)},
-					p(pre+"Zeptejte se sestry, jakou máte dietu."), p(o.Detail))
+					p(pre+"Zeptejte se sestry, jakou máte dietu."), p(o.Detail)).zacina(o)
 				continue
 			}
 			mate := "Máte"
@@ -86,7 +86,7 @@ func (b *builder) ordinace() {
 			}
 			b.addV(Dieta, o.ID, Ano, []string{o.ID},
 				[]string{spoj(pre+mate+" "+info.Jednoduse+".", o.Detail)},
-				p(pre+mate+" dietu č. "+info.Kod+": "+info.Nazev+"."), p(o.Detail), d(info.TextPacient))
+				p(pre+mate+" dietu č. "+info.Kod+": "+info.Nazev+"."), p(o.Detail), d(info.TextPacient)).zacina(o)
 
 		case "mobilita":
 			m, ok := "", false
@@ -104,10 +104,10 @@ func (b *builder) ordinace() {
 			for _, v := range vs {
 				varianty = append(varianty, spoj(pre+v, o.Detail))
 			}
-			b.addV(Mobilita, o.ID, st, []string{o.ID}, varianty, p(pre+m), p(o.Detail))
+			b.addV(Mobilita, o.ID, st, []string{o.ID}, varianty, p(pre+m), p(o.Detail)).zacina(o)
 
 		case "sledovani":
-			b.add(Odbery, o.ID, Ano, []string{o.ID}, p(pre+o.Nazev), p(o.Detail), d(duvod(o.Duvod)))
+			b.add(Odbery, o.ID, Ano, []string{o.ID}, p(pre+o.Nazev), p(o.Detail), d(duvod(o.Duvod))).zacina(o)
 
 		case "jine":
 			// Free-form ordinances: place by name, skip when nothing fits.
@@ -123,10 +123,13 @@ func (b *builder) ordinace() {
 			default:
 				continue
 			}
-			b.add(obl, o.ID, Ano, []string{o.ID}, p(pre+o.Nazev), p(o.Detail), d(duvod(o.Duvod)))
+			b.add(obl, o.ID, Ano, []string{o.ID}, p(pre+o.Nazev), p(o.Detail), d(duvod(o.Duvod))).zacina(o)
 		}
 	}
 }
+
+// States in which the event is still ahead and its confirmed time is stated.
+var ceka = map[string]bool{"indikovano": true, "objednano": true, "pripravuje_se": true}
 
 var hotovo = map[string]bool{"dokonceno": true, "zruseno": true, "snimky_dostupne": true, "vysledek_dostupny": true}
 
@@ -158,7 +161,9 @@ func (b *builder) udalosti() {
 		if l, ok := typLabel[u.Typ]; ok && typu[u.Typ] == 1 && l != u.Nazev {
 			varianty = append(varianty, l+": "+jedn)
 		}
-		b.addV(obl, u.ID, st, u.Zdroje, varianty, parts...)
+		if v := b.addV(obl, u.ID, st, u.Zdroje, varianty, parts...); v != nil && ceka[u.Stav] {
+			v.Cas = u.PotvrzenyCas // only while ahead; the text states it then (udalostVeta)
+		}
 		if obl == CtUzv && strings.Contains(u.Nazev, "CT") {
 			b.ct(u)
 		}
@@ -323,7 +328,7 @@ func (b *builder) leky() {
 				obl = Priprava
 			}
 			st, parts := b.lekVeta(o)
-			b.addV(obl, o.ID, st, []string{o.ID}, b.lekJednoduse(o), parts...)
+			b.addV(obl, o.ID, st, []string{o.ID}, b.lekJednoduse(o), parts...).zacina(o)
 		}
 	}
 	if len(b.oblasti[Leky]) == 0 {

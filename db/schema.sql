@@ -77,6 +77,8 @@ create table plan_veta (
     jednodussi      text[] not null default '{}',  -- 2–3 varianty pro „Nerozumím“
     zdroje          text[] not null,               -- id údajů: {'O04','U07','S01'}
     klic            text not null,                 -- stabilní klíč položky napříč plány (pro porovnání)
+    cas             timestamptz,                   -- kdy událost proběhne (jen potvrzený čas)
+    od              timestamptz,                   -- odkdy platí ordinace, která ještě nezačala
     check (cardinality(zdroje) > 0),
     check ((oblast = 'zmena') = (stav is null))
 );

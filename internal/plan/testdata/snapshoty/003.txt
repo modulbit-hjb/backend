@@ -50,7 +50,7 @@
     2> Vyšetření u dalšího lékaře: bude, čas ještě nevíme.
 [odbery:U02] ano (U02)
   Zavedení kanyly a odběry: hotovo.
-[odbery:U07] ano (U07)
+[odbery:U07] ano (U07) cas=23.11. 16:00
   Kontrolní odběry: objednáno. Čas: v 16:00.
     1> Kontrolní odběry: bude v 16:00.
 [ct_uzv:U03] ano (U03)
@@ -132,7 +132,7 @@
 [mobilita:O03] ano (O03)
   Můžete se volně pohybovat. Bez omezení. Mimo oddělení jen se souhlasem sestry.
     1> Můžete chodit. Bez omezení. Mimo oddělení jen se souhlasem sestry.
-[operace:U11] ano (U11)
+[operace:U11] ano (U11) cas=24.11. 13:30
   Propuštění domů: připravuje se. Čas: v 13:30.
     1> Propuštění domů: bude v 13:30.
     2> Odchod domů: bude v 13:30.

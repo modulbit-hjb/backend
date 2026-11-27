@@ -51,6 +51,11 @@ type Veta struct {
 	Text       string   `json:"text"`
 	Jednodussi []string `json:"jednodussi"`
 	Zdroje     []string `json:"zdroje"`
+	// Cas is when the event happens (confirmed times only), Od when an
+	// ordinance that is not in effect yet starts. The text always states the
+	// same time (ZminujeCas); nil when there is none.
+	Cas *time.Time `json:"cas"`
+	Od  *time.Time `json:"od"`
 	// Stable across plans (area + record id), used to compare plans.
 	Klic string `json:"klic"`
 }
@@ -99,14 +104,16 @@ type cast struct {
 func p(s string) cast { return cast{text: s} }
 func d(s string) cast { return cast{text: s, volitelna: true} }
 
-func (b *builder) add(o Oblast, klic string, st StavVety, zdroje []string, parts ...cast) {
-	b.addV(o, klic, st, zdroje, nil, parts...)
+func (b *builder) add(o Oblast, klic string, st StavVety, zdroje []string, parts ...cast) *Veta {
+	return b.addV(o, klic, st, zdroje, nil, parts...)
 }
 
 // addV is add with handwritten simpler variants, from least to most simplified.
 // They must say the same as the sentence in plainer words, keep every card
 // text the sentence contains, and never be less strict (tests check this).
-func (b *builder) addV(o Oblast, klic string, st StavVety, zdroje []string, varianty []string, parts ...cast) {
+//
+// It returns the new sentence (valid until the next add) or nil when all parts are empty.
+func (b *builder) addV(o Oblast, klic string, st StavVety, zdroje []string, varianty []string, parts ...cast) *Veta {
 	var ps []cast
 	for _, c := range parts {
 		if c.text = vetou(c.text); c.text != "" {
@@ -114,7 +121,7 @@ func (b *builder) addV(o Oblast, klic string, st StavVety, zdroje []string, vari
 		}
 	}
 	if len(ps) == 0 {
-		return
+		return nil
 	}
 	join := func(cs []cast) string {
 		out := make([]string, len(cs))
@@ -152,6 +159,15 @@ func (b *builder) addV(o Oblast, klic string, st StavVety, zdroje []string, vari
 		Oblast: o, Stav: st, Text: text, Jednodussi: jednodussi,
 		Zdroje: slices.Compact(slices.Clone(zdroje)), Klic: string(o) + ":" + klic,
 	})
+	return &b.oblasti[o][len(b.oblasti[o])-1]
+}
+
+// zacina marks a sentence about an ordinance that is not in effect yet.
+func (v *Veta) zacina(o stav.Ordinace) {
+	if v != nil && o.Faze == stav.Nadchazejici {
+		t := o.PlatnostOd
+		v.Od = &t
+	}
 }
 
 // References like "(O06)" in card texts point at other records; they mean nothing to the patient.

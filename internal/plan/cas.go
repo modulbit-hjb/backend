@@ -3,6 +3,7 @@ package plan
 import (
 	"fmt"
 	"regexp"
+	"strings"
 	"time"
 	_ "time/tzdata" // distroless image has no zoneinfo
 )
@@ -27,6 +28,25 @@ func stejnyDen(a, b time.Time) bool {
 }
 
 func hodiny(t time.Time) string { return fmt.Sprintf("%d:%02d", t.Hour(), t.Minute()) }
+
+// ZminujeCas reports whether text states the time of day of t ("7:30" but
+// not inside "17:30"). Used to drop a structured time the nurse edited out.
+func ZminujeCas(text string, t time.Time) bool {
+	h := hodiny(t.In(prague))
+	for i := 0; ; {
+		j := strings.Index(text[i:], h)
+		if j < 0 {
+			return false
+		}
+		j += i
+		if j == 0 || text[j-1] < '0' || text[j-1] > '9' {
+			if k := j + len(h); k == len(text) || text[k] < '0' || text[k] > '9' {
+				return true
+			}
+		}
+		i = j + 1
+	}
+}
 
 func den(t time.Time) string {
 	return fmt.Sprintf("%s %d. %d.", dnyV[t.Weekday()], t.Day(), int(t.Month()))

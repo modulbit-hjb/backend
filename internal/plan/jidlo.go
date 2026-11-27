@@ -78,7 +78,7 @@ func (b *builder) jidloPiti() {
 		b.add(JidloPiti, o.ID, Ne, []string{o.ID}, p(o.Nazev), p(o.Detail), d(duvod(o.Duvod)))
 	}
 	for _, o := range budouci {
-		b.add(JidloPiti, o.ID, Ne, []string{o.ID}, p(b.predpona(o)+o.Nazev), p(o.Detail), d(duvod(o.Duvod)))
+		b.add(JidloPiti, o.ID, Ne, []string{o.ID}, p(b.predpona(o)+o.Nazev), p(o.Detail), d(duvod(o.Duvod))).zacina(o)
 	}
 }
 
