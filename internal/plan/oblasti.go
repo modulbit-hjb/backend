@@ -28,13 +28,33 @@ var oblastUdalosti = map[string]Oblast{
 }
 
 var mobilitaKody = map[string]struct {
-	stav StavVety
-	text string
+	stav     StavVety
+	text     string
+	varianty []string
 }{
-	"volny":                   {Ano, "Můžete se volně pohybovat."},
-	"chuze_s_dohledem":        {Ano, "Můžete chodit, ale jen s dohledem."},
-	"informovat_pred_pohybem": {ZeptatSe, "Před každým vstáním z lůžka zavolejte sestru."},
-	"jen_lezeni":              {Ne, "Zůstaňte ležet na lůžku. Sami nevstávejte."},
+	"volny":                   {Ano, "Můžete se volně pohybovat.", []string{"Můžete chodit."}},
+	"chuze_s_dohledem":        {Ano, "Můžete chodit, ale jen s dohledem.", []string{"Choďte jen s doprovodem."}},
+	"informovat_pred_pohybem": {ZeptatSe, "Před každým vstáním z lůžka zavolejte sestru.", []string{"Než vstanete, zavolejte sestru.", "Sami nevstávejte. Zavolejte sestru."}},
+	"jen_lezeni":              {Ne, "Zůstaňte ležet na lůžku. Sami nevstávejte.", []string{"Zůstaňte v posteli. Nevstávejte.", "Ležte. Nevstávejte."}},
+}
+
+// Plain names for event types, for the simplest variant of an event sentence.
+var typLabel = map[string]string{
+	"operace":    "Operace",
+	"vysetreni":  "Vyšetření",
+	"odber":      "Odběr",
+	"konzilium":  "Vyšetření u dalšího lékaře",
+	"presun":     "Přesun",
+	"propusteni": "Odchod domů",
+	"priprava":   "Příprava",
+	"cennosti":   "Cennosti",
+	"souhlas":    "Souhlas",
+	"edukace":    "Poučení",
+	"vizita":     "Vizita",
+	"kontrola":   "Kontrola",
+	"mobilizace": "Vstávání",
+	"strava":     "Jídlo",
+	"prijem":     "Příjem",
 }
 
 // ordinace renders diet, mobility, monitoring and other ordinances.
@@ -48,29 +68,43 @@ func (b *builder) ordinace() {
 		switch o.Typ {
 		case "dieta":
 			if o.Kod == nil {
-				b.add(Dieta, o.ID, Nevime, []string{o.ID}, p(pre+"Dietu Vám lékař zatím neurčil."), p(o.Detail))
+				b.addV(Dieta, o.ID, Nevime, []string{o.ID},
+					[]string{spoj(pre+"Lékař Vám zatím neřekl, co smíte jíst.", o.Detail)},
+					p(pre+"Dietu Vám lékař zatím neurčil."), p(o.Detail))
 				continue
 			}
 			info, ok := Diety[*o.Kod]
 			if !ok {
-				b.add(Dieta, o.ID, ZeptatSe, []string{o.ID}, p(pre+"Zeptejte se sestry, jakou máte dietu."), p(o.Detail))
+				b.addV(Dieta, o.ID, ZeptatSe, []string{o.ID},
+					[]string{spoj(pre+"Na dietu se zeptejte sestry.", o.Detail)},
+					p(pre+"Zeptejte se sestry, jakou máte dietu."), p(o.Detail))
 				continue
 			}
-			b.add(Dieta, o.ID, Ano, []string{o.ID},
-				p(pre+"Máte dietu č. "+info.Kod+": "+info.Nazev+"."), p(o.Detail), d(info.TextPacient))
+			mate := "Máte"
+			if pre != "" {
+				mate = "Budete mít"
+			}
+			b.addV(Dieta, o.ID, Ano, []string{o.ID},
+				[]string{spoj(pre+mate+" "+info.Jednoduse+".", o.Detail)},
+				p(pre+mate+" dietu č. "+info.Kod+": "+info.Nazev+"."), p(o.Detail), d(info.TextPacient))
 
 		case "mobilita":
 			m, ok := "", false
 			var st StavVety
+			var vs []string
 			if o.Kod != nil {
 				if k, found := mobilitaKody[*o.Kod]; found {
-					m, st, ok = k.text, k.stav, true
+					m, st, vs, ok = k.text, k.stav, k.varianty, true
 				}
 			}
 			if !ok {
-				m, st = "Zeptejte se sestry, jestli a jak můžete vstávat.", ZeptatSe
+				m, st, vs = "Zeptejte se sestry, jestli a jak můžete vstávat.", ZeptatSe, []string{"Na vstávání se zeptejte sestry."}
 			}
-			b.add(Mobilita, o.ID, st, []string{o.ID}, p(pre+m), p(o.Detail))
+			var varianty []string
+			for _, v := range vs {
+				varianty = append(varianty, spoj(pre+v, o.Detail))
+			}
+			b.addV(Mobilita, o.ID, st, []string{o.ID}, varianty, p(pre+m), p(o.Detail))
 
 		case "sledovani":
 			b.add(Odbery, o.ID, Ano, []string{o.ID}, p(pre+o.Nazev), p(o.Detail), d(duvod(o.Duvod)))
@@ -97,6 +131,12 @@ func (b *builder) ordinace() {
 var hotovo = map[string]bool{"dokonceno": true, "zruseno": true, "snimky_dostupne": true, "vysledek_dostupny": true}
 
 func (b *builder) udalosti() {
+	// The plain type name replaces the event's name only when no other
+	// event of the same type could be meant.
+	typu := map[string]int{}
+	for _, u := range b.s.Udalosti {
+		typu[u.Typ]++
+	}
 	for _, u := range b.s.Udalosti {
 		if u.Typ == "sdeleni" {
 			continue
@@ -110,7 +150,15 @@ func (b *builder) udalosti() {
 			obl = Operace
 		}
 		st, parts := b.udalostVeta(u, posledni.Duvod)
-		b.add(obl, u.ID, st, u.Zdroje, parts...)
+		jedn := b.udalostJednoduse(u)
+		var varianty []string
+		if u.Stav != "dokonceno" { // "hotovo" is already as plain as it gets
+			varianty = append(varianty, u.Nazev+": "+jedn)
+		}
+		if l, ok := typLabel[u.Typ]; ok && typu[u.Typ] == 1 && l != u.Nazev {
+			varianty = append(varianty, l+": "+jedn)
+		}
+		b.addV(obl, u.ID, st, u.Zdroje, varianty, parts...)
 		if obl == CtUzv && strings.Contains(u.Nazev, "CT") {
 			b.ct(u)
 		}
@@ -166,29 +214,64 @@ func (b *builder) udalostVeta(u stav.Udalost, duv string) (StavVety, []cast) {
 	}
 }
 
+// udalostJednoduse says the event's state in the plainest words. Times only
+// when confirmed, as in udalostVeta.
+func (b *builder) udalostJednoduse(u stav.Udalost) string {
+	switch u.Stav {
+	case "zvazovano":
+		return "ještě nevíme, jestli bude"
+	case "indikovano", "objednano", "pripravuje_se":
+		switch {
+		case u.PotvrzenyCas == nil:
+			return "bude, čas ještě nevíme"
+		case u.Typ == "operace":
+			return "na sál pojedete " + b.v(*u.PotvrzenyCas)
+		default:
+			return "bude " + b.v(*u.PotvrzenyCas)
+		}
+	case "transport":
+		return "teď Vás tam vezou"
+	case "probiha":
+		return "teď to probíhá"
+	case "dokonceno", "snimky_dostupne":
+		return "je hotovo"
+	case "vysledek_dostupny":
+		return "je hotovo, výsledek Vám řekne lékař"
+	case "zruseno":
+		return "nebude"
+	case "odlozeno":
+		return "bude později, čas ještě nevíme"
+	case "povoleno":
+		return "je povoleno"
+	default:
+		return "zeptejte se sestry"
+	}
+}
+
 // ct adds the clinic's phase texts for CT. Contrast is described as possible,
 // never certain, and only before the scan is done.
 func (b *builder) ct(u stav.Udalost) {
 	var text string
+	var varianty []string
 	switch u.Stav {
 	case "indikovano", "objednano":
-		text = ctIndikace
+		text, varianty = ctIndikace, ctIndikaceJednoduse
 	case "pripravuje_se":
-		text = ctPriprava
+		text, varianty = ctPriprava, ctPripravaJednoduse
 	case "transport":
-		text = ctTransport
+		text, varianty = ctTransport, ctTransportJednoduse
 	case "probiha":
-		text = ctPrubeh
+		text, varianty = ctPrubeh, ctPrubehJednoduse
 	case "dokonceno", "snimky_dostupne", "vysledek_dostupny":
-		text = ctPo
+		text, varianty = ctPo, ctPoJednoduse
 	}
 	if text != "" {
-		b.add(CtUzv, u.ID+":info", Ano, u.Zdroje, p(text))
+		b.addV(CtUzv, u.ID+":info", Ano, u.Zdroje, varianty, p(text))
 	}
 	switch u.Stav {
 	case "indikovano", "objednano", "pripravuje_se", "transport":
 		if u.Kontrast == "ano" {
-			b.add(CtUzv, u.ID+":kontrast", Ano, u.Zdroje, p(ctKontrast))
+			b.addV(CtUzv, u.ID+":kontrast", Ano, u.Zdroje, ctKontrastJednoduse, p(ctKontrast))
 		}
 	}
 }
@@ -201,7 +284,8 @@ func (b *builder) vysledky() {
 			b.add(Vysledky, r.ID, Ano, []string{r.ID}, p(r.Nazev+": "+r.ZaverLekare))
 		} else {
 			// Released reports are written for doctors; the patient hears them from one.
-			b.add(Vysledky, r.ID, Ano, []string{r.ID}, p(r.Nazev+": výsledek je hotový. Vysvětlí Vám ho lékař."))
+			b.addV(Vysledky, r.ID, Ano, []string{r.ID}, []string{r.Nazev + ": výsledek Vám řekne lékař."},
+				p(r.Nazev+": výsledek je hotový. Vysvětlí Vám ho lékař."))
 		}
 	}
 	for _, u := range b.s.Udalosti {
@@ -209,8 +293,9 @@ func (b *builder) vysledky() {
 			continue
 		}
 		when := u.Historie[len(u.Historie)-1].Cas
-		b.add(Vysledky, u.ID, Ano, u.Zdroje,
-			p("Lékař Vám "+b.v(when)+" vysvětlil: "+strings.Join(u.SdelenoPacientovi, "; ")+"."))
+		co := strings.Join(u.SdelenoPacientovi, "; ")
+		b.addV(Vysledky, u.ID, Ano, u.Zdroje, []string{"Lékař Vám řekl: " + co + "."},
+			p("Lékař Vám "+b.v(when)+" vysvětlil: "+co+"."))
 	}
 }
 
@@ -238,11 +323,11 @@ func (b *builder) leky() {
 				obl = Priprava
 			}
 			st, parts := b.lekVeta(o)
-			b.add(obl, o.ID, st, []string{o.ID}, parts...)
+			b.addV(obl, o.ID, st, []string{o.ID}, b.lekJednoduse(o), parts...)
 		}
 	}
 	if len(b.oblasti[Leky]) == 0 {
-		b.add(Leky, "zadne", ZeptatSe, []string{b.s.Pacient.ID}, p("Na své léky se zeptejte sestry."))
+		b.addV(Leky, "zadne", ZeptatSe, []string{b.s.Pacient.ID}, []string{"Na léky se zeptejte sestry."}, p("Na své léky se zeptejte sestry."))
 	}
 }
 
@@ -294,4 +379,36 @@ func (b *builder) lekVeta(o stav.Ordinace) (StavVety, []cast) {
 	default:
 		return ZeptatSe, []cast{p(pre + "Lék " + nazev + ": zeptejte se sestry, jestli ho máte brát."), p(o.DuvodStavu)}
 	}
+}
+
+// lekJednoduse leaves out the route and purpose; dosage and the card's reason
+// stay word for word.
+func (b *builder) lekJednoduse(o stav.Ordinace) []string {
+	pre := ""
+	if o.Faze == stav.Nadchazejici {
+		pre = velke(b.od(o.PlatnostOd)) + " "
+	}
+	switch {
+	case o.Typ == "infuze":
+		lead := "Kapačka: "
+		if pre != "" {
+			lead = pre + "kapačka: "
+		}
+		return []string{spoj(lead+o.Nazev, o.Detail)}
+	case o.Stav == "plati":
+		core := o.Nazev
+		if o.Zarazeni == "novy" {
+			core = "Nový lék " + o.Nazev
+		}
+		if pre != "" {
+			core = pre + male(core)
+		}
+		if o.Davkovani != "" {
+			core += ": " + o.Davkovani
+		}
+		return []string{spoj(core, o.DuvodStavu)}
+	case o.Stav == "pozastaveno" && pre == "":
+		return []string{spoj("Lék "+o.Nazev+" teď nedostáváte.", o.DuvodStavu)}
+	}
+	return nil
 }

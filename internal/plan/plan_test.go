@@ -155,11 +155,7 @@ func TestInvarianty(t *testing.T) {
 						}
 					}
 				}
-				for _, j := range v.Jednodussi {
-					if len(j) >= len(v.Text) {
-						t.Errorf("%s: simpler variant is not shorter: %q", where, j)
-					}
-				}
+				kontrolujVarianty(t, where, s, v)
 				if v.Klic == "jidlo_piti:stav" {
 					stavJidla = append(stavJidla, v)
 				}
@@ -252,9 +248,56 @@ func TestZvazovanaOperaceBezOrdinace(t *testing.T) {
 		t.Fatalf("want 'stay fasted', got %+v", v)
 	}
 	for _, j := range v.Jednodussi {
-		if !strings.Contains(j, "nalačno") {
+		if !strings.Contains(strings.ToLower(j), "nejezte a nepijte") {
 			t.Errorf("simpler variant dropped the fasting instruction: %q", j)
 		}
+	}
+}
+
+// #10: a simpler variant says the same in plainer words. It states no time
+// the sentence does not, keeps the card's own texts word for word, and the
+// fasting summary never turns "no" or "don't know" into "you may eat".
+func kontrolujVarianty(t *testing.T, where string, s *stav.Stav, v Veta) {
+	t.Helper()
+	casyVety := map[string]bool{}
+	for _, c := range casRe.FindAllStringSubmatch(v.Text, -1) {
+		casyVety[normCas(c[1], c[2])] = true
+	}
+	var karetni []string
+	for _, o := range s.Ordinace {
+		if !slices.Contains(v.Zdroje, o.ID) {
+			continue
+		}
+		for _, txt := range []string{o.Detail, o.Davkovani, o.DuvodStavu} {
+			txt = strings.TrimSuffix(strings.TrimSpace(odkazRe.ReplaceAllString(txt, "")), ".")
+			if txt != "" && strings.Contains(v.Text, txt) {
+				karetni = append(karetni, txt)
+			}
+		}
+	}
+	if len(v.Jednodussi) > 3 {
+		t.Errorf("%s: more than 3 variants: %q", where, v.Jednodussi)
+	}
+	for _, j := range v.Jednodussi {
+		if j == v.Text || j == "" {
+			t.Errorf("%s: empty or unchanged variant of %q", where, v.Text)
+		}
+		for _, c := range casRe.FindAllStringSubmatch(j, -1) {
+			if !casyVety[normCas(c[1], c[2])] {
+				t.Errorf("%s: variant states time %s the sentence does not: %q", where, c[0], j)
+			}
+		}
+		for _, k := range karetni {
+			if !strings.Contains(j, k) {
+				t.Errorf("%s: variant dropped card text %q: %q", where, k, j)
+			}
+		}
+		if v.Klic == "jidlo_piti:stav" && v.Stav != Ano && strings.Contains(strings.ToLower(j), "smíte jíst") {
+			t.Errorf("%s: %s fasting summary variant says 'you may eat': %q", where, v.Stav, j)
+		}
+	}
+	if v.Klic == "jidlo_piti:stav" && len(v.Jednodussi) < 2 {
+		t.Errorf("%s: fasting summary needs at least 2 variants, got %q", where, v.Jednodussi)
 	}
 }
 

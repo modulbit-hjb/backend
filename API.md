@@ -87,7 +87,9 @@ Koncept a schválený plán, kterýkoli může být `null`.
 
 - `text` je to, co uvidí pacient (po úpravě sestrou), `text_puvodni` je ze šablony.
 - `zdroje` jsou id údajů, ze kterých věta vychází. Detail přes `/zdroje/{zdroj}`.
-- `jednodussi` jsou varianty pro „Nerozumím“, od nejméně po nejvíc zjednodušenou. Může být prázdné; pak „Nerozumím“ rovnou nabídne sestru.
+- `jednodussi` jsou varianty pro „Nerozumím“, od nejméně po nejvíc zjednodušenou, nejvýš 3. Počet úrovní je délka pole. Může být prázdné (např. závěr lékaře nebo „EKG: hotovo.“, které jednodušeji říct nejde); pak „Nerozumím“ rovnou nabídne sestru.
+  - Varianty mají stejné `zdroje` jako věta. Neuvádějí žádný čas, který není ve větě, a texty z karty (detail, dávkování, důvod stavu) nechávají doslova.
+  - Souhrn jídla a pití (`jidlo_piti:stav`) má vždy aspoň 2 varianty a u `ne`/`nevime` žádná neřekne „smíte jíst“.
 - `klic` je stabilní napříč plány (oblast + id údaje).
 - `reakce` je poslední reakce pacienta (`rozumim` zeleně / `nerozumim` oranžově / `null`), `nerozumim` je kolikrát řekl „Nerozumím“.
 
@@ -297,6 +299,7 @@ Věty mají i `reakce` a `nerozumim` (viz plány sestry), aby tablet po obnoven�
 - `nabidnout_sestru: true` od 3. pokusu nebo když varianty došly. Tablet pak nabídne „Zavolat sestru“.
 - „Nerozumím“ se sestře ukáže jako upozornění `nerozumi` (u každé věty nejvýš jedno otevřené), „Rozumím“ ho uzavře.
 - Jen pro věty aktuálně schváleného plánu. Věta z nahrazeného plánu vrátí 409 a tablet má plán načíst znovu.
+- Když čeká nový koncept (`meni_se`), vrátí 409 i věty `jidlo_piti`: tablet je v tu chvíli nahrazuje „Zeptejte se sestry…“ a jejich varianty už nemusí platit.
 
 ### `POST /api/pacient/upozorneni`
 
