@@ -1,0 +1,159 @@
+# Pacient 003 (FIKT-003). Vygenerováno: go test ./internal/plan -run TestSnapshoty -update
+
+## 2026-11-23T10:00 – ambulance, ultrazvuk objednán
+
+[jidlo_piti:stav] ne (O01)
+  Teď nesmíte jíst.
+    1> Teď nic nejezte.
+    2> Nejezte.
+[jidlo_piti:O01] ne (O01)
+  Nic ústy. Nejíst, nepít — ani vodu. Do odvolání. Důvod: Zatím není jasné, jestli bude potřeba operace.
+    1> Nic ústy. Nejíst, nepít — ani vodu. Do odvolání.
+[dieta:O02] nevime (O02)
+  Dietu Vám lékař zatím neurčil. Platí lačnění.
+    1> Lékař Vám zatím neřekl, co smíte jíst. Platí lačnění.
+[odbery:U02] ano (U02)
+  Zavedení kanyly a odběry: hotovo.
+    1> Odběr: je hotovo.
+[ct_uzv:U03] ano (U03)
+  Ultrazvuk břicha: objednáno. Přesný čas zatím nevíme.
+    1> Ultrazvuk břicha: bude, čas ještě nevíme.
+    2> Vyšetření: bude, čas ještě nevíme.
+[leky:zadne] zeptat_se (FIKT-003)
+  Na své léky se zeptejte sestry.
+    1> Na léky se zeptejte sestry.
+
+## 2026-11-23T12:00 – sledování, operace se zvažuje
+
+[jidlo_piti:stav] ne (O01)
+  Teď nesmíte jíst.
+    1> Teď nic nejezte.
+    2> Nejezte.
+[jidlo_piti:O01] ne (O01)
+  Nic ústy. Nejíst, nepít — ani vodu. Do odvolání. Důvod: Zatím není jasné, jestli bude potřeba operace.
+    1> Nic ústy. Nejíst, nepít — ani vodu. Do odvolání.
+[dieta:O02] nevime (O02)
+  Dietu Vám lékař zatím neurčil. Platí lačnění.
+    1> Lékař Vám zatím neřekl, co smíte jíst. Platí lačnění.
+[mobilita:O03] ano (O03)
+  Můžete se volně pohybovat. Bez omezení. Mimo oddělení jen se souhlasem sestry.
+    1> Můžete chodit. Bez omezení. Mimo oddělení jen se souhlasem sestry.
+[operace:U04] ano (U04)
+  Přijetí na oddělení ke sledování: hotovo.
+    1> Přesun: je hotovo.
+[operace:U05] nevime (U05)
+  Operace slepého střeva: ještě nevíme, jestli bude.
+    1> Operace: ještě nevíme, jestli bude.
+[konzilia:U06] ano (U06)
+  Gynekologické konzilium: objednáno. Přesný čas zatím nevíme.
+    1> Gynekologické konzilium: bude, čas ještě nevíme.
+    2> Vyšetření u dalšího lékaře: bude, čas ještě nevíme.
+[odbery:U02] ano (U02)
+  Zavedení kanyly a odběry: hotovo.
+[odbery:U07] ano (U07)
+  Kontrolní odběry: objednáno. Čas: v 16:00.
+    1> Kontrolní odběry: bude v 16:00.
+[ct_uzv:U03] ano (U03)
+  Ultrazvuk břicha: hotovo. Výsledek Vám vysvětlí lékař.
+    1> Ultrazvuk břicha: je hotovo, výsledek Vám řekne lékař.
+    2> Vyšetření: je hotovo, výsledek Vám řekne lékař.
+[leky:O05] ano (O05)
+  Nový lék Metamizol (Novalgin) 1 g (do žíly): při bolesti, nejvýše 4× za 24 hodin. Je na: bolest.
+    1> Nový lék Metamizol (Novalgin) 1 g (do žíly): při bolesti, nejvýše 4× za 24 hodin.
+    2> Nový lék Metamizol (Novalgin) 1 g: při bolesti, nejvýše 4× za 24 hodin.
+[leky:O04] ano (O04)
+  Infuze: Ringerův roztok 1000 ml do žíly. 1000 ml za 8 hodin.
+    1> Kapačka: Ringerův roztok 1000 ml do žíly. 1000 ml za 8 hodin.
+[vysledky:V01] ano (V01)
+  Odběry z ambulance: Mírně zvýšené známky zánětu.
+[vysledky:V02] ano (V02)
+  Popis ultrazvuku břicha: výsledek je hotový. Vysvětlí Vám ho lékař.
+    1> Popis ultrazvuku břicha: výsledek Vám řekne lékař.
+
+## 2026-11-23T18:00 – operace nebude
+
+[jidlo_piti:stav] ne (O06)
+  Jíst zatím nesmíte. Smíte jen pít čaj nebo jiné určené tekutiny.
+    1> Nic nejezte. Smíte jen pít čaj nebo jiné určené tekutiny.
+    2> Jen čaj, nic jiného.
+[dieta:O06] ano (O06)
+  Máte dietu č. 0S: Čajová. Smí pít čaj po doušcích. Pokud se bolest nevrátí, ráno se dieta upraví. Momentálně máte povoleny pouze určené tekutiny, například čaj. Jiné nápoje nebo jídlo konzumujte až po souhlasu zdravotnického personálu.
+    1> Máte dietu č. 0S: Čajová. Smí pít čaj po doušcích. Pokud se bolest nevrátí, ráno se dieta upraví.
+    2> Máte jen čaj. Smí pít čaj po doušcích. Pokud se bolest nevrátí, ráno se dieta upraví.
+[mobilita:O03] ano (O03)
+  Můžete se volně pohybovat. Bez omezení. Mimo oddělení jen se souhlasem sestry.
+    1> Můžete chodit. Bez omezení. Mimo oddělení jen se souhlasem sestry.
+[operace:U04] ano (U04)
+  Přijetí na oddělení ke sledování: hotovo.
+    1> Přesun: je hotovo.
+[operace:U05] ne (U05)
+  Operace slepého střeva: nebude. Důvod: Bolest je menší, břicho je měkčí a zánět v krvi se nezvyšuje.
+    1> Operace slepého střeva: nebude.
+    2> Operace: nebude.
+[konzilia:U06] ano (U06)
+  Gynekologické konzilium: hotovo.
+    1> Vyšetření u dalšího lékaře: je hotovo.
+[odbery:U02] ano (U02)
+  Zavedení kanyly a odběry: hotovo.
+[odbery:U07] ano (U07)
+  Kontrolní odběry: hotovo.
+[ct_uzv:U03] ano (U03)
+  Ultrazvuk břicha: hotovo. Výsledek Vám vysvětlí lékař.
+    1> Ultrazvuk břicha: je hotovo, výsledek Vám řekne lékař.
+    2> Vyšetření: je hotovo, výsledek Vám řekne lékař.
+[leky:O05] ano (O05)
+  Nový lék Metamizol (Novalgin) 1 g (do žíly): při bolesti, nejvýše 4× za 24 hodin. Je na: bolest.
+    1> Nový lék Metamizol (Novalgin) 1 g (do žíly): při bolesti, nejvýše 4× za 24 hodin.
+    2> Nový lék Metamizol (Novalgin) 1 g: při bolesti, nejvýše 4× za 24 hodin.
+[leky:O04] ano (O04)
+  Infuze: Ringerův roztok 1000 ml do žíly. 1000 ml za 8 hodin.
+    1> Kapačka: Ringerův roztok 1000 ml do žíly. 1000 ml za 8 hodin.
+[vysledky:V01] ano (V01)
+  Odběry z ambulance: Mírně zvýšené známky zánětu.
+[vysledky:V02] ano (V02)
+  Popis ultrazvuku břicha: výsledek je hotový. Vysvětlí Vám ho lékař.
+    1> Popis ultrazvuku břicha: výsledek Vám řekne lékař.
+[vysledky:V03] ano (V03)
+  Kontrolní odběry: Hodnoty se nezhoršují.
+[vysledky:U08] ano (U08)
+  Lékař Vám v 17:40 vysvětlil: operace nebude; obtíže ustupují a odběry se nezhoršují; sledování do zítřka; smí pít čaj; při zhoršení bolesti hned zavolat sestru.
+    1> Lékař Vám řekl: operace nebude; obtíže ustupují a odběry se nezhoršují; sledování do zítřka; smí pít čaj; při zhoršení bolesti hned zavolat sestru.
+
+## 2026-11-24T12:30 – příprava na propuštění
+
+[jidlo_piti:stav] ano (O07)
+  Smíte jíst podle své diety: Šetřící.
+    1> Smíte jíst. Máte šetrnou stravu.
+    2> Smíte jíst šetrnou stravu.
+[dieta:O07] ano (O07)
+  Máte dietu č. 2: Šetřící. Od snídaně šetřící strava. Dostáváte jídla připravená šetrným způsobem tak, aby co nejméně zatěžovala trávicí systém.
+    1> Máte dietu č. 2: Šetřící. Od snídaně šetřící strava.
+    2> Máte šetrnou stravu. Od snídaně šetřící strava.
+[mobilita:O03] ano (O03)
+  Můžete se volně pohybovat. Bez omezení. Mimo oddělení jen se souhlasem sestry.
+    1> Můžete chodit. Bez omezení. Mimo oddělení jen se souhlasem sestry.
+[operace:U11] ano (U11)
+  Propuštění domů: připravuje se. Čas: v 13:30.
+    1> Propuštění domů: bude v 13:30.
+    2> Odchod domů: bude v 13:30.
+[konzilia:U10] ano (U10)
+  Ranní vizita: hotovo.
+    1> Vizita: je hotovo.
+[odbery:U09] ano (U09)
+  Ranní odběry: hotovo.
+[leky:O05] ano (O05)
+  Nový lék Metamizol (Novalgin) 1 g (do žíly): při bolesti, nejvýše 4× za 24 hodin. Je na: bolest.
+    1> Nový lék Metamizol (Novalgin) 1 g (do žíly): při bolesti, nejvýše 4× za 24 hodin.
+    2> Nový lék Metamizol (Novalgin) 1 g: při bolesti, nejvýše 4× za 24 hodin.
+[vysledky:V01] ano (V01)
+  Odběry z ambulance: Mírně zvýšené známky zánětu.
+[vysledky:V02] ano (V02)
+  Popis ultrazvuku břicha: výsledek je hotový. Vysvětlí Vám ho lékař.
+    1> Popis ultrazvuku břicha: výsledek Vám řekne lékař.
+[vysledky:V03] ano (V03)
+  Kontrolní odběry: Hodnoty se nezhoršují.
+[vysledky:V04] ano (V04)
+  Ranní odběry: Zánět ustupuje.
+[vysledky:U08] ano (U08)
+  Lékař Vám v pondělí 23. 11. v 17:40 vysvětlil: operace nebude; obtíže ustupují a odběry se nezhoršují; sledování do zítřka; smí pít čaj; při zhoršení bolesti hned zavolat sestru.
+    1> Lékař Vám řekl: operace nebude; obtíže ustupují a odběry se nezhoršují; sledování do zítřka; smí pít čaj; při zhoršení bolesti hned zavolat sestru.

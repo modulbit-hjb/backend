@@ -345,7 +345,10 @@ func (b *builder) lekVeta(o stav.Ordinace) (StavVety, []cast) {
 	}
 
 	nazev := o.Nazev
-	if o.Cesta != "" {
+	switch {
+	case strings.Contains(o.Cesta, "("):
+		nazev += ", " + o.Cesta // no nested brackets: "Analgetika, do žíly (CŽK)"
+	case o.Cesta != "":
 		nazev += " (" + o.Cesta + ")"
 	}
 	var ucel, posledni cast
