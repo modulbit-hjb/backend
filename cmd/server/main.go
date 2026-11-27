@@ -36,6 +36,17 @@ func main() {
 		w.Write([]byte("ok"))
 	})
 	mux.HandleFunc("POST /api/karty", uploadCard(u))
+	mux.HandleFunc("GET /api/pacienti", getPacienti(u))
+	mux.HandleFunc("POST /api/pacienti/{id}/archivovat", postArchivovat(u, false))
+	mux.HandleFunc("POST /api/pacienti/{id}/obnovit", postArchivovat(u, true))
+	mux.HandleFunc("GET /api/pacienti/{id}/zdroje/{zdroj}", getZdroj(u))
+	mux.HandleFunc("POST /api/pacienti/{id}/parovaci-kod", postParovaciKod(u))
+	mux.HandleFunc("DELETE /api/pacienti/{id}/parovani", deleteParovani(u))
+
+	// Tablet at the bed: everything below needs the session cookie from pairing.
+	mux.HandleFunc("POST /api/pacient/parovani", postSparovat(u, novyOmezovac(10, 100)))
+	mux.HandleFunc("GET /api/pacient", getJa(u))
+	mux.HandleFunc("GET /api/pacient/plan", getMujPlan(u))
 	mux.HandleFunc("GET /api/pacienti/{id}/stav", getStav(u))
 	mux.HandleFunc("GET /api/pacienti/{id}/okamziky", getOkamziky(u))
 	mux.HandleFunc("GET /api/pacienti/{id}/nahled", getNahled(u))
