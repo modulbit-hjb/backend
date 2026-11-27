@@ -1,5 +1,7 @@
 # API backendu
 
+Jak tablet napojit krok za krokem (proxy, párování, kód): [FRONTEND.md](FRONTEND.md). Tady je referenční popis endpointů.
+
 Popisuje, co backend umí teď. Endpointy, které ještě nejsou, mají u sebe číslo issue.
 Ukázky odpovědí jsou z běžícího backendu se vzorovými pacienty (`scripts/seed.sh`), zkrácené.
 
