@@ -78,6 +78,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/upozorneni", s.getUpozorneni())
 	mux.HandleFunc("POST /api/upozorneni/{id}/vyridit", s.postVyridit())
 	mux.HandleFunc("GET /api/udalosti", s.getUdalostiSestra())
+	mux.HandleFunc("GET /api/audit", s.getAudit())
 
 	// Simulation (jury, team).
 	mux.HandleFunc("GET /api/pacienti/{id}/stav", s.getStav())

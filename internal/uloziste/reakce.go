@@ -151,6 +151,9 @@ func (u *Uloziste) NoveUpozorneni(ctx context.Context, pacientID, typ string, ve
 				values ($1, $2, (select v.id from plan_veta v join plan p on p.id = v.plan_id
 				                 where v.id = $3::uuid and p.pacient_id = $1))
 				returning id::text`, pacientID, typ, vetaID).Scan(&id)
+			if err == nil {
+				err = audit(ctx, tx, pacientID, "pacient", "nove_upozorneni", map[string]any{"upozorneni": id, "typ": typ})
+			}
 		}
 		if err != nil {
 			return err
