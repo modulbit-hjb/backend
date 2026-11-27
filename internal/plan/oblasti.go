@@ -70,14 +70,14 @@ func (b *builder) ordinace() {
 			if o.Kod == nil {
 				b.addV(Dieta, o.ID, Nevime, []string{o.ID},
 					[]string{spoj(pre+"Lékař Vám zatím neřekl, co smíte jíst.", o.Detail)},
-					p(pre+"Dietu Vám lékař zatím neurčil."), p(o.Detail)).zacina(o)
+					p(pre+"Dietu Vám lékař zatím neurčil."), p(o.Detail)).zOrdinace(o)
 				continue
 			}
 			info, ok := Diety[*o.Kod]
 			if !ok {
 				b.addV(Dieta, o.ID, ZeptatSe, []string{o.ID},
 					[]string{spoj(pre+"Na dietu se zeptejte sestry.", o.Detail)},
-					p(pre+"Zeptejte se sestry, jakou máte dietu."), p(o.Detail)).zacina(o)
+					p(pre+"Zeptejte se sestry, jakou máte dietu."), p(o.Detail)).zOrdinace(o)
 				continue
 			}
 			mate := "Máte"
@@ -86,7 +86,7 @@ func (b *builder) ordinace() {
 			}
 			b.addV(Dieta, o.ID, Ano, []string{o.ID},
 				[]string{spoj(pre+mate+" "+info.Jednoduse+".", o.Detail)},
-				p(pre+mate+" dietu č. "+info.Kod+": "+info.Nazev+"."), p(o.Detail), d(info.TextPacient)).zacina(o)
+				p(pre+mate+" dietu č. "+info.Kod+": "+info.Nazev+"."), p(o.Detail), d(info.TextPacient)).zOrdinace(o)
 
 		case "mobilita":
 			m, ok := "", false
@@ -104,10 +104,10 @@ func (b *builder) ordinace() {
 			for _, v := range vs {
 				varianty = append(varianty, spoj(pre+v, o.Detail))
 			}
-			b.addV(Mobilita, o.ID, st, []string{o.ID}, varianty, p(pre+m), p(o.Detail)).zacina(o)
+			b.addV(Mobilita, o.ID, st, []string{o.ID}, varianty, p(pre+m), p(o.Detail)).zOrdinace(o)
 
 		case "sledovani":
-			b.add(Odbery, o.ID, Ano, []string{o.ID}, p(pre+o.Nazev), p(o.Detail), d(duvod(o.Duvod))).zacina(o)
+			b.add(Odbery, o.ID, Ano, []string{o.ID}, p(pre+o.Nazev), p(o.Detail), d(duvod(o.Duvod))).zOrdinace(o)
 
 		case "jine":
 			// Free-form ordinances: place by name, skip when nothing fits.
@@ -123,7 +123,7 @@ func (b *builder) ordinace() {
 			default:
 				continue
 			}
-			b.add(obl, o.ID, Ano, []string{o.ID}, p(pre+o.Nazev), p(o.Detail), d(duvod(o.Duvod))).zacina(o)
+			b.add(obl, o.ID, Ano, []string{o.ID}, p(pre+o.Nazev), p(o.Detail), d(duvod(o.Duvod))).zOrdinace(o)
 		}
 	}
 }
@@ -161,8 +161,11 @@ func (b *builder) udalosti() {
 		if l, ok := typLabel[u.Typ]; ok && typu[u.Typ] == 1 && l != u.Nazev {
 			varianty = append(varianty, l+": "+jedn)
 		}
-		if v := b.addV(obl, u.ID, st, u.Zdroje, varianty, parts...); v != nil && ceka[u.Stav] {
-			v.Cas = u.PotvrzenyCas // only while ahead; the text states it then (udalostVeta)
+		if v := b.addV(obl, u.ID, st, u.Zdroje, varianty, parts...); v != nil {
+			v.Nazev, v.Duvod = kartou(u.Nazev), kartou(posledni.Duvod)
+			if ceka[u.Stav] {
+				v.Cas = u.PotvrzenyCas // only while ahead; the text states it then (udalostVeta)
+			}
 		}
 		if obl == CtUzv && strings.Contains(u.Nazev, "CT") {
 			b.ct(u)
@@ -285,12 +288,16 @@ func (b *builder) ct(u stav.Udalost) {
 // doctor told the patient in person.
 func (b *builder) vysledky() {
 	for _, r := range b.s.Vysledky {
+		var v *Veta
 		if r.ZaverLekare != "" {
-			b.add(Vysledky, r.ID, Ano, []string{r.ID}, p(r.Nazev+": "+r.ZaverLekare))
+			v = b.add(Vysledky, r.ID, Ano, []string{r.ID}, p(r.Nazev+": "+r.ZaverLekare))
 		} else {
 			// Released reports are written for doctors; the patient hears them from one.
-			b.addV(Vysledky, r.ID, Ano, []string{r.ID}, []string{r.Nazev + ": výsledek Vám řekne lékař."},
+			v = b.addV(Vysledky, r.ID, Ano, []string{r.ID}, []string{r.Nazev + ": výsledek Vám řekne lékař."},
 				p(r.Nazev+": výsledek je hotový. Vysvětlí Vám ho lékař."))
+		}
+		if v != nil {
+			v.Nazev = kartou(r.Nazev)
 		}
 	}
 	for _, u := range b.s.Udalosti {
@@ -328,7 +335,7 @@ func (b *builder) leky() {
 				obl = Priprava
 			}
 			st, parts := b.lekVeta(o)
-			b.addV(obl, o.ID, st, []string{o.ID}, b.lekJednoduse(o), parts...).zacina(o)
+			b.addV(obl, o.ID, st, []string{o.ID}, b.lekJednoduse(o), parts...).zOrdinace(o)
 		}
 	}
 	if len(b.oblasti[Leky]) == 0 {

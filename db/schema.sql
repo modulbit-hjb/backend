@@ -79,6 +79,11 @@ create table plan_veta (
     klic            text not null,                 -- stabilní klíč položky napříč plány (pro porovnání)
     cas             timestamptz,                   -- kdy událost proběhne (jen potvrzený čas)
     od              timestamptz,                   -- odkdy platí ordinace, která ještě nezačala
+    "do"            timestamptz,                   -- dokdy ordinace platí (ne u lačnění), text ho uvádí
+    -- pole z karty doslova, jen když je text obsahuje (plan.OrizniPodleTextu)
+    nazev           text,                          -- název ordinace / události / výsledku
+    duvod           text,                          -- důvod z karty
+    lek             jsonb,                         -- {cesta, davkovani, ucel, duvod_stavu, novy} u léku
     check (cardinality(zdroje) > 0),
     check ((oblast = 'zmena') = (stav is null))
 );

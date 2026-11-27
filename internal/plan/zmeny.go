@@ -30,7 +30,7 @@ func Porovnej(stary, novy []Veta) []Veta {
 	zmena := func(o Oblast, klic, prefix string, v Veta) {
 		byOblast[o] = append(byOblast[o], Veta{
 			Oblast: Zmena, Text: prefix + v.Text, Jednodussi: []string{},
-			Zdroje: slices.Clone(v.Zdroje), Klic: string(Zmena) + ":" + klic,
+			Zdroje: slices.Clone(v.Zdroje), Klic: string(Zmena) + ":" + klic, Nazev: v.Nazev,
 		})
 	}
 	for _, v := range novy {

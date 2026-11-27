@@ -56,8 +56,18 @@ type Veta struct {
 	// same time (ZminujeCas); nil when there is none.
 	Cas *time.Time `json:"cas"`
 	Od  *time.Time `json:"od"`
+	// Do is when an ordinance ends, also stated in the text.
+	Do *time.Time `json:"do"`
+	// Nazev is the name of the card record the sentence is about, Duvod the
+	// card's reason, Lek a medication's details. Card text word for word,
+	// set only while the text contains it (OrizniPodleTextu).
+	Nazev *string `json:"nazev"`
+	Duvod *string `json:"duvod"`
+	Lek   *Lek    `json:"lek"`
 	// Stable across plans (area + record id), used to compare plans.
 	Klic string `json:"klic"`
+
+	ordinace *stav.Ordinace // set by zOrdinace while building
 }
 
 type Plan struct {
@@ -78,6 +88,11 @@ func Sestav(s *stav.Stav) *Plan {
 	p := &Plan{T: s.T, KartaID: s.Pacient.ID, Vety: []Veta{}}
 	for _, o := range PoradiOblasti {
 		for _, v := range b.oblasti[o] {
+			if v.ordinace != nil {
+				b.doplnOrdinaci(&v, *v.ordinace)
+				v.ordinace = nil
+			}
+			OrizniPodleTextu(&v)
 			v.Poradi = len(p.Vety) + 1
 			p.Vety = append(p.Vety, v)
 		}
@@ -160,14 +175,6 @@ func (b *builder) addV(o Oblast, klic string, st StavVety, zdroje []string, vari
 		Zdroje: slices.Compact(slices.Clone(zdroje)), Klic: string(o) + ":" + klic,
 	})
 	return &b.oblasti[o][len(b.oblasti[o])-1]
-}
-
-// zacina marks a sentence about an ordinance that is not in effect yet.
-func (v *Veta) zacina(o stav.Ordinace) {
-	if v != nil && o.Faze == stav.Nadchazejici {
-		t := o.PlatnostOd
-		v.Od = &t
-	}
 }
 
 // References like "(O06)" in card texts point at other records; they mean nothing to the patient.

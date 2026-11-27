@@ -275,6 +275,48 @@ func kontrolujCas(t *testing.T, where string, s *stav.Stav, v Veta) {
 			t.Errorf("%s: od %s not the start of an upcoming ordinance stated in %q", where, v.Od, v.Text)
 		}
 	}
+	if v.Do != nil {
+		ok := slices.ContainsFunc(s.Ordinace, func(o stav.Ordinace) bool {
+			return slices.Contains(v.Zdroje, o.ID) && o.Typ != "lacneni" && o.PlatnostDo != nil && o.PlatnostDo.Equal(*v.Do)
+		})
+		if !ok || !ZminujeCas(v.Text, *v.Do) || !v.Do.After(s.T) {
+			t.Errorf("%s: do %s not the future end of a non-fasting ordinance stated in %q", where, v.Do, v.Text)
+		}
+	}
+	// Structured card fields are word for word in the text the nurse approves.
+	pole := []*string{v.Nazev, v.Duvod}
+	if v.Lek != nil {
+		pole = append(pole, v.Lek.Cesta, v.Lek.Davkovani, v.Lek.Ucel, v.Lek.DuvodStavu)
+		if v.Lek.Novy && !strings.Contains(v.Text, "ový lék") {
+			t.Errorf("%s: lek.novy but the text does not say so: %q", where, v.Text)
+		}
+	}
+	for _, f := range pole {
+		if f != nil && !strings.Contains(v.Text, strings.TrimRight(*f, ".")) {
+			t.Errorf("%s: field %q not in text %q", where, *f, v.Text)
+		}
+	}
+	if v.Klic == "jidlo_piti:stav" && (v.Nazev != nil || v.Do != nil) {
+		t.Errorf("%s: fasting summary must not carry nazev/do: %+v", where, v)
+	}
+}
+
+func TestOrizniPodleTextu(t *testing.T) {
+	t730, t2200 := at(t, "2026-11-24T07:30"), at(t, "2026-11-23T22:00")
+	s := func(x string) *string { return &x }
+	v := Veta{Text: "Nový lék Zolpidem 10 mg (ústy): při potřebě na spaní, nejpozději ve 22:00.",
+		Od: &t730, Do: &t2200, Nazev: s("Zolpidem 10 mg"), Duvod: s("Kvůli operaci."),
+		Lek: &Lek{Cesta: s("ústy"), Davkovani: s("při potřebě na spaní, nejpozději ve 22:00"), Ucel: s("spánek"), Novy: true}}
+	OrizniPodleTextu(&v)
+	if v.Od != nil || v.Do == nil || v.Duvod != nil || v.Nazev == nil || v.Lek.Ucel != nil || v.Lek.Davkovani == nil || !v.Lek.Novy {
+		t.Errorf("after trim: %+v %+v", v, *v.Lek)
+	}
+	// A nurse edit that drops the name, the time and "nový" drops the fields too.
+	v.Text = "Lék na spaní dostanete od sestry."
+	OrizniPodleTextu(&v)
+	if v.Do != nil || v.Nazev != nil || v.Lek.Cesta != nil || v.Lek.Davkovani != nil || v.Lek.Novy {
+		t.Errorf("after edit: %+v %+v", v, *v.Lek)
+	}
 }
 
 func TestZminujeCas(t *testing.T) {
