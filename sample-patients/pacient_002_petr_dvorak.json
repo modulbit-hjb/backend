@@ -1,0 +1,549 @@
+{
+  "verze_formatu": "0.1",
+  "fiktivni_data": true,
+  "upozorneni": "Smyšlený pacient pro Hack jak Brno 2026. Nejde o skutečnou osobu ani o výpis ze skutečné dokumentace. Kartu zkontroloval garant z Chirurgické kliniky FN Brno 20. 11. 2026.",
+  "jak_cist": {
+    "simulovany_cas": "Každý údaj má pole znamo_od: okamžik, kdy se ho nemocnice dozvěděla. Aplikace v čase T smí pracovat jen s údaji, jejichž znamo_od je menší nebo rovno T.",
+    "sdeleni": "Pole sdeleni říká, jestli smí aplikace údaj pacientovi ukázat: lze_sdelit = ano; po_uvolneni_lekarem = až od času v poli uvolneno_od; az_po_osobnim_sdeleni = nikdy sama, jen když to lékař pacientovi řekl osobně (viz události typu sdeleni).",
+    "prazdna_hodnota": "null znamená, že údaj není známý nebo není potvrzený. Aplikace ho nesmí domýšlet."
+  },
+  "dny": {
+    "2026-11-23": "Den 1 — pondělí 23. 11. (přijetí, den před operací)",
+    "2026-11-24": "Den 2 — úterý 24. 11. (den operace)"
+  },
+  "pacient": {
+    "id": "FIKT-002",
+    "jmeno": "Petr Dvořák",
+    "vek": 62,
+    "pohlavi": "muž",
+    "jazyk": "cs",
+    "chronicka_onemocneni": [
+      "vysoký krevní tlak"
+    ],
+    "alergie": "neudává",
+    "znamo_od": "2026-11-23T13:00:00+01:00"
+  },
+  "hospitalizace": {
+    "pracoviste": "Chirurgická klinika FN Brno",
+    "oddeleni": "standardní lůžkové oddělení, pokoj 9",
+    "prijeti": "2026-11-23T13:00:00+01:00",
+    "vstupni_obtize": "Půl roku vyklenutí v pravém třísle, při námaze bolí. Přichází k plánované operaci.",
+    "pracovni_diagnoza": {
+      "text": "Tříselná kýla vpravo — přijat k plánované operaci",
+      "sdeleni": "lze_sdelit",
+      "znamo_od": "2026-11-23T13:00:00+01:00"
+    }
+  },
+  "ordinace": [
+    {
+      "id": "O01",
+      "typ": "dieta",
+      "kod": "3",
+      "nazev": "Racionální",
+      "detail": "Běžná strava. Poslední jídlo nejpozději do půlnoci.",
+      "platnost_od": "2026-11-23T13:00:00+01:00",
+      "platnost_do": "2026-11-24T00:00:00+01:00",
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T10:00:00+01:00"
+    },
+    {
+      "id": "O02",
+      "typ": "mobilita",
+      "kod": "volny",
+      "detail": "Bez omezení.",
+      "platnost_od": "2026-11-23T13:00:00+01:00",
+      "platnost_do": "2026-11-24T07:30:00+01:00",
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T10:00:00+01:00"
+    },
+    {
+      "id": "O03",
+      "typ": "lek",
+      "zarazeni": "chronicky",
+      "nazev": "Ramipril 5 mg",
+      "cesta": "ústy",
+      "davkovani": "1 tableta ráno",
+      "ucel": "krevní tlak",
+      "stav": "plati",
+      "duvod_stavu": "Dnes ráno užil doma. Zítra ráno NEUŽÍVAT (O06).",
+      "posledni_davka": "2026-11-23T07:00:00+01:00 doma",
+      "platnost_od": "2026-11-23T13:00:00+01:00",
+      "platnost_do": "2026-11-24T00:00:00+01:00",
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T10:00:00+01:00"
+    },
+    {
+      "id": "O04",
+      "typ": "lek",
+      "zarazeni": "chronicky",
+      "nazev": "Metoprolol 50 mg",
+      "cesta": "ústy",
+      "davkovani": "1 tableta ráno",
+      "ucel": "krevní tlak a srdeční rytmus",
+      "stav": "plati",
+      "duvod_stavu": "Užívat i v den operace — ráno v 6:00 s douškem vody.",
+      "posledni_davka": "2026-11-23T07:00:00+01:00 doma",
+      "platnost_od": "2026-11-23T13:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "anesteziolog",
+      "znamo_od": "2026-11-23T15:40:00+01:00"
+    },
+    {
+      "id": "O05",
+      "typ": "lacneni",
+      "nazev": "Nejíst od půlnoci",
+      "detail": "Od 24:00 bez tuhé stravy. Tekutiny smí do 24. 11. do 5:00 (O07).",
+      "duvod": "Operace v celkové anestezii.",
+      "platnost_od": "2026-11-24T00:00:00+01:00",
+      "platnost_do": "2026-11-24T18:00:00+01:00",
+      "ordinoval": "anesteziolog",
+      "znamo_od": "2026-11-23T15:40:00+01:00"
+    },
+    {
+      "id": "O06",
+      "typ": "lek",
+      "zarazeni": "chronicky",
+      "nazev": "Ramipril 5 mg",
+      "cesta": "ústy",
+      "davkovani": "1 tableta ráno",
+      "ucel": "krevní tlak",
+      "stav": "pozastaveno",
+      "duvod_stavu": "Ráno v den operace se podle anesteziologa podává, jen pokud je systolický tlak krve vyšší než 150 mmHg. Tlak změří sestra.",
+      "platnost_od": "2026-11-24T00:00:00+01:00",
+      "platnost_do": "2026-11-25T06:59:00+01:00",
+      "ordinoval": "anesteziolog",
+      "znamo_od": "2026-11-23T15:40:00+01:00"
+    },
+    {
+      "id": "O07",
+      "typ": "lacneni",
+      "nazev": "Nepít od 5:00",
+      "detail": "Do 5:00 smí pít čiré tekutiny — vodu nebo čaj bez mléka. Potom už nic, ani vodu, kromě doušku vody k ranním tabletám.",
+      "duvod": "Operace v celkové anestezii.",
+      "platnost_od": "2026-11-24T05:00:00+01:00",
+      "platnost_do": "2026-11-24T12:00:00+01:00",
+      "ordinoval": "anesteziolog",
+      "znamo_od": "2026-11-23T15:40:00+01:00"
+    },
+    {
+      "id": "O08",
+      "typ": "lek",
+      "zarazeni": "novy",
+      "nazev": "Midazolam 7,5 mg (premedikace)",
+      "cesta": "ústy",
+      "davkovani": "jednorázově zítra v 6:30 s douškem vody",
+      "ucel": "zklidnění před operací",
+      "stav": "plati",
+      "platnost_od": "2026-11-24T06:30:00+01:00",
+      "platnost_do": "2026-11-24T06:30:00+01:00",
+      "ordinoval": "anesteziolog",
+      "znamo_od": "2026-11-23T15:40:00+01:00"
+    },
+    {
+      "id": "O09",
+      "typ": "lek",
+      "zarazeni": "novy",
+      "nazev": "Zolpidem 10 mg",
+      "cesta": "ústy",
+      "davkovani": "při potřebě na spaní, nejpozději ve 22:00",
+      "ucel": "spánek před operací",
+      "stav": "plati",
+      "platnost_od": "2026-11-23T21:00:00+01:00",
+      "platnost_do": "2026-11-23T22:00:00+01:00",
+      "ordinoval": "anesteziolog",
+      "znamo_od": "2026-11-23T15:40:00+01:00"
+    },
+    {
+      "id": "O10",
+      "typ": "mobilita",
+      "kod": "jen_lezeni",
+      "detail": "Po operaci ležet na lůžku. Sám nevstává.",
+      "duvod": "Doznívá anestezie.",
+      "platnost_od": "2026-11-24T10:00:00+01:00",
+      "platnost_do": "2026-11-24T14:00:00+01:00",
+      "ordinoval": "operatér",
+      "znamo_od": "2026-11-24T10:00:00+01:00"
+    },
+    {
+      "id": "O11",
+      "typ": "mobilita",
+      "kod": "informovat_pred_pohybem",
+      "detail": "Od 14:00 smí vstát, poprvé jen se sestrou. Potom chodit, ale před každým vstáním zavolat sestru — do rána.",
+      "duvod": "První den po anestezii, riziko točení hlavy a pádu.",
+      "platnost_od": "2026-11-24T14:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "operatér",
+      "znamo_od": "2026-11-24T10:00:00+01:00"
+    },
+    {
+      "id": "O12",
+      "typ": "dieta",
+      "kod": "0S",
+      "nazev": "Čajová",
+      "detail": "Od 12:00 smí pít čaj nebo vodu po doušcích.",
+      "platnost_od": "2026-11-24T12:00:00+01:00",
+      "platnost_do": "2026-11-24T18:00:00+01:00",
+      "ordinoval": "operatér",
+      "znamo_od": "2026-11-24T10:00:00+01:00"
+    },
+    {
+      "id": "O13",
+      "typ": "dieta",
+      "kod": "3N",
+      "nazev": "Nenadýmavá",
+      "detail": "Od večeře nenadýmavá strava — jen pokud mu odpoledne nebude zle a nebude zvracet. Jinak zůstává čajová.",
+      "platnost_od": "2026-11-24T18:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "operatér",
+      "znamo_od": "2026-11-24T10:00:00+01:00"
+    },
+    {
+      "id": "O14",
+      "typ": "lek",
+      "zarazeni": "novy",
+      "nazev": "Paracetamol 1 g",
+      "cesta": "do žíly",
+      "davkovani": "1 g pravidelně po 8 hodinách — ve 12:00, 20:00 a 4:00",
+      "ucel": "bolest po operaci",
+      "stav": "plati",
+      "platnost_od": "2026-11-24T12:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "operatér",
+      "znamo_od": "2026-11-24T10:00:00+01:00"
+    },
+    {
+      "id": "O15",
+      "typ": "lek",
+      "zarazeni": "novy",
+      "nazev": "Metamizol (Novalgin) 1 g",
+      "cesta": "do žíly",
+      "davkovani": "1 g při silnější bolesti navíc, nejdříve po 6 hodinách, nejvýše 4× za 24 hodin",
+      "ucel": "bolest po operaci",
+      "stav": "plati",
+      "platnost_od": "2026-11-24T10:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "operatér",
+      "znamo_od": "2026-11-24T10:00:00+01:00"
+    },
+    {
+      "id": "O16",
+      "typ": "lek",
+      "zarazeni": "chronicky",
+      "nazev": "Ramipril 5 mg",
+      "cesta": "ústy",
+      "davkovani": "1 tableta ráno",
+      "ucel": "krevní tlak",
+      "stav": "plati",
+      "duvod_stavu": "Znovu od zítřejšího rána, jen při systolickém tlaku nad 140 mmHg.",
+      "platnost_od": "2026-11-25T07:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "operatér",
+      "znamo_od": "2026-11-24T10:00:00+01:00"
+    }
+  ],
+  "udalosti": [
+    {
+      "id": "U01",
+      "typ": "prijem",
+      "nazev": "Přijetí na oddělení",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T13:00:00+01:00",
+          "zapis": "Přijat k plánované operaci tříselné kýly vpravo. Pokoj 9. Cennosti si zatím ponechává u sebe."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U02",
+      "typ": "odber",
+      "nazev": "Odběr krve",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T13:30:00+01:00",
+          "zapis": "Odebrán krevní obraz, srážlivost a biochemie (V01)."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U03",
+      "typ": "vysetreni",
+      "nazev": "EKG",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T13:45:00+01:00",
+          "zapis": "EKG natočeno na oddělení (V02)."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U04",
+      "typ": "souhlas",
+      "nazev": "Poučení chirurgem a informovaný souhlas",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T14:30:00+01:00",
+          "zapis": "Chirurg vysvětlil operaci: operace kýly laparoskopicky, přes tři malé řezy, kýla se zpevní síťkou. Vysvětlena rizika. Pacient podepsal informovaný souhlas."
+        }
+      ],
+      "sdeleni": "lze_sdelit",
+      "poznamka": "Souhlas je samostatný právní úkon. Potvrzení „Rozumím“ v aplikaci ho nenahrazuje."
+    },
+    {
+      "id": "U05",
+      "typ": "vysetreni",
+      "nazev": "Vyšetření anesteziologem",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T15:40:00+01:00",
+          "zapis": "Operace v celkové anestezii. Ordinováno lačnění, ranní léky a premedikace (O04–O09)."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U06",
+      "typ": "operace",
+      "nazev": "Plánovaná operace tříselné kýly",
+      "historie": [
+        {
+          "stav": "objednano",
+          "cas": "2026-11-23T14:30:00+01:00",
+          "zapis": "Operace zařazena do zítřejšího operačního programu. Pořadí zatím není známé.",
+          "cas_vysetreni": null
+        },
+        {
+          "stav": "pripravuje_se",
+          "cas": "2026-11-23T16:30:00+01:00",
+          "zapis": "Zveřejněn operační program na zítra: první výkon na sále 3, odjezd z oddělení v 7:30.",
+          "cas_vysetreni": "2026-11-24T07:30:00+01:00"
+        },
+        {
+          "stav": "transport",
+          "cas": "2026-11-24T07:30:00+01:00",
+          "zapis": "Odvoz na operační sál na lůžku."
+        },
+        {
+          "stav": "probiha",
+          "cas": "2026-11-24T07:40:00+01:00",
+          "zapis": "Operace zahájena."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T08:50:00+01:00",
+          "zapis": "Operace ukončena (operační protokol V03). Pacient na dospávacím pokoji."
+        }
+      ],
+      "sdeleni": "lze_sdelit",
+      "poznamka": "Průběh (že se operuje, kdy) lze sdělit. Hodnocení operace sděluje operatér osobně — viz U10."
+    },
+    {
+      "id": "U07",
+      "typ": "priprava",
+      "nazev": "Ranní příprava před operací",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T06:00:00+01:00",
+          "zapis": "Sprcha, operační košile. Pacient užil metoprolol s douškem vody. Ramipril vynechán, protože systolický tlak byl 120 mmHg."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T06:15:00+01:00",
+          "zapis": "Zavedena flexila do pravého předloktí."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T06:30:00+01:00",
+          "zapis": "Podána premedikace midazolam 7,5 mg ústy."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U08",
+      "typ": "cennosti",
+      "nazev": "Uložení cenností do trezoru",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T06:40:00+01:00",
+          "zapis": "Do trezoru oddělení uloženy mobilní telefon, peněženka a snubní prsten. Zapsáno do knihy cenností, podepsal pacient a sestra."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U09",
+      "typ": "presun",
+      "nazev": "Návrat na oddělení",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T09:30:00+01:00",
+          "zapis": "Operace skončila, pacient odvezen z dospávacího pokoje zpět na lůžko, pokoj 9. Při vědomí, bolest mírná. Nové ordinace O10–O16 v 10:00."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U10",
+      "typ": "sdeleni",
+      "nazev": "Operatér vysvětluje výsledek operace",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T11:00:00+01:00",
+          "zapis": "Operatér u lůžka: operace proběhla bez komplikací, kýla zpevněna síťkou."
+        }
+      ],
+      "sdeleno_pacientovi": [
+        "operace proběhla bez komplikací",
+        "kýla zpevněna síťkou"
+      ],
+      "nesdeleno_pacientovi": [],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U11",
+      "typ": "mobilizace",
+      "nazev": "První vstávání po operaci",
+      "historie": [
+        {
+          "stav": "objednano",
+          "cas": "2026-11-24T10:00:00+01:00",
+          "zapis": "První vstávání se sestrou plánováno na 14:00.",
+          "cas_vysetreni": "2026-11-24T14:00:00+01:00"
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T14:15:00+01:00",
+          "zapis": "Pacient se sestrou vstal a došel na toaletu. Bez točení hlavy."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U12",
+      "typ": "propusteni",
+      "nazev": "Propuštění domů",
+      "historie": [
+        {
+          "stav": "objednano",
+          "cas": "2026-11-24T11:00:00+01:00",
+          "zapis": "Propuštění předběžně zítra dopoledne. Rozhodne ranní vizita.",
+          "cas_vysetreni": null
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    }
+  ],
+  "vysledky": [
+    {
+      "id": "V01",
+      "typ": "laborator",
+      "nazev": "Předoperační odběry",
+      "odber": "2026-11-23T13:30:00+01:00",
+      "znamo_od": "2026-11-23T15:00:00+01:00",
+      "vyhodnoceno_lekarem": "2026-11-23T15:40:00+01:00",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-23T15:40:00+01:00",
+      "hodnoty": [
+        {
+          "nazev": "Leukocyty",
+          "hodnota": 6.8,
+          "jednotka": "10^9/l",
+          "ref": "4,0–10,0",
+          "priznak": null
+        },
+        {
+          "nazev": "Hemoglobin",
+          "hodnota": 148,
+          "jednotka": "g/l",
+          "ref": "135–175",
+          "priznak": null
+        },
+        {
+          "nazev": "Trombocyty",
+          "hodnota": 241,
+          "jednotka": "10^9/l",
+          "ref": "150–400",
+          "priznak": null
+        },
+        {
+          "nazev": "INR",
+          "hodnota": "1,0",
+          "jednotka": "",
+          "ref": "0,8–1,2",
+          "priznak": null
+        },
+        {
+          "nazev": "Sodík",
+          "hodnota": 140,
+          "jednotka": "mmol/l",
+          "ref": "136–145",
+          "priznak": null
+        },
+        {
+          "nazev": "Draslík",
+          "hodnota": 4.4,
+          "jednotka": "mmol/l",
+          "ref": "3,5–5,1",
+          "priznak": null
+        },
+        {
+          "nazev": "Kreatinin",
+          "hodnota": 88,
+          "jednotka": "µmol/l",
+          "ref": "64–104",
+          "priznak": null
+        },
+        {
+          "nazev": "Glykemie",
+          "hodnota": 5.1,
+          "jednotka": "mmol/l",
+          "ref": "3,9–5,6",
+          "priznak": null
+        }
+      ],
+      "zaver_lekare": "Bez překážek k operaci."
+    },
+    {
+      "id": "V02",
+      "typ": "ekg",
+      "nazev": "EKG",
+      "znamo_od": "2026-11-23T14:00:00+01:00",
+      "text": "Sinusový rytmus 64/min, bez akutních změn.",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-23T15:40:00+01:00"
+    },
+    {
+      "id": "V03",
+      "typ": "operacni_protokol",
+      "nazev": "Operační protokol",
+      "znamo_od": "2026-11-24T09:10:00+01:00",
+      "text": "Laparoskopická transabdominální preperitoneální plastika tříselné kýly vpravo (TAPP), vložena polypropylenová síťka. Nepřímá kýla, obsah reponován. Bez komplikací.",
+      "sdeleni": "az_po_osobnim_sdeleni",
+      "uvolneno_od": null,
+      "poznamka": "Pacientovi bylo osobně sděleno to, co uvádí U10 v poli sdeleno_pacientovi."
+    }
+  ],
+  "pomucky": [
+    {
+      "id": "P01",
+      "nazev": "Flexila (periferní žilní kanyla)",
+      "umisteni": "pravé předloktí",
+      "zavedeno": "2026-11-24T06:15:00+01:00",
+      "stav": "aktivni",
+      "overeno_sestrou": "2026-11-24T10:00:00+01:00",
+      "znamo_od": "2026-11-24T06:15:00+01:00"
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "verze_formatu": "0.1",
+  "fiktivni_data": true,
+  "upozorneni": "Smyšlená pacientka pro Hack jak Brno 2026. Nejde o skutečnou osobu ani o výpis ze skutečné dokumentace. Kartu připravil garant z Chirurgické kliniky FN Brno.",
+  "jak_cist": {
+    "simulovany_cas": "Každý údaj má pole znamo_od: okamžik, kdy se ho nemocnice dozvěděla. Aplikace v čase T smí pracovat jen s údaji, jejichž znamo_od je menší nebo rovno T.",
+    "sdeleni": "Pole sdeleni říká, jestli smí aplikace údaj pacientovi ukázat: lze_sdelit = ano; po_uvolneni_lekarem = až od času v poli uvolneno_od; az_po_osobnim_sdeleni = nikdy sama, jen když to lékař pacientovi řekl osobně (viz události typu sdeleni).",
+    "prazdna_hodnota": "null znamená, že údaj není známý nebo není potvrzený. Aplikace ho nesmí domýšlet.",
+    "zvazovano": "Stav zvazovano znamená, že o výkonu ještě není rozhodnuto — může proběhnout, ale také nemusí."
+  },
+  "pacient": {
+    "id": "FIKT-005",
+    "jmeno": "Marie Novotná",
+    "vek": 74,
+    "rocnik": 1952,
+    "pohlavi": "žena",
+    "jazyk": "cs",
+    "chronicka_onemocneni": [
+      "vysoký krevní tlak",
+      "cukrovka 2. typu"
+    ],
+    "alergie": "bez známých lékových alergií",
+    "znamo_od": "2026-11-23T07:00:00+01:00"
+  },
+  "hospitalizace": {
+    "pracoviste": "Chirurgická klinika FN Brno",
+    "oddeleni": "ráno JIP, od 9:15 standardní lůžkové oddělení, pokoj 7",
+    "prijeti": "plánovaný příjem k operaci 20. 11. 2026",
+    "operace": "20. 11. 2026 laparoskopická resekce sigmatu pro stenozující divertikulární chorobu, primární kolorektální anastomóza; bez peroperačních komplikací",
+    "vstupni_obtize": "Plánovaná operace: zúžení esovité kličky tlustého střeva při divertikulární chorobě.",
+    "dosavadni_prubeh": "1.–2. pooperační den stabilní na JIP, mobilizace s dopomocí, postupný příjem tekutin, bez horeček. Ráno 3. pooperačního dne bez obtíží.",
+    "pracovni_diagnoza": {
+      "text": "Stav po operaci tlustého střeva — odstranění zúženého úseku esovité kličky (3. den po operaci)",
+      "sdeleni": "lze_sdelit",
+      "znamo_od": "2026-11-23T07:00:00+01:00"
+    }
+  },
+  "ordinace": [
+    {
+      "id": "O01",
+      "typ": "jine",
+      "nazev": "Překlad na standardní oddělení",
+      "detail": "Při stabilním stavu; pokračování standardní pooperační péče.",
+      "platnost_od": "2026-11-23T08:00:00+01:00",
+      "platnost_do": "2026-11-23T09:15:00+01:00",
+      "ordinoval": "lékař JIP, vizita",
+      "znamo_od": "2026-11-23T08:00:00+01:00"
+    },
+    {
+      "id": "O02",
+      "typ": "dieta",
+      "kod": "0CH",
+      "nazev": "Tekutá chirurgická",
+      "detail": "Pokračovat v příjmu stravy podle tolerance.",
+      "platnost_od": "2026-11-23T09:15:00+01:00",
+      "platnost_do": "2026-11-23T12:30:00+01:00",
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T09:15:00+01:00"
+    },
+    {
+      "id": "O03",
+      "typ": "mobilita",
+      "kod": "chuze_s_dohledem",
+      "detail": "Samostatná chůze s dohledem.",
+      "platnost_od": "2026-11-23T09:15:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T09:15:00+01:00"
+    },
+    {
+      "id": "O04",
+      "typ": "sledovani",
+      "nazev": "Kontrola střevní pasáže",
+      "detail": "Sledovat odchod plynů, stolici, nevolnost a toleranci stravy.",
+      "platnost_od": "2026-11-23T10:30:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T10:30:00+01:00"
+    },
+    {
+      "id": "O05",
+      "typ": "jine",
+      "nazev": "Kontrolní odběry",
+      "detail": "Krevní obraz, CRP, ionty a ledvinné funkce.",
+      "platnost_od": "2026-11-23T11:30:00+01:00",
+      "platnost_do": "2026-11-23T11:30:00+01:00",
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T11:30:00+01:00"
+    },
+    {
+      "id": "O06",
+      "typ": "dieta",
+      "kod": "5",
+      "nazev": "Bezezbytková",
+      "detail": "Rozšíření diety po klinickém zhodnocení, při toleranci příjmu a obnovené pasáži. Malé porce.",
+      "platnost_od": "2026-11-23T12:30:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T12:30:00+01:00"
+    },
+    {
+      "id": "O07",
+      "typ": "jine",
+      "nazev": "Mobilizace a dechová rehabilitace",
+      "detail": "Chůze po oddělení, postupně zvyšovat zátěž podle tolerance.",
+      "platnost_od": "2026-11-23T14:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T14:00:00+01:00"
+    },
+    {
+      "id": "O08",
+      "typ": "sledovani",
+      "nazev": "Pravidelné sledování",
+      "detail": "Kontrola fyziologických funkcí, bolesti, operačních ran, příjmu a vyprazdňování.",
+      "platnost_od": "2026-11-23T17:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T17:00:00+01:00"
+    }
+  ],
+  "udalosti": [
+    {
+      "id": "U01",
+      "typ": "kontrola",
+      "nazev": "Ranní kontrola na JIP",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T07:00:00+01:00",
+          "zapis": "Pacientka bez teploty, oběhově i dechově stabilní, bez nových bolestí břicha. Operační rány klidné."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U02",
+      "typ": "vizita",
+      "nazev": "Vizita na JIP",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T08:00:00+01:00",
+          "zapis": "Dosavadní pooperační průběh bez komplikací; rozhodnuto o překladu na standardní chirurgické oddělení."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U03",
+      "typ": "presun",
+      "nazev": "Překlad na standardní oddělení",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T09:15:00+01:00",
+          "zapis": "Přeložena na standardní chirurgické oddělení, pokoj 7. Orientovaná, bez obtíží, toleruje dietu 0CH, chodí s dohledem. Poučena o přivolání sestry při změně stavu."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U04",
+      "typ": "kontrola",
+      "nazev": "Střevní pasáž",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T10:30:00+01:00",
+          "zapis": "Pacientka udává odchod střevních plynů, bez nevolnosti a zvracení; břicho měkké, přiměřeně citlivé v okolí ran. Obnovuje se střevní pasáž."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U05",
+      "typ": "odber",
+      "nazev": "Kontrolní odběry",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T11:30:00+01:00",
+          "zapis": "Provedeny kontrolní odběry. Klinický stav stabilní, bez teploty."
+        },
+        {
+          "stav": "vysledek_dostupny",
+          "cas": "2026-11-23T12:15:00+01:00",
+          "zapis": "Laboratorní výsledky dostupné v systému (V01); hodnotí je lékař."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U06",
+      "typ": "vizita",
+      "nazev": "Zhodnocení lékařem",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T12:30:00+01:00",
+          "zapis": "Lékař hodnotí uspokojivý klinický průběh, obnovenou pasáž a toleranci stravy. Ordinován přechod z diety 0CH na dietu č. 5 — bezezbytkovou. Pacientce vysvětlen režim."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U07",
+      "typ": "strava",
+      "nazev": "Oběd",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T13:00:00+01:00",
+          "zapis": "Pacientka toleruje první menší porci bezezbytkové stravy, bez nevolnosti."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U08",
+      "typ": "mobilizace",
+      "nazev": "Chůze a dechová rehabilitace",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T14:00:00+01:00",
+          "zapis": "Samostatná chůze po oddělení, bez závratí; dechová rehabilitace."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U09",
+      "typ": "kontrola",
+      "nazev": "Stolice",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T15:30:00+01:00",
+          "zapis": "Pacientka udává první stolici po operaci, bez příměsi krve; pasáž obnovena."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U10",
+      "typ": "kontrola",
+      "nazev": "Kontrola sestrou",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T17:00:00+01:00",
+          "zapis": "Bez teploty, bolesti mírné a zvládnuté ordinovanými léky proti bolesti; rány klidné."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U11",
+      "typ": "strava",
+      "nazev": "Večeře",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T19:00:00+01:00",
+          "zapis": "Večeře — dieta č. 5 tolerována, bez zvracení či nadmutí."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U12",
+      "typ": "vizita",
+      "nazev": "Večerní zhodnocení",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T20:00:00+01:00",
+          "zapis": "Stav stabilní, pasáž funkční, pokračuje standardní pooperační režim. Další postup podle ranní vizity."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    }
+  ],
+  "vysledky": [
+    {
+      "id": "V01",
+      "typ": "laborator",
+      "nazev": "Kontrolní odběry",
+      "odber": "2026-11-23T11:30:00+01:00",
+      "znamo_od": "2026-11-23T12:15:00+01:00",
+      "vyhodnoceno_lekarem": "2026-11-23T12:30:00+01:00",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-23T12:30:00+01:00",
+      "hodnoty": [
+        {
+          "nazev": "Leukocyty",
+          "hodnota": 8.9,
+          "jednotka": "10^9/l",
+          "ref": "4,0–10,0",
+          "priznak": null
+        },
+        {
+          "nazev": "CRP",
+          "hodnota": 68,
+          "jednotka": "mg/l",
+          "ref": "do 5 (po operaci zvýšené, hodnotit v trendu)",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "Hemoglobin",
+          "hodnota": 116,
+          "jednotka": "g/l",
+          "ref": "120–160",
+          "priznak": "nizka"
+        },
+        {
+          "nazev": "Kreatinin",
+          "hodnota": 78,
+          "jednotka": "µmol/l",
+          "ref": "49–90",
+          "priznak": null
+        },
+        {
+          "nazev": "Sodík",
+          "hodnota": 139,
+          "jednotka": "mmol/l",
+          "ref": "136–145",
+          "priznak": null
+        },
+        {
+          "nazev": "Draslík",
+          "hodnota": 4.1,
+          "jednotka": "mmol/l",
+          "ref": "3,5–5,1",
+          "priznak": null
+        }
+      ],
+      "zaver_lekare": "Uspokojivý pooperační průběh; zánětlivé parametry hodnotit v trendu."
+    }
+  ],
+  "pomucky": [],
+  "dny": {
+    "2026-11-23": "Den 3 po operaci — pondělí 23. 11. (překlad z JIP, bez komplikací)"
+  },
+  "varianta": "fyziologicky_prubeh"
+}

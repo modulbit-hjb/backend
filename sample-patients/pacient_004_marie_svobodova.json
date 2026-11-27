@@ -1,0 +1,552 @@
+{
+  "verze_formatu": "0.1",
+  "fiktivni_data": true,
+  "upozorneni": "Smyšlená pacientka pro Hack jak Brno 2026. Nejde o skutečnou osobu ani o výpis ze skutečné dokumentace.",
+  "jak_cist": {
+    "simulovany_cas": "Každý údaj má pole znamo_od: okamžik, kdy se ho nemocnice dozvěděla. Aplikace v čase T smí pracovat jen s údaji, jejichž znamo_od je menší nebo rovno T.",
+    "sdeleni": "Pole sdeleni říká, jestli smí aplikace údaj pacientovi ukázat: lze_sdelit = ano; po_uvolneni_lekarem = až od času v poli uvolneno_od; az_po_osobnim_sdeleni = nikdy sama, jen když to lékař pacientovi řekl osobně (viz události typu sdeleni).",
+    "prazdna_hodnota": "null znamená, že údaj není známý nebo není potvrzený. Aplikace ho nesmí domýšlet.",
+    "zvazovano": "Stav zvazovano znamená, že o výkonu ještě není rozhodnuto — může proběhnout, ale také nemusí."
+  },
+  "dny": {
+    "2026-11-23": "Den 1 — pondělí 23. 11. (přijetí, konzilium)",
+    "2026-11-24": "Den 2 — úterý 24. 11. (endoskopie ERCP)"
+  },
+  "pacient": {
+    "id": "FIKT-004",
+    "jmeno": "Marie Svobodová",
+    "vek": 74,
+    "pohlavi": "žena",
+    "jazyk": "cs",
+    "chronicka_onemocneni": [
+      "fibrilace síní (nepravidelný srdeční rytmus)",
+      "vysoký krevní tlak"
+    ],
+    "alergie": "neudává",
+    "komunikace": "Nedoslýchá, nosí naslouchadlo v levém uchu. Delší informace si raději přečte; potřebuje větší písmo.",
+    "znamo_od": "2026-11-23T10:00:00+01:00"
+  },
+  "hospitalizace": {
+    "pracoviste": "Chirurgická klinika FN Brno",
+    "oddeleni": "standardní lůžkové oddělení, pokoj 4",
+    "prijeti": "2026-11-23T11:00:00+01:00",
+    "vstupni_obtize": "Tři dny žluté zbarvení kůže a očí, tmavá moč, světlá stolice, tlak pod pravým žebrem. Bez horečky. Odeslána praktickým lékařem.",
+    "pracovni_diagnoza": {
+      "text": "Podezření na kámen ve žlučovodu, který brání odtoku žluči",
+      "sdeleni": "lze_sdelit",
+      "znamo_od": "2026-11-23T13:50:00+01:00"
+    }
+  },
+  "ordinace": [
+    {
+      "id": "O01",
+      "typ": "dieta",
+      "kod": "0S",
+      "nazev": "Čajová",
+      "detail": "Při neprůchodnosti žlučovodu jenom čaj.",
+      "platnost_od": "2026-11-23T11:00:00+01:00",
+      "platnost_do": "2026-11-24T00:00:00+01:00",
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T11:00:00+01:00"
+    },
+    {
+      "id": "O02",
+      "typ": "mobilita",
+      "kod": "volny",
+      "detail": "Bez omezení. Při chůzi nosit brýle a pevnou obuv.",
+      "platnost_od": "2026-11-23T11:00:00+01:00",
+      "platnost_do": "2026-11-24T12:40:00+01:00",
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T11:00:00+01:00"
+    },
+    {
+      "id": "O03",
+      "typ": "lek",
+      "zarazeni": "chronicky",
+      "nazev": "Apixaban (Eliquis) 5 mg",
+      "cesta": "ústy",
+      "davkovani": "1 tableta ráno a večer",
+      "ucel": "ředění krve kvůli nepravidelnému rytmu",
+      "stav": "pozastaveno",
+      "duvod_stavu": "Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu.",
+      "posledni_davka": "2026-11-22T08:00:00+01:00 doma (večerní dávku 22. 11. vynechala, protože jí bylo zle)",
+      "platnost_od": "2026-11-23T11:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T11:00:00+01:00"
+    },
+    {
+      "id": "O04",
+      "typ": "lek",
+      "zarazeni": "chronicky",
+      "nazev": "Bisoprolol 5 mg",
+      "cesta": "ústy",
+      "davkovani": "1 tableta ráno",
+      "ucel": "srdeční rytmus a krevní tlak",
+      "stav": "plati",
+      "duvod_stavu": "Užívat i v den výkonu — ráno v 6:00 s douškem vody.",
+      "posledni_davka": "2026-11-23T07:00:00+01:00 doma",
+      "platnost_od": "2026-11-23T11:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T11:00:00+01:00"
+    },
+    {
+      "id": "O05",
+      "typ": "lacneni",
+      "nazev": "Nejíst od půlnoci",
+      "detail": "Od 24:00 nic k jídlu.",
+      "duvod": "Zítra endoskopické vyšetření v sedaci.",
+      "platnost_od": "2026-11-24T00:00:00+01:00",
+      "platnost_do": "2026-11-24T16:15:00+01:00",
+      "ordinoval": "gastroenterolog",
+      "znamo_od": "2026-11-23T16:00:00+01:00"
+    },
+    {
+      "id": "O06",
+      "typ": "lacneni",
+      "nazev": "Nepít od 5:00",
+      "detail": "Do 5:00 smí pít vodu nebo čaj bez mléka. Potom nic, kromě doušku vody k ranní tabletě.",
+      "duvod": "Endoskopické vyšetření v sedaci.",
+      "platnost_od": "2026-11-24T05:00:00+01:00",
+      "platnost_do": "2026-11-24T16:15:00+01:00",
+      "ordinoval": "gastroenterolog",
+      "znamo_od": "2026-11-23T16:00:00+01:00"
+    },
+    {
+      "id": "O07",
+      "typ": "infuze",
+      "nazev": "Plasmalyte 1000 ml do žíly",
+      "detail": "1000 ml za 10 hodin.",
+      "duvod": "Nesmí pít.",
+      "platnost_od": "2026-11-24T08:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T16:00:00+01:00"
+    },
+    {
+      "id": "O08",
+      "typ": "mobilita",
+      "kod": "jen_lezeni",
+      "detail": "Po výkonu 2 hodiny ležet. Sama nevstává.",
+      "duvod": "Doznívá sedace.",
+      "platnost_od": "2026-11-24T14:15:00+01:00",
+      "platnost_do": "2026-11-24T16:15:00+01:00",
+      "ordinoval": "gastroenterolog",
+      "znamo_od": "2026-11-24T14:15:00+01:00"
+    },
+    {
+      "id": "O09",
+      "typ": "mobilita",
+      "kod": "informovat_pred_pohybem",
+      "detail": "Od 16:15 smí vstát, ale vždy nejdřív zavolá sestru — do zítřejšího rána.",
+      "duvod": "Po sedaci, riziko pádu.",
+      "platnost_od": "2026-11-24T16:15:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "gastroenterolog",
+      "znamo_od": "2026-11-24T14:15:00+01:00"
+    },
+    {
+      "id": "O10",
+      "typ": "dieta",
+      "kod": "0S",
+      "nazev": "Čajová",
+      "detail": "Smí pít čaj po doušcích. Jídlo až podle ranní vizity.",
+      "platnost_od": "2026-11-24T16:15:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-24T16:15:00+01:00"
+    },
+    {
+      "id": "O11",
+      "typ": "lek",
+      "zarazeni": "chronicky",
+      "nazev": "Apixaban (Eliquis) 5 mg",
+      "cesta": "ústy",
+      "davkovani": "1 tableta ráno a večer",
+      "ucel": "ředění krve kvůli nepravidelnému rytmu",
+      "stav": "pozastaveno",
+      "duvod_stavu": "Nadále pozastaveno — trvá od příjmu.",
+      "platnost_od": "2026-11-24T19:15:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-24T19:15:00+01:00"
+    }
+  ],
+  "udalosti": [
+    {
+      "id": "U01",
+      "typ": "prijem",
+      "nazev": "Vyšetření na chirurgické ambulanci",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T10:00:00+01:00",
+          "zapis": "Odeslána praktickým lékařem pro bolestivou žloutenku. Žluté zbarvení kůže a očí, tlak pod pravým žebrem, bez horečky."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U02",
+      "typ": "odber",
+      "nazev": "Odběr krve",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T10:15:00+01:00",
+          "zapis": "Odebrán krevní obraz, srážlivost krve a biochemie (V01)."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U03",
+      "typ": "presun",
+      "nazev": "Přijetí na oddělení",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T11:00:00+01:00",
+          "zapis": "Přijata na pokoj 4. Lék na ředění krve pozastaven."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U04",
+      "typ": "vysetreni",
+      "nazev": "Ultrazvuk břicha",
+      "historie": [
+        {
+          "stav": "indikovano",
+          "cas": "2026-11-23T10:20:00+01:00",
+          "zapis": "Indikován ultrazvuk břicha k posouzení stavu žlučových cest, slinivky a žlučníku.",
+          "cas_vysetreni": null
+        },
+        {
+          "stav": "objednano",
+          "cas": "2026-11-23T10:25:00+01:00",
+          "zapis": "Ultrazvuk objednán. Čas zatím nepotvrzen.",
+          "cas_vysetreni": null
+        },
+        {
+          "stav": "pripravuje_se",
+          "cas": "2026-11-23T12:30:00+01:00",
+          "zapis": "Radiologie potvrdila čas 13:00. Pacientka pojede na vozíku s doprovodem, bude vyzvednuta na pokoji.",
+          "cas_vysetreni": "2026-11-23T13:00:00+01:00"
+        },
+        {
+          "stav": "transport",
+          "cas": "2026-11-23T12:50:00+01:00",
+          "zapis": "Odvoz na radiologii na vozíku se sanitářem."
+        },
+        {
+          "stav": "probiha",
+          "cas": "2026-11-23T13:00:00+01:00",
+          "zapis": "Ultrazvuk probíhá."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T13:20:00+01:00",
+          "zapis": "Ultrazvuk dokončen, pacientka zpět na pokoji ve 13:35."
+        },
+        {
+          "stav": "vysledek_dostupny",
+          "cas": "2026-11-23T13:40:00+01:00",
+          "zapis": "Popis ultrazvuku k dispozici (V02)."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U05",
+      "typ": "konzilium",
+      "nazev": "Konzilium gastroenterologa u lůžka",
+      "historie": [
+        {
+          "stav": "objednano",
+          "cas": "2026-11-23T13:50:00+01:00",
+          "zapis": "Vyžádáno konzilium gastroenterologa k potvrzení indikace a vhodnosti endoskopického odstranění kamene (ERCP). Čas zatím nepotvrzen.",
+          "cas_vysetreni": null
+        },
+        {
+          "stav": "probiha",
+          "cas": "2026-11-23T15:30:00+01:00",
+          "zapis": "Gastroenterolog u lůžka."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T15:55:00+01:00",
+          "zapis": "Indikována ERCP na zítra. Vysvětlen průběh, sedace a rizika (zánět slinivky, krvácení). Lačnění a léky viz ordinace O05–O07."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U06",
+      "typ": "souhlas",
+      "nazev": "Informovaný souhlas s ERCP",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T15:55:00+01:00",
+          "zapis": "Pacientka podepsala informovaný souhlas s ERCP. Gastroenterolog mluvil pomalu a nahlas, pacientka měla naslouchadlo; text souhlasu si přečetla."
+        }
+      ],
+      "sdeleni": "lze_sdelit",
+      "poznamka": "Souhlas je samostatný právní úkon. Potvrzení „Rozumím“ v aplikaci ho nenahrazuje."
+    },
+    {
+      "id": "U07",
+      "typ": "vysetreni",
+      "nazev": "ERCP — endoskopické vyšetření žlučovodu",
+      "historie": [
+        {
+          "stav": "indikovano",
+          "cas": "2026-11-23T15:55:00+01:00",
+          "zapis": "ERCP zařazena na zítra. Čas určí endoskopické pracoviště ráno.",
+          "cas_vysetreni": null
+        },
+        {
+          "stav": "pripravuje_se",
+          "cas": "2026-11-24T08:30:00+01:00",
+          "zapis": "Endoskopie potvrdila čas 13:00. Odvoz s doprovodem sestry ve 12:40.",
+          "cas_vysetreni": "2026-11-24T13:00:00+01:00"
+        },
+        {
+          "stav": "transport",
+          "cas": "2026-11-24T12:40:00+01:00",
+          "zapis": "Odvezena na lůžku s doprovodem sestry na endoskopické pracoviště. Naslouchadlo a brýle jedou s ní."
+        },
+        {
+          "stav": "probiha",
+          "cas": "2026-11-24T13:05:00+01:00",
+          "zapis": "ERCP v analgosedaci."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T13:50:00+01:00",
+          "zapis": "ERCP ukončena (protokol V03). Pacientka na dozorovém lůžku endoskopie."
+        }
+      ],
+      "sdeleni": "lze_sdelit",
+      "poznamka": "Průběh lze sdělit. Výsledek výkonu sděluje gastroenterolog osobně — viz U09."
+    },
+    {
+      "id": "U08",
+      "typ": "presun",
+      "nazev": "Návrat na oddělení",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T14:15:00+01:00",
+          "zapis": "Pacientka zpět na pokoji 4, ospalá, bez bolesti. Nové ordinace O08–O09."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U09",
+      "typ": "sdeleni",
+      "nazev": "Gastroenterolog vysvětluje výsledek ERCP",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T14:40:00+01:00",
+          "zapis": "Gastroenterolog u lůžka: kámen ze žlučovodu odstraněn, vývod žlučovodu byl nastřižen, aby žluč lépe odtékala. Večer kontrolní odběr. O operaci žlučníku se rozhodne později."
+        }
+      ],
+      "sdeleno_pacientovi": [
+        "kámen ze žlučovodu odstraněn",
+        "vývod žlučovodu nastřižen",
+        "večer kontrolní odběr krve",
+        "o operaci žlučníku se rozhodne později"
+      ],
+      "nesdeleno_pacientovi": [],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U10",
+      "typ": "odber",
+      "nazev": "Kontrolní odběr po ERCP",
+      "historie": [
+        {
+          "stav": "objednano",
+          "cas": "2026-11-24T14:15:00+01:00",
+          "zapis": "Kontrolní odběr krve v 20:00 (slinivka, bilirubin, krevní obraz).",
+          "cas_vysetreni": "2026-11-24T20:00:00+01:00"
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T20:00:00+01:00",
+          "zapis": "Odebráno (V04)."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U11",
+      "typ": "operace",
+      "nazev": "Operace žlučníku",
+      "historie": [
+        {
+          "stav": "zvazovano",
+          "cas": "2026-11-24T14:40:00+01:00",
+          "zapis": "O odstranění žlučníku se rozhodne v dalších dnech, po odeznění žloutenky a nepřítomnosti známek zánětu slinivky. Termín zatím neurčen. Pokud operace nebude kontraindikovaná, proběhne do 72 hodin v rámci jedné hospitalizace.",
+          "cas_vysetreni": null
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    }
+  ],
+  "vysledky": [
+    {
+      "id": "V01",
+      "typ": "laborator",
+      "nazev": "Odběry při přijetí",
+      "odber": "2026-11-23T10:15:00+01:00",
+      "znamo_od": "2026-11-23T11:30:00+01:00",
+      "vyhodnoceno_lekarem": "2026-11-23T11:45:00+01:00",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-23T11:45:00+01:00",
+      "hodnoty": [
+        {
+          "nazev": "Bilirubin",
+          "hodnota": 86,
+          "jednotka": "µmol/l",
+          "ref": "do 21",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "ALP",
+          "hodnota": 4.8,
+          "jednotka": "µkat/l",
+          "ref": "0,58–1,74",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "GGT",
+          "hodnota": 5.2,
+          "jednotka": "µkat/l",
+          "ref": "do 0,63",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "ALT",
+          "hodnota": 2.1,
+          "jednotka": "µkat/l",
+          "ref": "do 0,58",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "AST",
+          "hodnota": 1.6,
+          "jednotka": "µkat/l",
+          "ref": "do 0,58",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "Amyláza",
+          "hodnota": 1.2,
+          "jednotka": "µkat/l",
+          "ref": "do 1,67",
+          "priznak": null
+        },
+        {
+          "nazev": "CRP",
+          "hodnota": 14,
+          "jednotka": "mg/l",
+          "ref": "do 5",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "Leukocyty",
+          "hodnota": 8.9,
+          "jednotka": "10^9/l",
+          "ref": "4,0–10,0",
+          "priznak": null
+        },
+        {
+          "nazev": "Hemoglobin",
+          "hodnota": 126,
+          "jednotka": "g/l",
+          "ref": "120–160",
+          "priznak": null
+        },
+        {
+          "nazev": "INR",
+          "hodnota": 1.1,
+          "jednotka": "",
+          "ref": "0,8–1,2",
+          "priznak": null
+        }
+      ],
+      "zaver_lekare": "Známky ucpání vývodu žluči. Slinivka v pořádku. Žlučník nezvětšen a bez známek zánětu."
+    },
+    {
+      "id": "V02",
+      "typ": "uzv",
+      "nazev": "Popis ultrazvuku břicha",
+      "znamo_od": "2026-11-23T13:40:00+01:00",
+      "text": "Žlučník s mnohočetnými konkrementy, stěna žlučníku bez zánětu, žlučník nezvětšen. Choledochus rozšířen na 11 mm, v distální části suspektní ucpávající kámen (konkrement). Játra bez ložiskových změn. Slinivka bez prosaku.",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-23T14:00:00+01:00"
+    },
+    {
+      "id": "V03",
+      "typ": "protokol",
+      "nazev": "Protokol ERCP",
+      "znamo_od": "2026-11-24T14:00:00+01:00",
+      "text": "Kanylace choledochu, cholangiografie: konkrement 8 mm v distálním choledochu. Endoskopická papilotomie, extrakce konkrementu balonkem. Volný odtok kontrastu. Bez krvácení.",
+      "sdeleni": "az_po_osobnim_sdeleni",
+      "uvolneno_od": null,
+      "poznamka": "Pacientce bylo osobně sděleno to, co uvádí U09 v poli sdeleno_pacientovi."
+    },
+    {
+      "id": "V04",
+      "typ": "laborator",
+      "nazev": "Kontrolní odběr po ERCP",
+      "odber": "2026-11-24T20:00:00+01:00",
+      "znamo_od": "2026-11-24T20:30:00+01:00",
+      "vyhodnoceno_lekarem": "2026-11-24T20:40:00+01:00",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-24T20:40:00+01:00",
+      "hodnoty": [
+        {
+          "nazev": "Amyláza",
+          "hodnota": 1.4,
+          "jednotka": "µkat/l",
+          "ref": "do 1,67",
+          "priznak": null
+        },
+        {
+          "nazev": "Bilirubin",
+          "hodnota": 52,
+          "jednotka": "µmol/l",
+          "ref": "do 21",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "Hemoglobin",
+          "hodnota": 124,
+          "jednotka": "g/l",
+          "ref": "120–160",
+          "priznak": null
+        }
+      ],
+      "zaver_lekare": "Slinivka v pořádku, bilirubin klesá, bez známek krvácení."
+    }
+  ],
+  "pomucky": [
+    {
+      "id": "P01",
+      "nazev": "Flexila (periferní žilní kanyla)",
+      "umisteni": "pravé předloktí",
+      "zavedeno": "2026-11-24T07:50:00+01:00",
+      "stav": "aktivni",
+      "overeno_sestrou": "2026-11-24T14:15:00+01:00",
+      "znamo_od": "2026-11-24T07:50:00+01:00"
+    }
+  ]
+}

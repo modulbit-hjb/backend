@@ -1,0 +1,45 @@
+{
+  "popis": "Řádky pro tabulku pacient (karta_id, jmeno, pokoj, sim_cas = pacient.znamo_od z karty). Obsah karty jde beze změn do karta_verze.data jako verze 1.",
+  "pacienti": [
+    {
+      "soubor": "pacient_001_jan_novak.json",
+      "karta_id": "FIKT-001",
+      "jmeno": "Jan Novák",
+      "pokoj": "12",
+      "sim_cas": "2026-11-23T10:50:00+01:00",
+      "varianta": null
+    },
+    {
+      "soubor": "pacient_002_petr_dvorak.json",
+      "karta_id": "FIKT-002",
+      "jmeno": "Petr Dvořák",
+      "pokoj": "9",
+      "sim_cas": "2026-11-23T13:00:00+01:00",
+      "varianta": null
+    },
+    {
+      "soubor": "pacient_003_lucie_markova.json",
+      "karta_id": "FIKT-003",
+      "jmeno": "Lucie Marková",
+      "pokoj": "7",
+      "sim_cas": "2026-11-23T09:30:00+01:00",
+      "varianta": null
+    },
+    {
+      "soubor": "pacient_004_marie_svobodova.json",
+      "karta_id": "FIKT-004",
+      "jmeno": "Marie Svobodová",
+      "pokoj": "4",
+      "sim_cas": "2026-11-23T10:00:00+01:00",
+      "varianta": null
+    },
+    {
+      "soubor": "pacient_005_marie_novotna.json",
+      "karta_id": "FIKT-005",
+      "jmeno": "Marie Novotná",
+      "pokoj": "7",
+      "sim_cas": "2026-11-23T07:00:00+01:00",
+      "varianta": "fyziologicky_prubeh"
+    }
+  ]
+}

@@ -1,0 +1,912 @@
+{
+  "verze_formatu": "0.1",
+  "fiktivni_data": true,
+  "upozorneni": "Smyšlený pacient pro Hack jak Brno 2026. Nejde o skutečnou osobu ani o výpis ze skutečné dokumentace. Data připravila Chirurgická klinika FN Brno; kartu zkontroloval garant 20. 11. 2026.",
+  "jak_cist": {
+    "simulovany_cas": "Každý údaj má pole znamo_od: okamžik, kdy se ho nemocnice dozvěděla. Aplikace v čase T smí pracovat jen s údaji, jejichž znamo_od je menší nebo rovno T.",
+    "sdeleni": "Pole sdeleni říká, jestli smí aplikace údaj pacientovi ukázat: lze_sdelit = ano; po_uvolneni_lekarem = až od času v poli uvolneno_od; az_po_osobnim_sdeleni = nikdy sama, jen když to lékař pacientovi řekl osobně (viz události typu sdeleni).",
+    "prazdna_hodnota": "null znamená, že údaj není známý nebo není potvrzený. Aplikace ho nesmí domýšlet."
+  },
+  "pacient": {
+    "id": "FIKT-001",
+    "jmeno": "Jan Novák",
+    "vek": 67,
+    "pohlavi": "muž",
+    "jazyk": "cs",
+    "chronicka_onemocneni": [
+      "vysoký krevní tlak",
+      "cukrovka 2. typu léčená tabletami",
+      "zvýšený cholesterol"
+    ],
+    "alergie": "neudává",
+    "znamo_od": "2026-11-23T10:50:00+01:00"
+  },
+  "hospitalizace": {
+    "pracoviste": "Chirurgická klinika FN Brno",
+    "oddeleni": "standardní lůžkové oddělení, pokoj 12",
+    "prijeti": "2026-11-23T12:25:00+01:00",
+    "vstupni_obtize": "Čtyři dny narůstající nadýmání, dva dny bez stolice a plynů, křeče v břiše, nechutenství. Ráno doma zvracel.",
+    "pracovni_diagnoza": {
+      "text": "Podezření na mechanickou střevní neprůchodnost",
+      "sdeleni": "lze_sdelit",
+      "znamo_od": "2026-11-23T10:55:00+01:00"
+    }
+  },
+  "ordinace": [
+    {
+      "id": "O01",
+      "typ": "lacneni",
+      "nazev": "Nic ústy",
+      "detail": "Nejíst, nepít — ani vodu. Platí do odvolání.",
+      "duvod": "Podezření na neprůchodnost střeva; čekají ho vyšetření a možná operace.",
+      "platnost_od": "2026-11-23T10:55:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "chirurg, ambulance",
+      "znamo_od": "2026-11-23T10:55:00+01:00"
+    },
+    {
+      "id": "O02",
+      "typ": "dieta",
+      "kod": null,
+      "nazev": "Dieta neordinována",
+      "detail": "Platí lačnění (O01). Dieta bude určena až podle dalšího postupu.",
+      "platnost_od": "2026-11-23T10:55:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "chirurg, ambulance",
+      "znamo_od": "2026-11-23T10:55:00+01:00"
+    },
+    {
+      "id": "O03",
+      "typ": "mobilita",
+      "kod": "informovat_pred_pohybem",
+      "detail": "Může chodit, ale před každým vstáním z lůžka zavolá sestru.",
+      "duvod": "Infuze, slabost, riziko pádu.",
+      "platnost_od": "2026-11-23T12:25:00+01:00",
+      "platnost_do": "2026-11-23T23:10:00+01:00",
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T12:25:00+01:00"
+    },
+    {
+      "id": "O04",
+      "typ": "infuze",
+      "nazev": "Plasmalyte 1000 ml do žíly",
+      "detail": "Kontinuálně, 1000 ml za 8 hodin, opakovat do odvolání.",
+      "duvod": "Doplnění tekutin — pacient je odvodněný a nesmí pít.",
+      "platnost_od": "2026-11-23T12:50:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T12:50:00+01:00"
+    },
+    {
+      "id": "O05",
+      "typ": "lek",
+      "zarazeni": "chronicky",
+      "nazev": "Amlodipin 5 mg",
+      "cesta": "ústy",
+      "davkovani": "1 tableta ráno",
+      "ucel": "krevní tlak",
+      "stav": "pozastaveno",
+      "duvod_stavu": "Nic ústy (O01). Krevní tlak se sleduje.",
+      "posledni_davka": "2026-11-22T07:00:00+01:00 doma (dnes ráno kvůli zvracení neužil)",
+      "platnost_od": "2026-11-23T10:55:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "chirurg, ambulance",
+      "znamo_od": "2026-11-23T10:55:00+01:00"
+    },
+    {
+      "id": "O06",
+      "typ": "lek",
+      "zarazeni": "chronicky",
+      "nazev": "Metformin 1000 mg",
+      "cesta": "ústy",
+      "davkovani": "1 tableta ráno a večer",
+      "ucel": "cukrovka",
+      "stav": "pozastaveno",
+      "duvod_stavu": "Nic ústy (O01). Cukr v krvi se měří (O10).",
+      "posledni_davka": "2026-11-22T18:00:00+01:00 doma (dnes ráno kvůli zvracení neužil)",
+      "platnost_od": "2026-11-23T10:55:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "chirurg, ambulance",
+      "znamo_od": "2026-11-23T10:55:00+01:00"
+    },
+    {
+      "id": "O07",
+      "typ": "lek",
+      "zarazeni": "chronicky",
+      "nazev": "Atorvastatin 20 mg",
+      "cesta": "ústy",
+      "davkovani": "1 tableta večer",
+      "ucel": "cholesterol",
+      "stav": "pozastaveno",
+      "duvod_stavu": "Nic ústy (O01).",
+      "posledni_davka": "2026-11-22T21:00:00+01:00 doma",
+      "platnost_od": "2026-11-23T10:55:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "chirurg, ambulance",
+      "znamo_od": "2026-11-23T10:55:00+01:00"
+    },
+    {
+      "id": "O08",
+      "typ": "lek",
+      "zarazeni": "novy",
+      "nazev": "Metamizol (Novalgin) 1 g",
+      "cesta": "do žíly",
+      "davkovani": "při bolesti, nejvýše 4× za 24 hodin",
+      "ucel": "bolest",
+      "stav": "plati",
+      "platnost_od": "2026-11-23T12:50:00+01:00",
+      "platnost_do": "2026-11-23T23:10:00+01:00",
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T12:50:00+01:00"
+    },
+    {
+      "id": "O09",
+      "typ": "lek",
+      "zarazeni": "novy",
+      "nazev": "Ondansetron 4 mg",
+      "cesta": "do žíly",
+      "davkovani": "při nevolnosti, nejvýše 3× za 24 hodin",
+      "ucel": "nevolnost",
+      "stav": "plati",
+      "platnost_od": "2026-11-23T12:50:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T12:50:00+01:00"
+    },
+    {
+      "id": "O10",
+      "typ": "sledovani",
+      "nazev": "Glykemie každých 6 hodin, inzulin podle schématu",
+      "detail": "Sestra měří cukr v krvi z prstu; podle hodnoty podá inzulin pod kůži.",
+      "duvod": "Cukrovka; tablety na cukrovku jsou pozastavené.",
+      "platnost_od": "2026-11-23T13:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T13:00:00+01:00"
+    },
+    {
+      "id": "O11",
+      "typ": "mobilita",
+      "kod": "jen_lezeni",
+      "detail": "Po operaci jen na lůžku. Otáčení a polohování s pomocí sestry. Sám nevstává.",
+      "duvod": "Stav po operaci, monitorace, hadičky a vstupy.",
+      "platnost_od": "2026-11-23T23:10:00+01:00",
+      "platnost_do": "2026-11-24T13:00:00+01:00",
+      "ordinoval": "lékař JIP",
+      "znamo_od": "2026-11-23T23:15:00+01:00"
+    },
+    {
+      "id": "O12",
+      "typ": "lek",
+      "zarazeni": "novy",
+      "nazev": "Analgetika pumpou do žíly",
+      "cesta": "do žíly (CŽK)",
+      "davkovani": "kontinuálně, rychlost upravuje sestra podle bolesti",
+      "ucel": "bolest po operaci",
+      "stav": "plati",
+      "platnost_od": "2026-11-23T23:15:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař JIP",
+      "znamo_od": "2026-11-23T23:15:00+01:00"
+    },
+    {
+      "id": "O13",
+      "typ": "lek",
+      "zarazeni": "novy",
+      "nazev": "Enoxaparin 0,4 ml",
+      "cesta": "pod kůži",
+      "davkovani": "1× denně ve 20:00",
+      "ucel": "prevence krevních sraženin",
+      "stav": "plati",
+      "platnost_od": "2026-11-24T20:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař JIP",
+      "znamo_od": "2026-11-23T23:15:00+01:00"
+    },
+    {
+      "id": "O14",
+      "typ": "lacneni",
+      "nazev": "Smí pít vodu a čaj",
+      "detail": "Smí pít vodu nebo čaj po doušcích. Jídlo zatím ne.",
+      "duvod": "Po operaci střeva a se sondou do žaludku.",
+      "platnost_od": "2026-11-24T05:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař JIP",
+      "znamo_od": "2026-11-24T05:00:00+01:00"
+    },
+    {
+      "id": "O15",
+      "typ": "mobilita",
+      "kod": "informovat_pred_pohybem",
+      "detail": "Smí se posadit a postavit u lůžka, ale vždy jen se sestrou. Sám nevstává.",
+      "duvod": "První den po operaci.",
+      "platnost_od": "2026-11-24T13:00:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař JIP",
+      "znamo_od": "2026-11-24T13:00:00+01:00"
+    }
+  ],
+  "udalosti": [
+    {
+      "id": "U01",
+      "typ": "prijem",
+      "nazev": "Vyšetření na chirurgické ambulanci",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T10:55:00+01:00",
+          "zapis": "Distendované břicho, poklepově bubínkový poklep, peristaltika odporová. Poslední jídlo včera večer v 18:00 (rohlík při nevolnosti), poslední pití dnes v 5:00 (čaj — vyzvracel), pak zvracel ještě 1× v 8:30 doma. Lačnění ordinováno hned po klinickém vyšetření v ambulanci."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U02",
+      "typ": "odber",
+      "nazev": "Zavedení kanyly a odběr krve",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T11:05:00+01:00",
+          "zapis": "Flexila 18G levé předloktí. Odebrán krevní obraz s diferenciálem, biochemie a koagulace (V01)."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U03",
+      "typ": "vysetreni",
+      "nazev": "RTG břicha vestoje a RTG hrudníku",
+      "historie": [
+        {
+          "stav": "indikovano",
+          "cas": "2026-11-23T10:58:00+01:00",
+          "zapis": "Indikováno RTG břicha vestoje a RTG hrudníku."
+        },
+        {
+          "stav": "probiha",
+          "cas": "2026-11-23T11:25:00+01:00",
+          "zapis": "Pacient na RTG."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T11:40:00+01:00",
+          "zapis": "RTG provedeno."
+        },
+        {
+          "stav": "vysledek_dostupny",
+          "cas": "2026-11-23T12:05:00+01:00",
+          "zapis": "Popis RTG k dispozici (V02)."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U04",
+      "typ": "vysetreni",
+      "nazev": "Ultrazvuk břicha",
+      "historie": [
+        {
+          "stav": "indikovano",
+          "cas": "2026-11-23T10:58:00+01:00",
+          "zapis": "Indikován ultrazvuk břicha."
+        },
+        {
+          "stav": "objednano",
+          "cas": "2026-11-23T11:00:00+01:00",
+          "zapis": "Ultrazvuk objednán."
+        },
+        {
+          "stav": "zruseno",
+          "cas": "2026-11-23T12:10:00+01:00",
+          "zapis": "Ultrazvuk břicha zrušen. Radiolog po zhlédnutí RTG nálezu doporučil místo ultrazvuku CT břicha a pánve; ordinující chirurg souhlasí po telefonickém informování od radiologa.",
+          "duvod": "Rozšířené střevo s plyny by ultrazvuk zakrylo. CT ukáže přesněji, kde a proč je střevo neprůchodné."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U05",
+      "typ": "vysetreni",
+      "nazev": "CT břicha a pánve s kontrastní látkou do žíly",
+      "kontrast": "ano",
+      "zadanka": "Bolesti břicha, zvracení, zástava odchodu plynů a stolice. Suspektní mechanický ileus. CT břicha a pánve s i.v. kontrastem: ověřit obstrukci, lokalizovat přechodovou zónu, posoudit prokrvení střevní stěny.",
+      "historie": [
+        {
+          "stav": "indikovano",
+          "cas": "2026-11-23T12:15:00+01:00",
+          "zapis": "Akutní žádanka na CT břicha a pánve s i.v. kontrastem.",
+          "cas_vysetreni": null
+        },
+        {
+          "stav": "objednano",
+          "cas": "2026-11-23T12:40:00+01:00",
+          "zapis": "Žádanka přijata radiologií. Čas vyšetření zatím nepotvrzen.",
+          "cas_vysetreni": null
+        },
+        {
+          "stav": "pripravuje_se",
+          "cas": "2026-11-23T13:55:00+01:00",
+          "zapis": "Radiologie potvrdila čas 14:15. Objednán transport.",
+          "cas_vysetreni": "2026-11-23T14:15:00+01:00"
+        },
+        {
+          "stav": "transport",
+          "cas": "2026-11-23T14:05:00+01:00",
+          "zapis": "Odvoz na radiologii sanitářem."
+        },
+        {
+          "stav": "probiha",
+          "cas": "2026-11-23T14:20:00+01:00",
+          "zapis": "CT probíhá, kontrast podán do flexily."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T14:40:00+01:00",
+          "zapis": "CT dokončeno, pacient zpět na pokoji v 14:55."
+        },
+        {
+          "stav": "snimky_dostupne",
+          "cas": "2026-11-23T14:45:00+01:00",
+          "zapis": "Snímky dostupné v PACS. Popis zatím není."
+        },
+        {
+          "stav": "vysledek_dostupny",
+          "cas": "2026-11-23T16:05:00+01:00",
+          "zapis": "Definitivní popis CT k dispozici (V03)."
+        }
+      ],
+      "sdeleni": "lze_sdelit",
+      "poznamka": "Samotný průběh a stav vyšetření lze sdělit. Obsah popisu (V03) ne — viz jeho pole sdeleni."
+    },
+    {
+      "id": "U06",
+      "typ": "presun",
+      "nazev": "Přijetí na standardní oddělení",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T12:25:00+01:00",
+          "zapis": "Přijat na oddělení, pokoj 12. Pokračuje lačnění, zahájena infuze ve 12:50."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U07",
+      "typ": "vysetreni",
+      "nazev": "EKG u lůžka",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T13:30:00+01:00",
+          "zapis": "EKG natočeno sestrou u lůžka."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U08",
+      "typ": "konzilium",
+      "nazev": "Interní konzilium u lůžka",
+      "historie": [
+        {
+          "stav": "objednano",
+          "cas": "2026-11-23T12:45:00+01:00",
+          "zapis": "Vyžádáno interní konzilium před možnou operací. Proběhne až po CT — CT má přednost.",
+          "cas_vysetreni": null
+        },
+        {
+          "stav": "probiha",
+          "cas": "2026-11-23T15:10:00+01:00",
+          "zapis": "Internista u lůžka."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T15:25:00+01:00",
+          "zapis": "Bez interních výhrad k případnému akutnímu výkonu."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U09",
+      "typ": "sdeleni",
+      "nazev": "Chirurg osobně vysvětluje výsledek CT a doporučuje operaci",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T16:30:00+01:00",
+          "zapis": "Pacient osobně informován chirurgem: tlusté střevo je neprůchodné, příčinou je krátký úsek na esovitém tračníku tlustého střeva. Nález by mohl být nádorem, v tuto chvíli to ze samotného CT nepoznáme. Potvrzení přinese operace a definitivní zařazení bude možné až po vyšetření odstraněné části tlustého střeva pod mikroskopem. Nález na CT je indikován k operaci. Operace proběhne klasicky, z řezu; laparoskopie nyní není možná pro rozšíření střeva. Nejpravděpodobnější variantou operace je, že se odstraní postižený úsek tlustého střeva a vyvede se vývod střeva na povrch kůže — stomie. Ta bude dočasná a asi po 6 měsících bude možné ji vrátit zpátky a konce střeva napojit."
+        }
+      ],
+      "sdeleno_pacientovi": [
+        "tlusté střevo je neprůchodné",
+        "příčinou je krátký úsek na esovitém tračníku",
+        "nález by mohl být nádorem — ze samotného CT to nepoznáme, potvrdí to až operace a vyšetření odstraněné tkáně pod mikroskopem",
+        "nutnost akutní operace",
+        "operace z řezu, laparoskopie nyní není možná kvůli rozšíření střeva",
+        "nejpravděpodobněji odstranění postiženého úseku a dočasná stomie, kterou bude možné asi po 6 měsících zrušit a konce střeva napojit"
+      ],
+      "nesdeleno_pacientovi": [
+        "definitivní povaha zúžení — částečně bude sdělena osobně po operaci podle vzhledu ložiska, definitivně až po výsledku histologie, asi 14 dní po operaci"
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U10",
+      "typ": "souhlas",
+      "nazev": "Informovaný souhlas s operací",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T16:55:00+01:00",
+          "zapis": "Pacient podepsal informovaný souhlas s operací a s případnou stomií."
+        }
+      ],
+      "sdeleni": "lze_sdelit",
+      "poznamka": "Samostatný právní úkon. Potvrzení „Rozumím“ v aplikaci ho nenahrazuje."
+    },
+    {
+      "id": "U11",
+      "typ": "operace",
+      "nazev": "Akutní operace břicha",
+      "historie": [
+        {
+          "stav": "indikovano",
+          "cas": "2026-11-23T16:30:00+01:00",
+          "zapis": "Indikována akutní operace. Nyní není volný anesteziologický tým, proto pacient musí čekat. Definitivní čas nepotvrzen — závisí na volném sále, anesteziologovi a dalších akutních pacientech. Po operaci plánován pobyt na JIP.",
+          "cas_vysetreni": null
+        },
+        {
+          "stav": "pripravuje_se",
+          "cas": "2026-11-23T19:30:00+01:00",
+          "zapis": "Sál potvrzen, odjezd ve 20:15.",
+          "cas_vysetreni": "2026-11-23T20:15:00+01:00"
+        },
+        {
+          "stav": "transport",
+          "cas": "2026-11-23T20:15:00+01:00",
+          "zapis": "Odvoz na operační sál."
+        },
+        {
+          "stav": "probiha",
+          "cas": "2026-11-23T20:40:00+01:00",
+          "zapis": "Operace zahájena."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T22:50:00+01:00",
+          "zapis": "Operace ukončena (operační protokol V05)."
+        }
+      ],
+      "sdeleni": "lze_sdelit",
+      "poznamka": "Průběh (že se operuje, kdy, jak dlouho) lze sdělit. Operační nález ne — viz V05."
+    },
+    {
+      "id": "U13",
+      "typ": "cennosti",
+      "nazev": "Uložení cenností do trezoru",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T19:45:00+01:00",
+          "zapis": "Do trezoru oddělení uloženy hodinky, snubní prsten, peněženka a mobilní telefon. Zapsáno do knihy cenností, podepsal pacient a sestra."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U14",
+      "typ": "presun",
+      "nazev": "Přijetí na JIP po operaci",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T23:10:00+01:00",
+          "zapis": "Přijat na JIP z operačního sálu. Připojen na monitor. Pomůcky ověřeny sestrou v 23:30 (viz pomucky)."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U15",
+      "typ": "edukace",
+      "nazev": "Edukace o pomůckách a stomii",
+      "historie": [
+        {
+          "stav": "odlozeno",
+          "cas": "2026-11-23T23:15:00+01:00",
+          "zapis": "Edukace odložena: čeká na posouzení bdělosti a na osobní sdělení výsledku operace lékařem."
+        },
+        {
+          "stav": "povoleno",
+          "cas": "2026-11-24T09:00:00+01:00",
+          "zapis": "Sestra posoudila bdělost (RASS 0, spolupracuje). Edukace může začít."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U16",
+      "typ": "odber",
+      "nazev": "Ranní odběry na JIP",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T05:00:00+01:00",
+          "zapis": "Odebrány ranní odběry z arteriální linky (V06)."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U17",
+      "typ": "sdeleni",
+      "nazev": "Chirurg osobně vysvětluje výsledek operace",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T07:30:00+01:00",
+          "zapis": "Pacient osobně informován chirurgem: odstraněn postižený úsek tlustého střeva, konce střeva nebylo možné spojit, vyvedena koncová kolostomie. Odebraná tkáň odeslána na histologii; výsledek bude sdělen osobně."
+        }
+      ],
+      "sdeleno_pacientovi": [
+        "odstranění postiženého úseku tlustého střeva",
+        "střevo nebylo spojeno",
+        "vyvedena koncová kolostomie",
+        "tkáň odeslána na histologii"
+      ],
+      "nesdeleno_pacientovi": [
+        "definitivní diagnóza — po výsledku histologie, osobně lékařem"
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U18",
+      "typ": "edukace",
+      "nazev": "První návštěva stomické sestry",
+      "historie": [
+        {
+          "stav": "objednano",
+          "cas": "2026-11-24T09:10:00+01:00",
+          "zapis": "Stomická sestra objednána na dopoledne.",
+          "cas_vysetreni": null
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T10:00:00+01:00",
+          "zapis": "Stomická sestra u pacienta: první seznámení se stomií a sáčkem."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U19",
+      "typ": "mobilizace",
+      "nazev": "První posazení a postavení u lůžka",
+      "historie": [
+        {
+          "stav": "objednano",
+          "cas": "2026-11-24T13:00:00+01:00",
+          "zapis": "Lékař povolil první mobilizaci se sestrou.",
+          "cas_vysetreni": "2026-11-24T14:00:00+01:00"
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-24T14:20:00+01:00",
+          "zapis": "Pacient se sestrou posazen na lůžku a krátce postaven u lůžka. Zvládl bez obtíží."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    }
+  ],
+  "vysledky": [
+    {
+      "id": "V01",
+      "typ": "laborator",
+      "nazev": "Krevní obraz a biochemie z ambulance",
+      "odber": "2026-11-23T11:05:00+01:00",
+      "znamo_od": "2026-11-23T12:20:00+01:00",
+      "vyhodnoceno_lekarem": "2026-11-23T12:35:00+01:00",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-23T12:35:00+01:00",
+      "hodnoty": [
+        {
+          "nazev": "Leukocyty",
+          "hodnota": 13.2,
+          "jednotka": "10^9/l",
+          "ref": "4,0–10,0",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "Hemoglobin",
+          "hodnota": 141,
+          "jednotka": "g/l",
+          "ref": "135–175",
+          "priznak": null
+        },
+        {
+          "nazev": "Trombocyty",
+          "hodnota": 312,
+          "jednotka": "10^9/l",
+          "ref": "150–400",
+          "priznak": null
+        },
+        {
+          "nazev": "Urea",
+          "hodnota": 9.8,
+          "jednotka": "mmol/l",
+          "ref": "2,8–8,0",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "Kreatinin",
+          "hodnota": 118,
+          "jednotka": "µmol/l",
+          "ref": "64–104",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "Sodík",
+          "hodnota": 136,
+          "jednotka": "mmol/l",
+          "ref": "136–145",
+          "priznak": null
+        },
+        {
+          "nazev": "Draslík",
+          "hodnota": 3.6,
+          "jednotka": "mmol/l",
+          "ref": "3,5–5,1",
+          "priznak": null
+        },
+        {
+          "nazev": "Chloridy",
+          "hodnota": 97,
+          "jednotka": "mmol/l",
+          "ref": "98–107",
+          "priznak": "nizka"
+        },
+        {
+          "nazev": "ALT",
+          "hodnota": 0.42,
+          "jednotka": "µkat/l",
+          "ref": "do 0,85",
+          "priznak": null
+        },
+        {
+          "nazev": "AST",
+          "hodnota": 0.48,
+          "jednotka": "µkat/l",
+          "ref": "do 0,85",
+          "priznak": null
+        },
+        {
+          "nazev": "ALP",
+          "hodnota": 1.31,
+          "jednotka": "µkat/l",
+          "ref": "0,67–2,15",
+          "priznak": null
+        },
+        {
+          "nazev": "GGT",
+          "hodnota": 0.61,
+          "jednotka": "µkat/l",
+          "ref": "do 1,19",
+          "priznak": null
+        },
+        {
+          "nazev": "Bilirubin",
+          "hodnota": 12,
+          "jednotka": "µmol/l",
+          "ref": "do 21",
+          "priznak": null
+        },
+        {
+          "nazev": "CRP",
+          "hodnota": 48,
+          "jednotka": "mg/l",
+          "ref": "do 5",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "Amyláza",
+          "hodnota": 1.1,
+          "jednotka": "µkat/l",
+          "ref": "do 1,67",
+          "priznak": null
+        },
+        {
+          "nazev": "Glykemie",
+          "hodnota": 8.9,
+          "jednotka": "mmol/l",
+          "ref": "3,9–5,6",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "INR",
+          "hodnota": "1,1",
+          "jednotka": "",
+          "ref": "0,8–1,2",
+          "priznak": null
+        },
+        {
+          "nazev": "APTT",
+          "hodnota": 31,
+          "jednotka": "s",
+          "ref": "25–38",
+          "priznak": null
+        }
+      ],
+      "zaver_lekare": "Známky zánětu a mírné dehydratace. Bez známek zánětu slinivky."
+    },
+    {
+      "id": "V02",
+      "typ": "rtg",
+      "nazev": "Popis RTG břicha a hrudníku",
+      "znamo_od": "2026-11-23T12:05:00+01:00",
+      "text": "Dilatace tračníku do 8 cm s hladinkami, plyn v rektu nezastižen. RTG hrudníku bez akutních změn, bez volného plynu pod bránicí.",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-23T12:15:00+01:00"
+    },
+    {
+      "id": "V03",
+      "typ": "ct",
+      "nazev": "Popis CT břicha a pánve",
+      "znamo_od": "2026-11-23T16:05:00+01:00",
+      "text": "Dilatace tračníku proximálně od krátkého cirkulárního zúžení v oblasti sigmatu, přechodová zóna v sigmatu. Nález suspektní z tumorózní stenózy. Prokrvení střevní stěny zachováno. Bez známek perforace, bez volné tekutiny.",
+      "sdeleni": "az_po_osobnim_sdeleni",
+      "uvolneno_od": null,
+      "poznamka": "Pacientovi bylo osobně sděleno to, co uvádí U09 v poli sdeleno_pacientovi — včetně toho, že nález by mohl být nádorem. Definitivní povaha sdělena nebyla."
+    },
+    {
+      "id": "V04",
+      "typ": "ekg",
+      "nazev": "EKG",
+      "znamo_od": "2026-11-23T13:40:00+01:00",
+      "text": "Sinusový rytmus 92/min, bez akutních změn.",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-23T15:25:00+01:00"
+    },
+    {
+      "id": "V05",
+      "typ": "operacni_protokol",
+      "nazev": "Operační protokol",
+      "znamo_od": "2026-11-23T23:00:00+01:00",
+      "text": "Resekce sigmatu dle Hartmanna pro obturující tumor, distální pahýl uzavřen, terminální kolostomie v levém podbřišku. Dva drény: malá pánev, levý parakolický prostor. Na sále zavedena CŽK v. jugularis interna l. dx., arteriální linka a. radialis l. sin., NGS, PMK. Preparát odeslán k histologii.",
+      "sdeleni": "az_po_osobnim_sdeleni",
+      "uvolneno_od": null,
+      "poznamka": "Pacientovi bylo osobně sděleno to, co uvádí U17 v poli sdeleno_pacientovi. Definitivní diagnóza sdělena nebyla."
+    },
+    {
+      "id": "V06",
+      "typ": "laborator",
+      "nazev": "Ranní odběry na JIP",
+      "odber": "2026-11-24T05:00:00+01:00",
+      "znamo_od": "2026-11-24T07:10:00+01:00",
+      "vyhodnoceno_lekarem": "2026-11-24T08:00:00+01:00",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-24T08:00:00+01:00",
+      "hodnoty": [
+        {
+          "nazev": "Leukocyty",
+          "hodnota": 11.4,
+          "jednotka": "10^9/l",
+          "ref": "4,0–10,0",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "Hemoglobin",
+          "hodnota": 124,
+          "jednotka": "g/l",
+          "ref": "135–175",
+          "priznak": "nizka"
+        },
+        {
+          "nazev": "Kreatinin",
+          "hodnota": 96,
+          "jednotka": "µmol/l",
+          "ref": "64–104",
+          "priznak": null
+        },
+        {
+          "nazev": "Draslík",
+          "hodnota": 3.9,
+          "jednotka": "mmol/l",
+          "ref": "3,5–5,1",
+          "priznak": null
+        },
+        {
+          "nazev": "CRP",
+          "hodnota": 96,
+          "jednotka": "mg/l",
+          "ref": "do 5",
+          "priznak": "vysoka"
+        },
+        {
+          "nazev": "Glykemie",
+          "hodnota": 9.4,
+          "jednotka": "mmol/l",
+          "ref": "3,9–5,6",
+          "priznak": "vysoka"
+        }
+      ],
+      "zaver_lekare": "Očekávané hodnoty po operaci."
+    }
+  ],
+  "pomucky": [
+    {
+      "id": "P01",
+      "nazev": "Flexila (periferní žilní kanyla)",
+      "umisteni": "levé předloktí",
+      "zavedeno": "2026-11-23T11:05:00+01:00",
+      "stav": "aktivni",
+      "overeno_sestrou": "2026-11-23T23:30:00+01:00",
+      "znamo_od": "2026-11-23T11:05:00+01:00"
+    },
+    {
+      "id": "P02",
+      "nazev": "Koncová kolostomie",
+      "umisteni": "levý podbřišek",
+      "zavedeno": "2026-11-23T22:30:00+01:00",
+      "stav": "aktivni",
+      "overeno_sestrou": "2026-11-23T23:30:00+01:00",
+      "znamo_od": "2026-11-23T23:00:00+01:00"
+    },
+    {
+      "id": "P03",
+      "nazev": "Nazogastrická sonda (NGS)",
+      "umisteni": "nos — žaludek, na spád",
+      "zavedeno": "2026-11-23T20:50:00+01:00",
+      "stav": "aktivni",
+      "overeno_sestrou": "2026-11-23T23:30:00+01:00",
+      "znamo_od": "2026-11-23T23:00:00+01:00"
+    },
+    {
+      "id": "P04",
+      "nazev": "Permanentní močový katétr (PMK)",
+      "umisteni": "močový měchýř",
+      "zavedeno": "2026-11-23T20:50:00+01:00",
+      "stav": "aktivni",
+      "overeno_sestrou": "2026-11-23T23:30:00+01:00",
+      "znamo_od": "2026-11-23T23:00:00+01:00"
+    },
+    {
+      "id": "P05",
+      "nazev": "Břišní drén 1",
+      "umisteni": "malá pánev",
+      "zavedeno": "2026-11-23T22:40:00+01:00",
+      "stav": "aktivni",
+      "overeno_sestrou": "2026-11-23T23:30:00+01:00",
+      "znamo_od": "2026-11-23T23:00:00+01:00"
+    },
+    {
+      "id": "P06",
+      "nazev": "Břišní drén 2",
+      "umisteni": "levý parakolický prostor",
+      "zavedeno": "2026-11-23T22:40:00+01:00",
+      "stav": "aktivni",
+      "overeno_sestrou": "2026-11-23T23:30:00+01:00",
+      "znamo_od": "2026-11-23T23:00:00+01:00"
+    },
+    {
+      "id": "P07",
+      "nazev": "Centrální žilní katétr (CŽK)",
+      "umisteni": "pravá strana krku",
+      "zavedeno": "2026-11-23T20:45:00+01:00",
+      "stav": "aktivni",
+      "overeno_sestrou": "2026-11-23T23:30:00+01:00",
+      "znamo_od": "2026-11-23T23:00:00+01:00"
+    },
+    {
+      "id": "P08",
+      "nazev": "Arteriální linka",
+      "umisteni": "levé zápěstí",
+      "zavedeno": "2026-11-23T20:35:00+01:00",
+      "stav": "aktivni",
+      "overeno_sestrou": "2026-11-23T23:30:00+01:00",
+      "znamo_od": "2026-11-23T23:00:00+01:00"
+    }
+  ]
+}
