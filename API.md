@@ -144,9 +144,28 @@ Koncept → schválený, předchozí schválený → nahrazený. Druhé schvále
 
 Tělo volitelné: `{"kdo": "sestra Jana"}`. Archivace zruší všechna párování tabletu a nepoužité kódy.
 
+### `POST /api/pacienti/{id}/parovaci-kod`
+
+Tělo volitelné: `{"kdo": "sestra Jana"}`. Vytvoří jednorázový šestimístný kód platný 10 minut. Předchozí nepoužité kódy pacienta tím přestanou platit. U archivovaného pacienta vrací 409.
+
+```json
+{"kod": "408677", "plati_do": "2026-11-27T21:33:04.912+01:00"}
+```
+
+QR kód poskládá frontend: URL stránky pacienta s kódem, např. `https://…/pacient?kod=408677`. Stránka pacienta ho pak pošle na `POST /api/pacient/parovani`.
+
+### `DELETE /api/pacienti/{id}/parovani?kdo=…`
+
+Odebere tablet: zruší všechny session pacienta a nepoužité kódy. Tablet pak dostává 401.
+
+```json
+{"zruseno_session": 1}
+```
+
+V seznamu pacientů je `sparovano`: počet tabletů s platnou session.
+
 ### Zatím není
 
-- párování: QR / kód, zrušení párování (#21)
 - upozornění a reakce pacientů v reálném čase, vyřízení upozornění (#14)
 
 ## Simulace (porota, tým)
@@ -186,11 +205,29 @@ Ruční přepočet (normálně není potřeba).
 
 Co aplikace smí v čase T vědět, po filtru citlivých údajů. Vstup šablon, ladění. Pacientovi se neukazuje.
 
-## Pacient
+## Pacient (tablet u lůžka)
 
-### `GET /api/pacienti/{id}/plan-pacienta`
+Všechno pod `/api/pacient` kromě párování vyžaduje cookie `hjb_session` z párování. Bez platné session (nespárováno, sestra párování zrušila, pacient archivován) vrací **401** `{"error": "not paired"}` a žádná data. Frontend pak ukáže jen „Naskenujte QR kód nebo zadejte kód od sestry“.
 
-Přesně to, co uvidí pacient. Sestra to může použít jako náhled. Po párování (#21) bude pacient volat `GET /api/pacient/plan` se session cookie a dostane totéž.
+Cookie je `HttpOnly; Secure; SameSite=Lax`, takže ji JavaScript nevidí a prohlížeč ji posílá sám. Na `http://localhost` funguje i se `Secure`. Frontend musí běžet na stejné doméně jako API (přes proxy), jinak ji prohlížeč nepošle.
+
+### `POST /api/pacient/parovani`
+
+```json
+{"kod": "408677"}
+```
+
+Platný kód nastaví cookie a vrátí totéž co `GET /api/pacient`. Neplatný, prošlý nebo už použitý kód vrátí 400. Po 10 špatných kódech za minutu z jedné adresy (100 celkem) vrací 429.
+
+### `GET /api/pacient`
+
+```json
+{"jmeno": "Petr Dvořák", "pokoj": "9", "sim_cas": "2026-11-23T13:00:00+01:00"}
+```
+
+### `GET /api/pacient/plan`
+
+Poslední schválený plán. Stejnou odpověď dostane sestra pro náhled na `GET /api/pacienti/{id}/plan-pacienta`.
 
 ```json
 {"meni_se": true,
@@ -208,7 +245,6 @@ Přesně to, co uvidí pacient. Sestra to může použít jako náhled. Po páro
 
 ### Zatím není
 
-- `POST /api/pacient/parovani` s kódem → session cookie (#21)
 - reakce Rozumím / Nerozumím, Je mi zle, Zavolat sestru (#14, #16)
 - SSE se změnami plánu (#22)
 

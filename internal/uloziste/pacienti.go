@@ -19,10 +19,12 @@ type PolozkaSeznamu struct {
 	SimCas     time.Time `json:"sim_cas"`
 	VerzeKarty int       `json:"verze_karty"`
 	// ceka_na_schvaleni | schvaleno | zadny
-	StavPlanu    string     `json:"stav_planu"`
-	KonceptID    *string    `json:"koncept_id"`
-	SchvalenoAt  *time.Time `json:"schvaleno_at"`
-	Upozorneni   Upozorneni `json:"upozorneni"`
+	StavPlanu   string     `json:"stav_planu"`
+	KonceptID   *string    `json:"koncept_id"`
+	SchvalenoAt *time.Time `json:"schvaleno_at"`
+	Upozorneni  Upozorneni `json:"upozorneni"`
+	// Sparovano: number of tablets with an active session.
+	Sparovano    int        `json:"sparovano"`
 	ArchivovanAt *time.Time `json:"archivovan_at"`
 }
 
@@ -43,7 +45,8 @@ func (u *Uloziste) Seznam(ctx context.Context, archiv bool) ([]PolozkaSeznamu, e
 		       count(*) filter (where a.typ = 'je_mi_zle'),
 		       count(*) filter (where a.typ = 'zavolat_sestru'),
 		       count(*) filter (where a.typ = 'nerozumi'),
-		       p.archivovan_at
+		       p.archivovan_at,
+		       (select count(*) from session where pacient_id = p.id and zruseno_at is null)
 		from pacient p
 		left join plan k on k.pacient_id = p.id and k.stav = 'koncept'
 		left join plan s on s.pacient_id = p.id and s.stav = 'schvaleny'
@@ -58,7 +61,7 @@ func (u *Uloziste) Seznam(ctx context.Context, archiv bool) ([]PolozkaSeznamu, e
 		var p PolozkaSeznamu
 		err := row.Scan(&p.ID, &p.KartaID, &p.Jmeno, &p.Pokoj, &p.SimCas, &p.VerzeKarty,
 			&p.KonceptID, &p.SchvalenoAt,
-			&p.Upozorneni.JeMiZle, &p.Upozorneni.ZavolatSestru, &p.Upozorneni.Nerozumi, &p.ArchivovanAt)
+			&p.Upozorneni.JeMiZle, &p.Upozorneni.ZavolatSestru, &p.Upozorneni.Nerozumi, &p.ArchivovanAt, &p.Sparovano)
 		switch {
 		case p.KonceptID != nil:
 			p.StavPlanu = "ceka_na_schvaleni"
@@ -85,10 +88,7 @@ func (u *Uloziste) Archivuj(ctx context.Context, id, kdo string) error {
 		if tag.RowsAffected() == 0 {
 			return u.existujeNeboKonflikt(ctx, tx, id)
 		}
-		if _, err := tx.Exec(ctx, `update session set zruseno_at = now() where pacient_id = $1 and zruseno_at is null`, id); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `delete from parovaci_kod where pacient_id = $1 and pouzit_at is null`, id); err != nil {
+		if _, err := zrusParovani(ctx, tx, id); err != nil {
 			return err
 		}
 		return audit(ctx, tx, id, kdo, "archivace", map[string]any{})
