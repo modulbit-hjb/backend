@@ -6,13 +6,13 @@ import (
 	"net/http"
 
 	"github.com/modulbit-hjb/backend/internal/karta"
-	"github.com/modulbit-hjb/backend/internal/uloziste"
 )
 
 const maxCardBytes = 5 << 20
 
 // uploadCard stores every upload as a new card version and recomputes the plan.
-func uploadCard(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) uploadCard() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxCardBytes))
 		if err != nil {
@@ -39,6 +39,8 @@ func uploadCard(u *uloziste.Uloziste) http.HandlerFunc {
 			handleErr(w, "recompute "+pacientID, err)
 			return
 		}
+		s.sestre("pacient", map[string]any{"pacient_id": pacientID, "verze": verze})
+		s.poPrepoctu(pacientID, prepocet)
 		writeJSON(w, http.StatusCreated, map[string]any{
 			"pacient_id": pacientID, "karta_id": k.Pacient.ID, "verze": verze,
 			"varovani": varovani, "prepocet": prepocet,

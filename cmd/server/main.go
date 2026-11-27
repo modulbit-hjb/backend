@@ -13,8 +13,17 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/modulbit-hjb/backend/internal/udalosti"
 	"github.com/modulbit-hjb/backend/internal/uloziste"
 )
+
+type server struct {
+	u   *uloziste.Uloziste
+	hub *udalosti.Hub
+	lim *omezovac
+	// done is closed on shutdown so SSE streams end and Shutdown does not hang.
+	done chan struct{}
+}
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -26,42 +35,11 @@ func main() {
 	}
 	defer pool.Close()
 
-	u := uloziste.New(pool)
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		if err := u.Ping(r.Context()); err != nil {
-			http.Error(w, "db unavailable", http.StatusServiceUnavailable)
-			return
-		}
-		w.Write([]byte("ok"))
-	})
-	mux.HandleFunc("POST /api/karty", uploadCard(u))
-	mux.HandleFunc("GET /api/pacienti", getPacienti(u))
-	mux.HandleFunc("POST /api/pacienti/{id}/archivovat", postArchivovat(u, false))
-	mux.HandleFunc("POST /api/pacienti/{id}/obnovit", postArchivovat(u, true))
-	mux.HandleFunc("GET /api/pacienti/{id}/zdroje/{zdroj}", getZdroj(u))
-	mux.HandleFunc("POST /api/pacienti/{id}/parovaci-kod", postParovaciKod(u))
-	mux.HandleFunc("DELETE /api/pacienti/{id}/parovani", deleteParovani(u))
-
-	// Tablet at the bed: everything below needs the session cookie from pairing.
-	mux.HandleFunc("POST /api/pacient/parovani", postSparovat(u, novyOmezovac(10, 100)))
-	mux.HandleFunc("GET /api/pacient", getJa(u))
-	mux.HandleFunc("GET /api/pacient/plan", getMujPlan(u))
-	mux.HandleFunc("GET /api/pacienti/{id}/stav", getStav(u))
-	mux.HandleFunc("GET /api/pacienti/{id}/okamziky", getOkamziky(u))
-	mux.HandleFunc("GET /api/pacienti/{id}/nahled", getNahled(u))
-	mux.HandleFunc("PUT /api/pacienti/{id}/sim-cas", putSimCas(u))
-	mux.HandleFunc("POST /api/pacienti/{id}/doplneny", postDoplneny(u))
-	mux.HandleFunc("POST /api/pacienti/{id}/prepocitat", postPrepocitat(u))
-	mux.HandleFunc("GET /api/pacienti/{id}/plany", getPlany(u))
-	mux.HandleFunc("GET /api/pacienti/{id}/plan-pacienta", getPlanPacienta(u))
-	mux.HandleFunc("POST /api/plany/{id}/schvalit", postSchvalit(u))
-	mux.HandleFunc("PATCH /api/vety/{id}", patchVeta(u))
-
-	addr := envOr("LISTEN_ADDR", ":8080")
-	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	s := &server{u: uloziste.New(pool), hub: udalosti.NewHub(), lim: novyOmezovac(10, 100), done: make(chan struct{})}
+	srv := &http.Server{Addr: envOr("LISTEN_ADDR", ":8080"), Handler: s.routes(), ReadHeaderTimeout: 10 * time.Second}
+	srv.RegisterOnShutdown(func() { close(s.done) })
 	go func() {
-		log.Printf("listening on %s", addr)
+		log.Printf("listening on %s", srv.Addr)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatal(err)
 		}
@@ -70,6 +48,50 @@ func main() {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	srv.Shutdown(shutdownCtx)
+}
+
+func (s *server) routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		if err := s.u.Ping(r.Context()); err != nil {
+			http.Error(w, "db unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		w.Write([]byte("ok"))
+	})
+
+	// Nurse station (no login: out of scope).
+	mux.HandleFunc("POST /api/karty", s.uploadCard())
+	mux.HandleFunc("GET /api/pacienti", s.getPacienti())
+	mux.HandleFunc("POST /api/pacienti/{id}/archivovat", s.postArchivovat(false))
+	mux.HandleFunc("POST /api/pacienti/{id}/obnovit", s.postArchivovat(true))
+	mux.HandleFunc("GET /api/pacienti/{id}/zdroje/{zdroj}", s.getZdroj())
+	mux.HandleFunc("POST /api/pacienti/{id}/parovaci-kod", s.postParovaciKod())
+	mux.HandleFunc("DELETE /api/pacienti/{id}/parovani", s.deleteParovani())
+	mux.HandleFunc("POST /api/pacienti/{id}/doplneny", s.postDoplneny())
+	mux.HandleFunc("POST /api/pacienti/{id}/prepocitat", s.postPrepocitat())
+	mux.HandleFunc("GET /api/pacienti/{id}/plany", s.getPlany())
+	mux.HandleFunc("GET /api/pacienti/{id}/plan-pacienta", s.getPlanPacienta())
+	mux.HandleFunc("POST /api/plany/{id}/schvalit", s.postSchvalit())
+	mux.HandleFunc("PATCH /api/vety/{id}", s.patchVeta())
+	mux.HandleFunc("GET /api/upozorneni", s.getUpozorneni())
+	mux.HandleFunc("POST /api/upozorneni/{id}/vyridit", s.postVyridit())
+	mux.HandleFunc("GET /api/udalosti", s.getUdalostiSestra())
+
+	// Simulation (jury, team).
+	mux.HandleFunc("GET /api/pacienti/{id}/stav", s.getStav())
+	mux.HandleFunc("GET /api/pacienti/{id}/okamziky", s.getOkamziky())
+	mux.HandleFunc("GET /api/pacienti/{id}/nahled", s.getNahled())
+	mux.HandleFunc("PUT /api/pacienti/{id}/sim-cas", s.putSimCas())
+
+	// Tablet at the bed: everything except pairing needs the session cookie.
+	mux.HandleFunc("POST /api/pacient/parovani", s.postSparovat())
+	mux.HandleFunc("GET /api/pacient", s.getJa())
+	mux.HandleFunc("GET /api/pacient/plan", s.getMujPlan())
+	mux.HandleFunc("POST /api/pacient/vety/{id}/reakce", s.postReakce())
+	mux.HandleFunc("POST /api/pacient/upozorneni", s.postUpozorneni())
+	mux.HandleFunc("GET /api/pacient/udalosti", s.getUdalostiPacient())
+	return mux
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

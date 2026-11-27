@@ -79,7 +79,8 @@ Koncept a schválený plán, kterýkoli může být `null`.
      "text_puvodni": "Smíte jíst podle své diety: Racionální (běžná).",
      "jednodussi": [],
      "zdroje": ["O01"],
-     "klic": "jidlo_piti:stav"
+     "klic": "jidlo_piti:stav",
+     "reakce": null, "nerozumim": 0
    }]},
  "schvaleny": null}
 ```
@@ -88,6 +89,7 @@ Koncept a schválený plán, kterýkoli může být `null`.
 - `zdroje` jsou id údajů, ze kterých věta vychází. Detail přes `/zdroje/{zdroj}`.
 - `jednodussi` jsou varianty pro „Nerozumím“, od nejméně po nejvíc zjednodušenou. Může být prázdné; pak „Nerozumím“ rovnou nabídne sestru.
 - `klic` je stabilní napříč plány (oblast + id údaje).
+- `reakce` je poslední reakce pacienta (`rozumim` zeleně / `nerozumim` oranžově / `null`), `nerozumim` je kolikrát řekl „Nerozumím“.
 
 ### `PATCH /api/vety/{id}`
 
@@ -164,9 +166,43 @@ Odebere tablet: zruší všechny session pacienta a nepoužité kódy. Tablet pa
 
 V seznamu pacientů je `sparovano`: počet tabletů s platnou session.
 
-### Zatím není
+### `GET /api/upozorneni`
 
-- upozornění a reakce pacientů v reálném čase, vyřízení upozornění (#14)
+Otevřená upozornění od pacientů. „Je mi zle“ je první, pak od nejstaršího. `?vse=1` přidá upozornění vyřízená za poslední den.
+
+```json
+{"upozorneni": [{
+  "id": "da1f15ac-…", "pacient_id": "…", "jmeno": "Lucie Marková", "pokoj": "7",
+  "typ": "nerozumi",
+  "veta_id": "…", "veta_text": "Zeptejte se sestry, jestli smíte jíst a pít.",
+  "vytvoreno_at": "…", "vyrizeno_at": null, "vyridil": null
+}]}
+```
+
+`typ`: `je_mi_zle` · `zavolat_sestru` · `nerozumi` (pacient nerozumí větě `veta_id`; když pak dá „Rozumím“, upozornění se samo uzavře).
+
+### `POST /api/upozorneni/{id}/vyridit`
+
+```json
+{"vyridil": "sestra Jana"}
+```
+
+Druhé vyřízení vrátí 409.
+
+### `GET /api/udalosti` (SSE)
+
+Proud změn pro sesternu, `EventSource("/api/udalosti")`. Události říkají jen co se změnilo, data si frontend stáhne znovu.
+
+| `event` | `data` | Co znovu načíst |
+|---|---|---|
+| `pripojeno` | — | všechno (první událost po každém připojení, i po výpadku) |
+| `upozorneni` | `{upozorneni: {…jako v GET /api/upozorneni}}` | ukázat popup, seznam upozornění |
+| `upozorneni_vyrizeno` | `{upozorneni_id, pacient_id, vyridil}` | seznam upozornění |
+| `reakce` | `{pacient_id, veta_id, typ, pokus}` | barvy vět pacienta |
+| `plan` | `{pacient_id, vysledek, plan_id}` (`vysledek`: `novy_koncept`, `beze_zmeny`, `koncept_beze_zmeny`, `schvaleno`, `uprava_vety`) | plány pacienta, seznam |
+| `pacient` | `{pacient_id, …}` (nahrání karty, archivace, spárování) | seznam pacientů |
+
+Každých 25 s chodí komentář `: ping`, takže spojení přes Cloudflare Tunnel nespadne.
 
 ## Simulace (porota, tým)
 
@@ -243,10 +279,42 @@ Poslední schválený plán. Stejnou odpověď dostane sestra pro náhled na `GE
 - Bez schváleného plánu: `upozorneni: "Plán dne pro Vás zatím připravujeme. Zeptejte se sestry."` a jen věta o jídle.
 - Věty s `oblast: "zmena"` jsou „co se změnilo“ od minulého schváleného plánu, nemají `stav`.
 
-### Zatím není
+Věty mají i `reakce` a `nerozumim` (viz plány sestry), aby tablet po obnovení stránky věděl, co pacient už potvrdil.
 
-- reakce Rozumím / Nerozumím, Je mi zle, Zavolat sestru (#14, #16)
-- SSE se změnami plánu (#22)
+### `POST /api/pacient/vety/{id}/reakce`
+
+```json
+{"typ": "nerozumim"}
+```
+
+```json
+{"veta_id": "…", "typ": "nerozumim", "pokus": 2,
+ "jednodussi": "Lék Ramipril 5 mg (ústy): 1 tableta ráno.",
+ "nabidnout_sestru": false, "upozorneni_id": "…"}
+```
+
+- `pokus` je kolikáté „Nerozumím“ u téhle věty, `jednodussi` je varianta, kterou teď ukázat (`null`, když už žádná není).
+- `nabidnout_sestru: true` od 3. pokusu nebo když varianty došly. Tablet pak nabídne „Zavolat sestru“.
+- „Nerozumím“ se sestře ukáže jako upozornění `nerozumi` (u každé věty nejvýš jedno otevřené), „Rozumím“ ho uzavře.
+- Jen pro věty aktuálně schváleného plánu. Věta z nahrazeného plánu vrátí 409 a tablet má plán načíst znovu.
+
+### `POST /api/pacient/upozorneni`
+
+```json
+{"typ": "je_mi_zle"}
+```
+
+`typ`: `je_mi_zle` · `zavolat_sestru` (volitelně `veta_id`, třeba po třetím „Nerozumím“). Nové upozornění vrátí 201 a `"novy": true`. Dokud sestra stejné upozornění nevyřídí, další stisk vrátí to otevřené (200, `"novy": false`) a nové nevytvoří.
+
+### `GET /api/pacient/udalosti` (SSE)
+
+| `event` | `data` | Co dělat |
+|---|---|---|
+| `pripojeno` | — | načíst `/api/pacient/plan` |
+| `plan` | `{meni_se}` nebo `{meni_se: false, schvaleno: true}` | načíst `/api/pacient/plan`; po `schvaleno` ukázat „Co se změnilo“ (věty `zmena`) |
+| `odparovano` | — | sestra odebrala tablet: ukázat obrazovku s kódem |
+
+Platnost session se kontroluje i během spojení (každých 25 s), takže odpárovaný tablet se odpojí. Když `EventSource` hlásí chybu a `GET /api/pacient` vrací 401, ukázat obrazovku s kódem. Kdyby SSE nešlo, náhradou je načítat plán každých 15–30 s.
 
 ## Hodnoty
 

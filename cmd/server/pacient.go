@@ -13,7 +13,8 @@ import (
 const sessionCookie = "hjb_session"
 
 // postParovaciKod: the nurse creates a pairing code; the frontend turns it into a QR URL.
-func postParovaciKod(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) postParovaciKod() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		var req struct {
@@ -31,7 +32,8 @@ func postParovaciKod(u *uloziste.Uloziste) http.HandlerFunc {
 	}
 }
 
-func deleteParovani(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) deleteParovani() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		n, err := u.ZrusParovani(r.Context(), id, r.URL.Query().Get("kdo"))
@@ -39,12 +41,15 @@ func deleteParovani(u *uloziste.Uloziste) http.HandlerFunc {
 			handleErr(w, "unpair "+id, err)
 			return
 		}
+		s.sestre("pacient", map[string]any{"pacient_id": id, "sparovano": 0})
+		s.pacientovi(id, "odparovano", nil)
 		writeJSON(w, http.StatusOK, map[string]any{"zruseno_session": n})
 	}
 }
 
 // postSparovat redeems a code and sets the session cookie on the tablet.
-func postSparovat(u *uloziste.Uloziste, lim *omezovac) http.HandlerFunc {
+func (s *server) postSparovat() http.HandlerFunc {
+	u, lim := s.u, s.lim
 	return func(w http.ResponseWriter, r *http.Request) {
 		ip := klientIP(r)
 		if !lim.smi(ip) {
@@ -78,13 +83,15 @@ func postSparovat(u *uloziste.Uloziste, lim *omezovac) http.HandlerFunc {
 			handleErr(w, "pair info", err)
 			return
 		}
+		s.sestre("pacient", map[string]any{"pacient_id": pacientID, "sparovano": true})
 		writeJSON(w, http.StatusOK, info)
 	}
 }
 
 // sPacientem authenticates /api/pacient requests by session cookie. Without a
 // valid session nothing about any patient is returned.
-func sPacientem(u *uloziste.Uloziste, h func(w http.ResponseWriter, r *http.Request, pacientID string)) http.HandlerFunc {
+func (s *server) sPacientem(h func(w http.ResponseWriter, r *http.Request, pacientID string)) http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		c, err := r.Cookie(sessionCookie)
 		if err != nil {
@@ -104,8 +111,9 @@ func sPacientem(u *uloziste.Uloziste, h func(w http.ResponseWriter, r *http.Requ
 	}
 }
 
-func getJa(u *uloziste.Uloziste) http.HandlerFunc {
-	return sPacientem(u, func(w http.ResponseWriter, r *http.Request, pacientID string) {
+func (s *server) getJa() http.HandlerFunc {
+	u := s.u
+	return s.sPacientem(func(w http.ResponseWriter, r *http.Request, pacientID string) {
 		info, err := u.Info(r.Context(), pacientID)
 		if err != nil {
 			handleErr(w, "patient info", err)
@@ -115,8 +123,9 @@ func getJa(u *uloziste.Uloziste) http.HandlerFunc {
 	})
 }
 
-func getMujPlan(u *uloziste.Uloziste) http.HandlerFunc {
-	return sPacientem(u, func(w http.ResponseWriter, r *http.Request, pacientID string) {
+func (s *server) getMujPlan() http.HandlerFunc {
+	u := s.u
+	return s.sPacientem(func(w http.ResponseWriter, r *http.Request, pacientID string) {
 		p, err := u.PlanProPacienta(r.Context(), pacientID)
 		if err != nil {
 			handleErr(w, "patient plan", err)

@@ -1,0 +1,204 @@
+package uloziste
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+)
+
+// PoKolikaNerozumimSestru: after this many "Nerozumím" on one sentence the
+// tablet offers to call the nurse.
+const PoKolikaNerozumimSestru = 3
+
+type ReakceVysledek struct {
+	VetaID string `json:"veta_id"`
+	Typ    string `json:"typ"`
+	// Pokus: which "Nerozumím" this is for the sentence (0 for "Rozumím").
+	Pokus int `json:"pokus"`
+	// Jednodussi: the variant to show now, nil when there is none left.
+	Jednodussi      *string `json:"jednodussi"`
+	NabidnoutSestru bool    `json:"nabidnout_sestru"`
+	UpozorneniID    *string `json:"upozorneni_id,omitempty"`
+}
+
+// Reaguj records Rozumím / Nerozumím on a sentence of the patient's approved
+// plan. Nerozumím keeps one open "nerozumi" alert per sentence for the nurse;
+// Rozumím closes it.
+func (u *Uloziste) Reaguj(ctx context.Context, pacientID, vetaID, typ string) (*ReakceVysledek, error) {
+	if typ != "rozumim" && typ != "nerozumim" {
+		return nil, &ChybaVstupu{`typ must be "rozumim" or "nerozumim"`}
+	}
+	if err := platneID(vetaID); err != nil {
+		return nil, err
+	}
+	res := &ReakceVysledek{VetaID: vetaID, Typ: typ}
+	err := pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
+		var stavPlanu string
+		var jednodussi []string
+		// Locking the sentence serialises double taps, so attempts are counted exactly.
+		err := tx.QueryRow(ctx, `
+			select p.stav, v.jednodussi from plan_veta v join plan p on p.id = v.plan_id
+			where v.id = $1 and p.pacient_id = $2 for update of v`, vetaID, pacientID).Scan(&stavPlanu, &jednodussi)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNenalezen
+		}
+		if err != nil {
+			return err
+		}
+		if stavPlanu != "schvaleny" {
+			return fmt.Errorf("%w: the plan has changed, reload it", ErrKonflikt)
+		}
+
+		if typ == "rozumim" {
+			if _, err := tx.Exec(ctx, `insert into reakce (plan_veta_id, typ, pokus) values ($1, 'rozumim', 0)`, vetaID); err != nil {
+				return err
+			}
+			_, err := tx.Exec(ctx, `
+				update upozorneni set vyrizeno_at = now(), vyridil = 'pacient: rozumím'
+				where plan_veta_id = $1 and typ = 'nerozumi' and vyrizeno_at is null`, vetaID)
+			return err
+		}
+
+		if err := tx.QueryRow(ctx, `
+			select count(*) + 1 from reakce where plan_veta_id = $1 and typ = 'nerozumim'`, vetaID).Scan(&res.Pokus); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `insert into reakce (plan_veta_id, typ, pokus) values ($1, 'nerozumim', $2)`, vetaID, res.Pokus); err != nil {
+			return err
+		}
+		if res.Pokus <= len(jednodussi) {
+			res.Jednodussi = &jednodussi[res.Pokus-1]
+		}
+		res.NabidnoutSestru = res.Pokus >= PoKolikaNerozumimSestru || res.Jednodussi == nil
+
+		var id string
+		err = tx.QueryRow(ctx, `
+			select id::text from upozorneni where plan_veta_id = $1 and typ = 'nerozumi' and vyrizeno_at is null`, vetaID).Scan(&id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			err = tx.QueryRow(ctx, `
+				insert into upozorneni (pacient_id, typ, plan_veta_id) values ($1, 'nerozumi', $2) returning id::text`,
+				pacientID, vetaID).Scan(&id)
+		}
+		if err != nil {
+			return err
+		}
+		res.UpozorneniID = &id
+		return nil
+	})
+	return res, err
+}
+
+type UpozorneniDetail struct {
+	ID          string     `json:"id"`
+	PacientID   string     `json:"pacient_id"`
+	Jmeno       string     `json:"jmeno"`
+	Pokoj       *string    `json:"pokoj"`
+	Typ         string     `json:"typ"`
+	VetaID      *string    `json:"veta_id"`
+	VetaText    *string    `json:"veta_text"`
+	VytvorenoAt time.Time  `json:"vytvoreno_at"`
+	VyrizenoAt  *time.Time `json:"vyrizeno_at"`
+	Vyridil     *string    `json:"vyridil"`
+}
+
+const upozorneniSelect = `
+	select a.id::text, a.pacient_id::text, p.jmeno, p.pokoj, a.typ, a.plan_veta_id::text, v.text,
+	       a.vytvoreno_at, a.vyrizeno_at, a.vyridil
+	from upozorneni a join pacient p on p.id = a.pacient_id
+	left join plan_veta v on v.id = a.plan_veta_id`
+
+func scanUpozorneni(row pgx.CollectableRow) (UpozorneniDetail, error) {
+	var a UpozorneniDetail
+	err := row.Scan(&a.ID, &a.PacientID, &a.Jmeno, &a.Pokoj, &a.Typ, &a.VetaID, &a.VetaText, &a.VytvorenoAt, &a.VyrizenoAt, &a.Vyridil)
+	return a, err
+}
+
+// NoveUpozorneni records "Je mi zle" or "Zavolat sestru". While one of the
+// same type is open, pressing again returns it instead of adding another.
+func (u *Uloziste) NoveUpozorneni(ctx context.Context, pacientID, typ string, vetaID *string) (a *UpozorneniDetail, novy bool, err error) {
+	if typ != "je_mi_zle" && typ != "zavolat_sestru" {
+		return nil, false, &ChybaVstupu{`typ must be "je_mi_zle" or "zavolat_sestru"`}
+	}
+	if vetaID != nil {
+		if err := platneID(*vetaID); err != nil {
+			return nil, false, &ChybaVstupu{"unknown veta_id"}
+		}
+	}
+	err = pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `select 1 from pacient where id = $1 for update`, pacientID); err != nil {
+			return err
+		}
+		var id string
+		err := tx.QueryRow(ctx, `
+			select id::text from upozorneni where pacient_id = $1 and typ = $2 and vyrizeno_at is null
+			order by vytvoreno_at limit 1`, pacientID, typ).Scan(&id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			novy = true
+			// A sentence id is kept only if it belongs to this patient.
+			err = tx.QueryRow(ctx, `
+				insert into upozorneni (pacient_id, typ, plan_veta_id)
+				values ($1, $2, (select v.id from plan_veta v join plan p on p.id = v.plan_id
+				                 where v.id = $3::uuid and p.pacient_id = $1))
+				returning id::text`, pacientID, typ, vetaID).Scan(&id)
+		}
+		if err != nil {
+			return err
+		}
+		rows, err := tx.Query(ctx, upozorneniSelect+` where a.id = $1`, id)
+		if err != nil {
+			return err
+		}
+		detail, err := pgx.CollectExactlyOneRow(rows, scanUpozorneni)
+		a = &detail
+		return err
+	})
+	return a, novy, err
+}
+
+// Upozorneni lists open alerts, oldest first ("je mi zle" before the rest);
+// with vse also the last 100 handled ones.
+func (u *Uloziste) Upozorneni(ctx context.Context, vse bool) ([]UpozorneniDetail, error) {
+	where := ` where a.vyrizeno_at is null order by (a.typ = 'je_mi_zle') desc, a.vytvoreno_at`
+	if vse {
+		where = ` where a.vyrizeno_at is null or a.vyrizeno_at > now() - interval '1 day'
+		          order by a.vyrizeno_at is not null, (a.typ = 'je_mi_zle') desc, a.vytvoreno_at desc limit 100`
+	}
+	rows, err := u.pool.Query(ctx, upozorneniSelect+where)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, scanUpozorneni)
+}
+
+// Vyrid marks an alert handled and returns its patient.
+func (u *Uloziste) Vyrid(ctx context.Context, id, vyridil string) (string, error) {
+	if strings.TrimSpace(vyridil) == "" {
+		return "", &ChybaVstupu{"vyridil is required"}
+	}
+	if err := platneID(id); err != nil {
+		return "", err
+	}
+	var pacientID string
+	err := pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
+		var vyrizeno *time.Time
+		err := tx.QueryRow(ctx, `select pacient_id::text, vyrizeno_at from upozorneni where id = $1 for update`, id).Scan(&pacientID, &vyrizeno)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNenalezen
+		}
+		if err != nil {
+			return err
+		}
+		if vyrizeno != nil {
+			return fmt.Errorf("%w: alert already handled", ErrKonflikt)
+		}
+		if _, err := tx.Exec(ctx, `update upozorneni set vyrizeno_at = now(), vyridil = $2 where id = $1`, id, vyridil); err != nil {
+			return err
+		}
+		return audit(ctx, tx, pacientID, vyridil, "vyrizeni_upozorneni", map[string]any{"upozorneni": id})
+	})
+	return pacientID, err
+}

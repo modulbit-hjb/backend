@@ -64,7 +64,8 @@ func stavZDotazu(w http.ResponseWriter, r *http.Request, u *uloziste.Uloziste) *
 }
 
 // getStav is the input for plan templates, not text for the patient.
-func getStav(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) getStav() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		if s := stavZDotazu(w, r, u); s != nil {
 			writeJSON(w, http.StatusOK, s)
@@ -73,7 +74,8 @@ func getStav(u *uloziste.Uloziste) http.HandlerFunc {
 }
 
 // getNahled previews the plan at any moment without storing it.
-func getNahled(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) getNahled() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		if s := stavZDotazu(w, r, u); s != nil {
 			writeJSON(w, http.StatusOK, plan.Sestav(s))
@@ -81,7 +83,8 @@ func getNahled(u *uloziste.Uloziste) http.HandlerFunc {
 	}
 }
 
-func getOkamziky(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) getOkamziky() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		k, _, err := u.NactiPacienta(r.Context(), id)
@@ -93,7 +96,8 @@ func getOkamziky(u *uloziste.Uloziste) http.HandlerFunc {
 	}
 }
 
-func putSimCas(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) putSimCas() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		var req struct {
@@ -111,11 +115,12 @@ func putSimCas(u *uloziste.Uloziste) http.HandlerFunc {
 			handleErr(w, "sim-cas "+id, err)
 			return
 		}
-		prepocitejAOdpovez(w, r, u, id, req.Kdo, map[string]any{"sim_cas": req.SimCas})
+		s.prepocitejAOdpovez(w, r, id, req.Kdo, map[string]any{"sim_cas": req.SimCas})
 	}
 }
 
-func postDoplneny(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) postDoplneny() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		var in uloziste.DoplnenyVstup
@@ -127,27 +132,29 @@ func postDoplneny(u *uloziste.Uloziste) http.HandlerFunc {
 			handleErr(w, "doplneny "+id, err)
 			return
 		}
-		prepocitejAOdpovez(w, r, u, id, in.Zadal, map[string]any{"id": sid})
+		s.prepocitejAOdpovez(w, r, id, in.Zadal, map[string]any{"id": sid})
 	}
 }
 
-func postPrepocitat(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) postPrepocitat() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		prepocitejAOdpovez(w, r, u, r.PathValue("id"), "", map[string]any{})
+		s.prepocitejAOdpovez(w, r, r.PathValue("id"), "", map[string]any{})
 	}
 }
 
-func prepocitejAOdpovez(w http.ResponseWriter, r *http.Request, u *uloziste.Uloziste, id, kdo string, body map[string]any) {
-	res, err := u.Prepocitej(r.Context(), id, kdo)
+func (s *server) prepocitejAOdpovez(w http.ResponseWriter, r *http.Request, id, kdo string, body map[string]any) {
+	res, err := s.u.Prepocitej(r.Context(), id, kdo)
 	if err != nil {
 		handleErr(w, "recompute "+id, err)
 		return
 	}
+	s.poPrepoctu(id, res)
 	body["prepocet"] = res
 	writeJSON(w, http.StatusOK, body)
 }
 
-func getPlany(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) getPlany() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		koncept, schvaleny, err := u.Plany(r.Context(), id)
@@ -161,7 +168,8 @@ func getPlany(u *uloziste.Uloziste) http.HandlerFunc {
 
 // getPlanPacienta is exactly what the patient sees. Until pairing (#21) it is
 // addressed by patient id, for the nurse's "as the patient sees it" preview.
-func getPlanPacienta(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) getPlanPacienta() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		p, err := u.PlanProPacienta(r.Context(), id)
@@ -173,7 +181,8 @@ func getPlanPacienta(u *uloziste.Uloziste) http.HandlerFunc {
 	}
 }
 
-func postSchvalit(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) postSchvalit() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		var req struct {
@@ -182,15 +191,19 @@ func postSchvalit(u *uloziste.Uloziste) http.HandlerFunc {
 		if !decode(w, r, &req) {
 			return
 		}
-		if err := u.Schval(r.Context(), id, req.Schvalil); err != nil {
+		pacientID, err := u.Schval(r.Context(), id, req.Schvalil)
+		if err != nil {
 			handleErr(w, "approve "+id, err)
 			return
 		}
+		s.sestre("plan", map[string]any{"pacient_id": pacientID, "vysledek": "schvaleno", "plan_id": id})
+		s.pacientovi(pacientID, "plan", map[string]any{"meni_se": false, "schvaleno": true})
 		writeJSON(w, http.StatusOK, map[string]any{"plan_id": id, "stav": "schvaleny"})
 	}
 }
 
-func patchVeta(u *uloziste.Uloziste) http.HandlerFunc {
+func (s *server) patchVeta() http.HandlerFunc {
+	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		var req struct {
@@ -200,10 +213,12 @@ func patchVeta(u *uloziste.Uloziste) http.HandlerFunc {
 		if !decode(w, r, &req) {
 			return
 		}
-		if err := u.UpravVetu(r.Context(), id, req.Text, req.Kdo); err != nil {
+		pacientID, err := u.UpravVetu(r.Context(), id, req.Text, req.Kdo)
+		if err != nil {
 			handleErr(w, "edit "+id, err)
 			return
 		}
+		s.sestre("plan", map[string]any{"pacient_id": pacientID, "vysledek": "uprava_vety", "veta_id": id})
 		writeJSON(w, http.StatusOK, map[string]any{"veta_id": id})
 	}
 }

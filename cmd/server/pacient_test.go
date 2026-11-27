@@ -3,7 +3,10 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"github.com/modulbit-hjb/backend/internal/udalosti"
 )
 
 func TestOmezovac(t *testing.T) {
@@ -24,13 +27,23 @@ func TestOmezovac(t *testing.T) {
 	}
 }
 
+// Every tablet endpoint except pairing must refuse a request without a session.
 func TestBezSessionNicNevraci(t *testing.T) {
-	h := sPacientem(nil, func(w http.ResponseWriter, r *http.Request, id string) {
-		t.Fatal("handler reached without a session")
-	})
-	rec := httptest.NewRecorder()
-	h(rec, httptest.NewRequest("GET", "/api/pacient/plan", nil))
-	if rec.Code != 401 {
-		t.Errorf("want 401, got %d", rec.Code)
+	s := &server{hub: udalosti.NewHub(), lim: novyOmezovac(10, 100), done: make(chan struct{})}
+	h := s.routes()
+	for _, c := range []struct{ method, path string }{
+		{"GET", "/api/pacient"},
+		{"GET", "/api/pacient/plan"},
+		{"GET", "/api/pacient/udalosti"},
+		{"POST", "/api/pacient/vety/00000000-0000-0000-0000-000000000000/reakce"},
+		{"POST", "/api/pacient/upozorneni"},
+	} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(c.method, c.path, strings.NewReader(`{"typ":"je_mi_zle"}`))
+		req.AddCookie(&http.Cookie{Name: "jina", Value: "x"})
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusUnauthorized {
+			t.Errorf("%s %s: want 401, got %d", c.method, c.path, rec.Code)
+		}
 	}
 }
