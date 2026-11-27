@@ -44,6 +44,21 @@ func (s *server) postArchivovat(obnovit bool) http.HandlerFunc {
 	}
 }
 
+// getKarta returns the latest card for the nurse's edit form:
+// {"verze": 2, "karta": {…as uploaded…}}. The edit goes back via POST /api/karty.
+func (s *server) getKarta() http.HandlerFunc {
+	u := s.u
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		data, verze, err := u.Karta(r.Context(), id)
+		if err != nil {
+			handleErr(w, "card "+id, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"verze": verze, "karta": data})
+	}
+}
+
 // getZdroj returns the raw record a sentence cites (nurse view only).
 func (s *server) getZdroj() http.HandlerFunc {
 	u := s.u

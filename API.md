@@ -122,6 +122,14 @@ Jen ve větě konceptu (jinak 409). `text_puvodni` a `zdroje` zůstanou. Úprava
 
 Koncept → schválený, předchozí schválený → nahrazený. Druhé schválení vrátí 409.
 
+### `GET /api/pacienti/{id}/karta`
+
+Poslední verze karty pacienta přesně tak, jak byla nahraná, pro formulář „Upravit pacienta“. Úprava se posílá zpátky přes `POST /api/karty` (stejný `karta_id` = nová verze, stará zůstává).
+
+```json
+{"verze": 2, "karta": {"verze_formatu": "0.1", "pacient": {"id": "FIKT-002", "jmeno": "Petr Dvořák", …}, "ordinace": […], …}}
+```
+
 ### `GET /api/pacienti/{id}/zdroje/{zdroj}`
 
 Údaj z karty přesně tak, jak je uložený (poslední verze karty), pro „klik na větu → odkud to je“. `O…`, `U…`, `V…`, `P…`, `karta_id` (hlavička pacienta), `S…` (údaj zadaný sestrou). **Nefiltrované, jen pro sestru.**
