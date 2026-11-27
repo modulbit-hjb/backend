@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/modulbit-hjb/backend/internal/uloziste"
 )
 
 func main() {
@@ -24,19 +26,26 @@ func main() {
 	}
 	defer pool.Close()
 
+	u := uloziste.New(pool)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		if err := pool.Ping(r.Context()); err != nil {
+		if err := u.Ping(r.Context()); err != nil {
 			http.Error(w, "db unavailable", http.StatusServiceUnavailable)
 			return
 		}
 		w.Write([]byte("ok"))
 	})
-	mux.HandleFunc("POST /api/karty", uploadCard(pool))
-	mux.HandleFunc("GET /api/pacienti/{id}/stav", getStav(pool))
-	mux.HandleFunc("GET /api/pacienti/{id}/plan", getPlan(pool))
-	mux.HandleFunc("GET /api/pacienti/{id}/okamziky", getOkamziky(pool))
-	mux.HandleFunc("PUT /api/pacienti/{id}/sim-cas", putSimCas(pool))
+	mux.HandleFunc("POST /api/karty", uploadCard(u))
+	mux.HandleFunc("GET /api/pacienti/{id}/stav", getStav(u))
+	mux.HandleFunc("GET /api/pacienti/{id}/okamziky", getOkamziky(u))
+	mux.HandleFunc("GET /api/pacienti/{id}/nahled", getNahled(u))
+	mux.HandleFunc("PUT /api/pacienti/{id}/sim-cas", putSimCas(u))
+	mux.HandleFunc("POST /api/pacienti/{id}/doplneny", postDoplneny(u))
+	mux.HandleFunc("POST /api/pacienti/{id}/prepocitat", postPrepocitat(u))
+	mux.HandleFunc("GET /api/pacienti/{id}/plany", getPlany(u))
+	mux.HandleFunc("GET /api/pacienti/{id}/plan-pacienta", getPlanPacienta(u))
+	mux.HandleFunc("POST /api/plany/{id}/schvalit", postSchvalit(u))
+	mux.HandleFunc("PATCH /api/vety/{id}", patchVeta(u))
 
 	addr := envOr("LISTEN_ADDR", ":8080")
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
