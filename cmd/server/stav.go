@@ -20,7 +20,7 @@ func handleErr(w http.ResponseWriter, what string, err error) {
 	case errors.Is(err, uloziste.ErrNenalezen):
 		writeErr(w, http.StatusNotFound, "not found")
 	case errors.Is(err, uloziste.ErrKonflikt):
-		writeErr(w, http.StatusConflict, "plan is no longer a concept")
+		writeErr(w, http.StatusConflict, err.Error())
 	case errors.Is(err, stav.ErrPredPrijetim):
 		writeErr(w, http.StatusUnprocessableEntity, err.Error())
 	case errors.As(err, &ve):

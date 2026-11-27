@@ -3,6 +3,7 @@ package uloziste
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -190,7 +191,7 @@ func (u *Uloziste) Schval(ctx context.Context, planID, schvalil string) error {
 			return err
 		}
 		if stavPlanu != "koncept" {
-			return ErrKonflikt
+			return fmt.Errorf("%w: plan is %s, only a koncept can be approved", ErrKonflikt, stavPlanu)
 		}
 		if _, err := tx.Exec(ctx, `update plan set stav = 'nahrazeny' where pacient_id = $1 and stav = 'schvaleny'`, pacientID); err != nil {
 			return err
@@ -224,7 +225,7 @@ func (u *Uloziste) UpravVetu(ctx context.Context, vetaID, text, kdo string) erro
 			return err
 		}
 		if stavPlanu != "koncept" {
-			return ErrKonflikt
+			return fmt.Errorf("%w: plan is %s, only sentences of a koncept can be edited", ErrKonflikt, stavPlanu)
 		}
 		// The simpler variants were derived from the generated text and could
 		// contradict the edit; without them "Nerozumím" escalates to the nurse.
