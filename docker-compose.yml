@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hjb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: hjb
+      TZ: Europe/Prague
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs only when the volume is empty; `docker compose down -v` resets the DB.
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro,Z
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hjb -d hjb"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://hjb:${POSTGRES_PASSWORD}@db:5432/hjb?sslmode=disable
+      TZ: Europe/Prague
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  # Public HTTPS without opening ports: `docker compose --profile tunnel up -d`
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

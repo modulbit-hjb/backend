@@ -1,0 +1,154 @@
+-- PostgreSQL 13+ (gen_random_uuid je vestavěné)
+
+-- PACIENTI A KARTY ---------------------------------------------------------
+
+create table pacient (
+    id              uuid primary key default gen_random_uuid(),
+    karta_id        text not null unique,          -- "FIKT-002" z JSON
+    jmeno           text not null,
+    pokoj           text,
+    sim_cas         timestamptz not null,          -- aktuální simulovaný čas pacienta
+    archivovan_at   timestamptz,
+    vytvoreno_at    timestamptz not null default now()
+);
+
+-- každé nahrání JSON karty = nová verze, nic se nepřepisuje; platí nejvyšší verze
+create table karta_verze (
+    id              uuid primary key default gen_random_uuid(),
+    pacient_id      uuid not null references pacient(id),
+    verze           int  not null,
+    data            jsonb not null,                -- původní JSON beze změn
+    nahrano_at      timestamptz not null default now(),
+    unique (pacient_id, verze)
+);
+
+-- živé změny zadané sestrou (posunutá operace, horečka, nová ordinace)
+create table doplneny_zaznam (
+    id              text primary key,              -- "S01", "S02"…; nesmí kolidovat s id z karty (O01, U01…)
+    pacient_id      uuid not null references pacient(id),
+    druh            text not null check (druh in ('ordinace','udalost','historie')),
+    udalost_id      text,                          -- u druh='historie': ke které události z karty (např. "U07")
+    data            jsonb not null,                -- stejný tvar jako odpovídající položka v kartě
+    znamo_od        timestamptz not null,
+    sdeleni         text not null check (sdeleni in ('lze_sdelit','po_uvolneni_lekarem','az_po_osobnim_sdeleni')),
+    zadal           text,
+    vytvoreno_at    timestamptz not null default now(),
+    check ((druh = 'historie') = (udalost_id is not null))
+);
+
+create index on doplneny_zaznam (pacient_id, znamo_od);
+
+-- ČÍSELNÍKY ----------------------------------------------------------------
+
+create table dieta (
+    kod             text primary key,              -- '0S', '1S/B', '0', '0CH', '1', '2', '3', '3N', '4', '5', '9'
+    nazev           text not null,
+    text_pacient    text not null
+);
+
+create table ct_faze (
+    faze            text primary key,              -- 'indikace','priprava','kontrast','transport','prubeh',…
+    poradi          int  not null,
+    text_pacient    text not null,
+    podminka        text                           -- kdy se smí zobrazit (poznámka pro vývojáře)
+);
+
+-- PLÁNY A SCHVALOVÁNÍ ------------------------------------------------------
+
+create table plan (
+    id              uuid primary key default gen_random_uuid(),
+    pacient_id      uuid not null references pacient(id),
+    karta_verze_id  uuid not null references karta_verze(id),
+    sim_cas         timestamptz not null,          -- pro jaký okamžik byl sestaven
+    stav            text not null check (stav in ('koncept','schvaleny','nahrazeny')),
+    predchozi_id    uuid references plan(id),      -- poslední schválený, proti kterému se počítá změna
+    vytvoreno_at    timestamptz not null default now(),
+    schvalil        text,                          -- jméno sestry (bez přihlášení jen text)
+    schvaleno_at    timestamptz,
+    check ((stav = 'koncept') = (schvaleno_at is null))
+);
+
+-- pacient má nejvýš jeden koncept a jeden platný schválený plán
+create unique index plan_jeden_koncept   on plan (pacient_id) where stav = 'koncept';
+create unique index plan_jeden_schvaleny on plan (pacient_id) where stav = 'schvaleny';
+
+create table plan_veta (
+    id              uuid primary key default gen_random_uuid(),
+    plan_id         uuid not null references plan(id) on delete cascade,
+    oblast          text not null check (oblast in (
+                        'jidlo_piti','dieta','mobilita','operace','priprava',
+                        'konzilia','odbery','ct_uzv','leky','vysledky','zmena')),
+    poradi          int  not null,
+    stav            text check (stav in ('ano','ne','nevime','zeptat_se')),   -- null u oblasti 'zmena'
+    text            text not null,                 -- co uvidí pacient (po případné úpravě sestrou)
+    text_puvodni    text not null,                 -- co vygenerovala šablona
+    jednodussi      text[] not null default '{}',  -- 2–3 varianty pro „Nerozumím“
+    zdroje          text[] not null,               -- id údajů: {'O04','U07','S01'}
+    klic            text not null,                 -- stabilní klíč položky napříč plány (pro porovnání)
+    check (cardinality(zdroje) > 0),
+    check ((oblast = 'zmena') = (stav is null))
+);
+
+create index on plan_veta (plan_id, poradi);
+
+-- PACIENT → SESTRA ---------------------------------------------------------
+
+create table reakce (
+    id              uuid primary key default gen_random_uuid(),
+    plan_veta_id    uuid not null references plan_veta(id) on delete cascade,
+    typ             text not null check (typ in ('rozumim','nerozumim')),
+    pokus           int  not null default 1,       -- kolikáté „Nerozumím“ u této věty
+    cas             timestamptz not null default now()
+);
+
+create index on reakce (plan_veta_id, cas);
+
+create table upozorneni (
+    id              uuid primary key default gen_random_uuid(),
+    pacient_id      uuid not null references pacient(id),
+    typ             text not null check (typ in ('je_mi_zle','zavolat_sestru','nerozumi')),
+    plan_veta_id    uuid references plan_veta(id) on delete set null,
+    vytvoreno_at    timestamptz not null default now(),
+    vyrizeno_at     timestamptz,
+    vyridil         text
+);
+
+-- otevřená upozornění pro sesternu
+create index upozorneni_otevrena on upozorneni (vytvoreno_at) where vyrizeno_at is null;
+
+-- PÁROVÁNÍ -----------------------------------------------------------------
+
+create table parovaci_kod (
+    id              uuid primary key default gen_random_uuid(),
+    kod             text not null check (kod ~ '^[0-9]{6}$'),   -- QR obsahuje URL s tímto kódem
+    pacient_id      uuid not null references pacient(id),
+    plati_do        timestamptz not null,          -- now() + 10 min
+    pouzit_at       timestamptz,
+    vytvoreno_at    timestamptz not null default now()
+);
+
+-- nepoužitý kód musí být unikátní; prošlé nepoužité kódy aplikace před generováním smaže
+create unique index parovaci_kod_aktivni on parovaci_kod (kod) where pouzit_at is null;
+
+create table session (
+    token_hash      text primary key,              -- sha256 tokenu; v cookie je samotný token
+    pacient_id      uuid not null references pacient(id),
+    vytvoreno_at    timestamptz not null default now(),
+    naposledy_at    timestamptz,
+    zruseno_at      timestamptz                    -- sestra odebrala tablet
+);
+
+create index on session (pacient_id) where zruseno_at is null;
+
+-- ROZŠÍŘENÍ ----------------------------------------------------------------
+
+create table audit_log (
+    id              bigserial primary key,
+    pacient_id      uuid references pacient(id),
+    kdo             text,
+    akce            text not null,                 -- 'nahrani_karty','zmena_casu','novy_udaj','uprava_vety','schvaleni',…
+    data            jsonb,
+    cas             timestamptz not null default now()
+);
+
+create index on audit_log (pacient_id, cas);
