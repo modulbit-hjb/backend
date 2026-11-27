@@ -114,6 +114,14 @@ Jen ve větě konceptu (jinak 409). `text_puvodni` a `zdroje` zůstanou. Úprava
 
 Koncept → schválený, předchozí schválený → nahrazený. Druhé schválení vrátí 409.
 
+### `GET /api/pacienti/{id}/karta`
+
+Poslední verze karty pacienta přesně tak, jak byla nahraná, pro formulář „Upravit pacienta“. Úprava se posílá zpátky přes `POST /api/karty` (stejný `karta_id` = nová verze, stará zůstává).
+
+```json
+{"verze": 2, "karta": {"verze_formatu": "0.1", "pacient": {"id": "FIKT-002", "jmeno": "Petr Dvořák", …}, "ordinace": […], …}}
+```
+
 ### `GET /api/pacienti/{id}/zdroje/{zdroj}`
 
 Údaj z karty přesně tak, jak je uložený (poslední verze karty), pro „klik na větu → odkud to je“. `O…`, `U…`, `V…`, `P…`, `karta_id` (hlavička pacienta), `S…` (údaj zadaný sestrou). **Nefiltrované, jen pro sestru.**
@@ -155,7 +163,7 @@ Tělo volitelné: `{"kdo": "sestra Jana"}`. Archivace zruší všechna párován
 
 ### `POST /api/pacienti/{id}/parovaci-kod`
 
-Tělo volitelné: `{"kdo": "sestra Jana"}`. Vytvoří jednorázový šestimístný kód platný 10 minut. Předchozí nepoužité kódy pacienta tím přestanou platit. U archivovaného pacienta vrací 409.
+Tělo volitelné: `{"kdo": "sestra Jana"}`. Vytvoří jednorázový šestimístný kód platný 30 minut. Předchozí nepoužité kódy pacienta tím přestanou platit. U archivovaného pacienta vrací 409.
 
 ```json
 {"kod": "408677", "plati_do": "2026-11-27T21:33:04.912+01:00"}

@@ -36,4 +36,4 @@ else
 fi
 
 kod=$(api -X POST "$API_URL/api/pacienti/$id/parovaci-kod" -d '{"kdo":"tablet.sh"}' | json "d['kod']")
-echo "pairing code for $karta: $kod (valid 10 minutes)"
+echo "pairing code for $karta: $kod (valid 30 minutes)"

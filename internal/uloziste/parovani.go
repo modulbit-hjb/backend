@@ -15,7 +15,10 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-const PlatnostKodu = 10 * time.Minute
+// PlatnostKodu: sestra kód ukáže při přidání pacienta a tablet se často páruje
+// až po chvíli, proto 30 minut. Omezovač (cmd/server/pacient.go) pustí nejvýš
+// 100 špatných kódů za minutu, tj. 3000 za platnost kódu z 10^6 možností.
+const PlatnostKodu = 30 * time.Minute
 
 var ErrNeplatnyKod = errors.New("invalid, expired or used pairing code")
 

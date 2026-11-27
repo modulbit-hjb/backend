@@ -123,6 +123,20 @@ func (u *Uloziste) existujeNeboKonflikt(ctx context.Context, q querier, id strin
 	return fmt.Errorf("%w: patient is already in that state", ErrKonflikt)
 }
 
+// Karta returns the latest card version of the patient exactly as uploaded, for
+// the nurse's edit form (an edit is uploaded back as a new version).
+func (u *Uloziste) Karta(ctx context.Context, pacientID string) (data json.RawMessage, verze int, err error) {
+	if err := platneID(pacientID); err != nil {
+		return nil, 0, err
+	}
+	err = u.pool.QueryRow(ctx, `
+		select data, verze from karta_verze where pacient_id = $1 order by verze desc limit 1`, pacientID).Scan(&data, &verze)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, 0, ErrNenalezen
+	}
+	return data, verze, err
+}
+
 // Zdroj returns the record a plan sentence cites, exactly as stored: from the
 // latest card version (O…, U…, V…, P…, or the card id for the patient
 // header), or the nurse's record for S…. For the nurse only: it is unfiltered.

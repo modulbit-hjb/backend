@@ -149,7 +149,7 @@ func klientIP(r *http.Request) string {
 }
 
 // omezovac caps wrong pairing codes per client and in total per minute, so
-// the 10^6 code space cannot be searched within a code's 10 minutes.
+// the 10^6 code space cannot be searched within a code's 30 minutes.
 type omezovac struct {
 	mu      sync.Mutex
 	okno    time.Time
