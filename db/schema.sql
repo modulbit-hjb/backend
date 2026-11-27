@@ -110,6 +110,20 @@ create table upozorneni (
 -- otevřená upozornění pro sesternu
 create index upozorneni_otevrena on upozorneni (vytvoreno_at) where vyrizeno_at is null;
 
+-- „vzal(a) jsem si lék“: pacient si na tabletu odškrtne lék, platí pro jeden simulovaný den.
+-- Je to jen sdělení pacienta, ne záznam o podání. Zrušené odškrtnutí zůstává (zruseno_at).
+create table vzati_leku (
+    id              uuid primary key default gen_random_uuid(),
+    pacient_id      uuid not null references pacient(id),
+    ordinace_id     text not null,                 -- "O04", "S02": stejné napříč plány i verzemi karty
+    den             date not null,                 -- simulovaný den pacienta (Europe/Prague)
+    sim_cas         timestamptz not null,          -- simulovaný čas odškrtnutí
+    vytvoreno_at    timestamptz not null default now(),
+    zruseno_at      timestamptz
+);
+
+create unique index vzati_leku_platne on vzati_leku (pacient_id, ordinace_id, den) where zruseno_at is null;
+
 -- PÁROVÁNÍ -----------------------------------------------------------------
 
 create table parovaci_kod (
