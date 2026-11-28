@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -42,6 +43,35 @@ func exportuj(t *testing.T, raw []byte) []byte {
 		t.Fatal(err)
 	}
 	return out
+}
+
+var update = flag.Bool("update", false, "rewrite sample-patients/fhir from the sample cards")
+
+// TestVzoryFhir: sample-patients/fhir holds each sample card as a FHIR Bundle
+// (what GET /api/pacienti/{id}/fhir returns, without timestamp), for trying
+// the FHIR upload. After a change to the export:
+//
+//	go test ./internal/fhir -run TestVzoryFhir -update
+func TestVzoryFhir(t *testing.T) {
+	dir := filepath.Join("..", "..", "sample-patients", "fhir")
+	for _, f := range vzoroveKarty(t) {
+		raw, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := append(exportuj(t, raw), '\n')
+		cil := filepath.Join(dir, strings.TrimSuffix(filepath.Base(f), ".json")+".fhir.json")
+		if *update {
+			if err := os.WriteFile(cil, want, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		got, err := os.ReadFile(cil)
+		if err != nil || !bytes.Equal(got, want) {
+			t.Errorf("%s is not the current export of %s; run with -update", cil, filepath.Base(f))
+		}
+	}
 }
 
 // TestRoundTrip: card → FHIR → card gives the uploaded JSON back, field for

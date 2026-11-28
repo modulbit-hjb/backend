@@ -1,0 +1,2816 @@
+{
+  "resourceType": "Bundle",
+  "id": "FIKT-004",
+  "meta": {
+    "security": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+        "code": "HTEST",
+        "display": "test health data"
+      }
+    ]
+  },
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "FIKT-004",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/znamo-od",
+            "valueDateTime": "2026-11-23T10:00:00+01:00"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/vek",
+            "valueInteger": 74
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/komunikace",
+            "valueString": "Nedoslýchá, nosí naslouchadlo v levém uchu. Delší informace si raději přečte; potřebuje větší písmo."
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/karta-id",
+            "value": "FIKT-004"
+          }
+        ],
+        "name": [
+          {
+            "text": "Marie Svobodová",
+            "family": "Svobodová",
+            "given": [
+              "Marie"
+            ]
+          }
+        ],
+        "gender": "female",
+        "communication": [
+          {
+            "language": {
+              "coding": [
+                {
+                  "system": "urn:ietf:bcp:47",
+                  "code": "cs"
+                }
+              ]
+            },
+            "preferred": true
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "FIKT-004-chronicke-1",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "fibrilace síní (nepravidelný srdeční rytmus)"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "FIKT-004-chronicke-2",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "vysoký krevní tlak"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "FIKT-004-alergie",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "code": {
+          "text": "neudává"
+        },
+        "patient": {
+          "reference": "Patient/FIKT-004"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "FIKT-004-hospitalizace",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/verze-formatu",
+            "valueString": "0.1"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/den",
+            "extension": [
+              {
+                "url": "datum",
+                "valueDate": "2026-11-23"
+              },
+              {
+                "url": "popis",
+                "valueString": "Den 1 — pondělí 23. 11. (přijetí, konzilium)"
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/den",
+            "extension": [
+              {
+                "url": "datum",
+                "valueDate": "2026-11-24"
+              },
+              {
+                "url": "popis",
+                "valueString": "Den 2 — úterý 24. 11. (endoskopie ERCP)"
+              }
+            ]
+          }
+        ],
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "IMP",
+          "display": "inpatient encounter"
+        },
+        "period": {
+          "start": "2026-11-23T11:00:00+01:00"
+        },
+        "serviceProvider": {
+          "display": "Chirurgická klinika FN Brno"
+        },
+        "status": "in-progress",
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "reasonCode": [
+          {
+            "text": "Tři dny žluté zbarvení kůže a očí, tmavá moč, světlá stolice, tlak pod pravým žebrem. Bez horečky. Odeslána praktickým lékařem."
+          }
+        ],
+        "location": [
+          {
+            "location": {
+              "display": "standardní lůžkové oddělení, pokoj 4"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "FIKT-004-pracovni-diagnoza",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "provisional"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "encounter-diagnosis"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Podezření na kámen ve žlučovodu, který brání odtoku žluči"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "recordedDate": "2026-11-23T13:50:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "NutritionOrder",
+        "id": "FIKT-004-O01",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/typ-ordinace",
+            "valueCode": "dieta"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O01"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "patient": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "dateTime": "2026-11-23T11:00:00+01:00",
+        "orderer": {
+          "display": "lékař oddělení"
+        },
+        "oralDiet": {
+          "type": [
+            {
+              "coding": [
+                {
+                  "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/kod-dieta",
+                  "code": "0S"
+                }
+              ],
+              "text": "Čajová"
+            }
+          ],
+          "schedule": [
+            {
+              "repeat": {
+                "boundsPeriod": {
+                  "start": "2026-11-23T11:00:00+01:00",
+                  "end": "2026-11-24T00:00:00+01:00"
+                }
+              }
+            }
+          ],
+          "instruction": "Při neprůchodnosti žlučovodu jenom čaj."
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "FIKT-004-O02",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O02"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "mobilita"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/kod-mobilita",
+              "code": "volny"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:00:00+01:00",
+        "requester": {
+          "display": "lékař oddělení"
+        },
+        "note": [
+          {
+            "text": "Bez omezení. Při chůzi nosit brýle a pevnou obuv."
+          }
+        ],
+        "occurrencePeriod": {
+          "start": "2026-11-23T11:00:00+01:00",
+          "end": "2026-11-24T12:40:00+01:00"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "FIKT-004-O03",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/stav-ordinace",
+            "valueCode": "pozastaveno"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/ucel",
+            "valueString": "ředění krve kvůli nepravidelnému rytmu"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/zarazeni",
+            "valueString": "chronicky"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/posledni-davka",
+            "valueString": "2026-11-22T08:00:00+01:00 doma (večerní dávku 22. 11. vynechala, protože jí bylo zle)"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O03"
+          }
+        ],
+        "status": "on-hold",
+        "statusReason": {
+          "text": "Před endoskopickým výkonem se lék na ředění krve vysazuje. Místo toho se píchá podkožní injekce enoxaparinu. O obnovení rozhodne lékař po výkonu."
+        },
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "inpatient"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "lek"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "text": "Apixaban (Eliquis) 5 mg"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:00:00+01:00",
+        "requester": {
+          "display": "lékař oddělení"
+        },
+        "dosageInstruction": [
+          {
+            "text": "1 tableta ráno a večer",
+            "route": {
+              "text": "ústy"
+            }
+          }
+        ],
+        "dispenseRequest": {
+          "validityPeriod": {
+            "start": "2026-11-23T11:00:00+01:00"
+          }
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "FIKT-004-O04",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/stav-ordinace",
+            "valueCode": "plati"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/ucel",
+            "valueString": "srdeční rytmus a krevní tlak"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/zarazeni",
+            "valueString": "chronicky"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/posledni-davka",
+            "valueString": "2026-11-23T07:00:00+01:00 doma"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O04"
+          }
+        ],
+        "status": "active",
+        "statusReason": {
+          "text": "Užívat i v den výkonu — ráno v 6:00 s douškem vody."
+        },
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "inpatient"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "lek"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "text": "Bisoprolol 5 mg"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:00:00+01:00",
+        "requester": {
+          "display": "lékař oddělení"
+        },
+        "dosageInstruction": [
+          {
+            "text": "1 tableta ráno",
+            "route": {
+              "text": "ústy"
+            }
+          }
+        ],
+        "dispenseRequest": {
+          "validityPeriod": {
+            "start": "2026-11-23T11:00:00+01:00"
+          }
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "NutritionOrder",
+        "id": "FIKT-004-O05",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/typ-ordinace",
+            "valueCode": "lacneni"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/duvod",
+            "valueString": "Zítra endoskopické vyšetření v sedaci."
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O05"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "patient": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "dateTime": "2026-11-23T16:00:00+01:00",
+        "orderer": {
+          "display": "gastroenterolog"
+        },
+        "oralDiet": {
+          "type": [
+            {
+              "text": "Nejíst od půlnoci"
+            }
+          ],
+          "schedule": [
+            {
+              "repeat": {
+                "boundsPeriod": {
+                  "start": "2026-11-24T00:00:00+01:00",
+                  "end": "2026-11-24T16:15:00+01:00"
+                }
+              }
+            }
+          ],
+          "instruction": "Od 24:00 nic k jídlu."
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "NutritionOrder",
+        "id": "FIKT-004-O06",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/typ-ordinace",
+            "valueCode": "lacneni"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/duvod",
+            "valueString": "Endoskopické vyšetření v sedaci."
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O06"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "patient": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "dateTime": "2026-11-23T16:00:00+01:00",
+        "orderer": {
+          "display": "gastroenterolog"
+        },
+        "oralDiet": {
+          "type": [
+            {
+              "text": "Nepít od 5:00"
+            }
+          ],
+          "schedule": [
+            {
+              "repeat": {
+                "boundsPeriod": {
+                  "start": "2026-11-24T05:00:00+01:00",
+                  "end": "2026-11-24T16:15:00+01:00"
+                }
+              }
+            }
+          ],
+          "instruction": "Do 5:00 smí pít vodu nebo čaj bez mléka. Potom nic, kromě doušku vody k ranní tabletě."
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "FIKT-004-O07",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O07"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "inpatient"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "infuze"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "text": "Plasmalyte 1000 ml do žíly"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T16:00:00+01:00",
+        "requester": {
+          "display": "lékař oddělení"
+        },
+        "reasonCode": [
+          {
+            "text": "Nesmí pít."
+          }
+        ],
+        "note": [
+          {
+            "text": "1000 ml za 10 hodin."
+          }
+        ],
+        "dispenseRequest": {
+          "validityPeriod": {
+            "start": "2026-11-24T08:00:00+01:00"
+          }
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "FIKT-004-O08",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O08"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "mobilita"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/kod-mobilita",
+              "code": "jen_lezeni"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-24T14:15:00+01:00",
+        "requester": {
+          "display": "gastroenterolog"
+        },
+        "reasonCode": [
+          {
+            "text": "Doznívá sedace."
+          }
+        ],
+        "note": [
+          {
+            "text": "Po výkonu 2 hodiny ležet. Sama nevstává."
+          }
+        ],
+        "occurrencePeriod": {
+          "start": "2026-11-24T14:15:00+01:00",
+          "end": "2026-11-24T16:15:00+01:00"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "FIKT-004-O09",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O09"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "mobilita"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/kod-mobilita",
+              "code": "informovat_pred_pohybem"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-24T14:15:00+01:00",
+        "requester": {
+          "display": "gastroenterolog"
+        },
+        "reasonCode": [
+          {
+            "text": "Po sedaci, riziko pádu."
+          }
+        ],
+        "note": [
+          {
+            "text": "Od 16:15 smí vstát, ale vždy nejdřív zavolá sestru — do zítřejšího rána."
+          }
+        ],
+        "occurrencePeriod": {
+          "start": "2026-11-24T16:15:00+01:00"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "NutritionOrder",
+        "id": "FIKT-004-O10",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/typ-ordinace",
+            "valueCode": "dieta"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O10"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "patient": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "dateTime": "2026-11-24T16:15:00+01:00",
+        "orderer": {
+          "display": "lékař oddělení"
+        },
+        "oralDiet": {
+          "type": [
+            {
+              "coding": [
+                {
+                  "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/kod-dieta",
+                  "code": "0S"
+                }
+              ],
+              "text": "Čajová"
+            }
+          ],
+          "schedule": [
+            {
+              "repeat": {
+                "boundsPeriod": {
+                  "start": "2026-11-24T16:15:00+01:00"
+                }
+              }
+            }
+          ],
+          "instruction": "Smí pít čaj po doušcích. Jídlo až podle ranní vizity."
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "FIKT-004-O11",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/stav-ordinace",
+            "valueCode": "pozastaveno"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/ucel",
+            "valueString": "ředění krve kvůli nepravidelnému rytmu"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/zarazeni",
+            "valueString": "chronicky"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O11"
+          }
+        ],
+        "status": "on-hold",
+        "statusReason": {
+          "text": "Nadále pozastaveno — trvá od příjmu."
+        },
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "inpatient"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "lek"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "text": "Apixaban (Eliquis) 5 mg"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-24T19:15:00+01:00",
+        "requester": {
+          "display": "lékař oddělení"
+        },
+        "dosageInstruction": [
+          {
+            "text": "1 tableta ráno a večer",
+            "route": {
+              "text": "ústy"
+            }
+          }
+        ],
+        "dispenseRequest": {
+          "validityPeriod": {
+            "start": "2026-11-24T19:15:00+01:00"
+          }
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-004-U01",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T10:00:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Odeslána praktickým lékařem pro bolestivou žloutenku. Žluté zbarvení kůže a očí, tlak pod pravým žebrem, bez horečky."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U01"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "prijem"
+            }
+          ]
+        },
+        "description": "Vyšetření na chirurgické ambulanci",
+        "for": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T10:00:00+01:00",
+        "lastModified": "2026-11-23T10:00:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-004-U02",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T10:15:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Odebrán krevní obraz, srážlivost krve a biochemie (V01)."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U02"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "odber"
+            }
+          ]
+        },
+        "description": "Odběr krve",
+        "for": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T10:15:00+01:00",
+        "lastModified": "2026-11-23T10:15:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-004-U03",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T11:00:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Přijata na pokoj 4. Lék na ředění krve pozastaven."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U03"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "presun"
+            }
+          ]
+        },
+        "description": "Přijetí na oddělení",
+        "for": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:00:00+01:00",
+        "lastModified": "2026-11-23T11:00:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-004-U04",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "indikovano"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T10:20:00+01:00"
+              },
+              {
+                "url": "cas-vysetreni-nepotvrzen",
+                "valueBoolean": true
+              },
+              {
+                "url": "zapis",
+                "valueString": "Indikován ultrazvuk břicha k posouzení stavu žlučových cest, slinivky a žlučníku."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "objednano"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T10:25:00+01:00"
+              },
+              {
+                "url": "cas-vysetreni-nepotvrzen",
+                "valueBoolean": true
+              },
+              {
+                "url": "zapis",
+                "valueString": "Ultrazvuk objednán. Čas zatím nepotvrzen."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "pripravuje_se"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T12:30:00+01:00"
+              },
+              {
+                "url": "cas-vysetreni",
+                "valueDateTime": "2026-11-23T13:00:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Radiologie potvrdila čas 13:00. Pacientka pojede na vozíku s doprovodem, bude vyzvednuta na pokoji."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "transport"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T12:50:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Odvoz na radiologii na vozíku se sanitářem."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "probiha"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T13:00:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Ultrazvuk probíhá."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T13:20:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Ultrazvuk dokončen, pacientka zpět na pokoji ve 13:35."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "vysledek_dostupny"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T13:40:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Popis ultrazvuku k dispozici (V02)."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U04"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "vysledek_dostupny"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "vysetreni"
+            }
+          ]
+        },
+        "description": "Ultrazvuk břicha",
+        "for": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T10:20:00+01:00",
+        "lastModified": "2026-11-23T13:40:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-004-U05",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "objednano"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T13:50:00+01:00"
+              },
+              {
+                "url": "cas-vysetreni-nepotvrzen",
+                "valueBoolean": true
+              },
+              {
+                "url": "zapis",
+                "valueString": "Vyžádáno konzilium gastroenterologa k potvrzení indikace a vhodnosti endoskopického odstranění kamene (ERCP). Čas zatím nepotvrzen."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "probiha"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T15:30:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Gastroenterolog u lůžka."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T15:55:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Indikována ERCP na zítra. Vysvětlen průběh, sedace a rizika (zánět slinivky, krvácení). Lačnění a léky viz ordinace O05–O07."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U05"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "konzilium"
+            }
+          ]
+        },
+        "description": "Konzilium gastroenterologa u lůžka",
+        "for": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T13:50:00+01:00",
+        "lastModified": "2026-11-23T15:55:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-004-U06",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T15:55:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Pacientka podepsala informovaný souhlas s ERCP. Gastroenterolog mluvil pomalu a nahlas, pacientka měla naslouchadlo; text souhlasu si přečetla."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U06"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "souhlas"
+            }
+          ]
+        },
+        "description": "Informovaný souhlas s ERCP",
+        "for": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T15:55:00+01:00",
+        "lastModified": "2026-11-23T15:55:00+01:00",
+        "note": [
+          {
+            "text": "Souhlas je samostatný právní úkon. Potvrzení „Rozumím“ v aplikaci ho nenahrazuje."
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-004-U07",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "indikovano"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T15:55:00+01:00"
+              },
+              {
+                "url": "cas-vysetreni-nepotvrzen",
+                "valueBoolean": true
+              },
+              {
+                "url": "zapis",
+                "valueString": "ERCP zařazena na zítra. Čas určí endoskopické pracoviště ráno."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "pripravuje_se"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-24T08:30:00+01:00"
+              },
+              {
+                "url": "cas-vysetreni",
+                "valueDateTime": "2026-11-24T13:00:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Endoskopie potvrdila čas 13:00. Odvoz s doprovodem sestry ve 12:40."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "transport"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-24T12:40:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Odvezena na lůžku s doprovodem sestry na endoskopické pracoviště. Naslouchadlo a brýle jedou s ní."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "probiha"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-24T13:05:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "ERCP v analgosedaci."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-24T13:50:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "ERCP ukončena (protokol V03). Pacientka na dozorovém lůžku endoskopie."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U07"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "vysetreni"
+            }
+          ]
+        },
+        "description": "ERCP — endoskopické vyšetření žlučovodu",
+        "for": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T15:55:00+01:00",
+        "lastModified": "2026-11-24T13:50:00+01:00",
+        "note": [
+          {
+            "text": "Průběh lze sdělit. Výsledek výkonu sděluje gastroenterolog osobně — viz U09."
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-004-U08",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-24T14:15:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Pacientka zpět na pokoji 4, ospalá, bez bolesti. Nové ordinace O08–O09."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U08"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "presun"
+            }
+          ]
+        },
+        "description": "Návrat na oddělení",
+        "for": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-24T14:15:00+01:00",
+        "lastModified": "2026-11-24T14:15:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-004-U09",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-24T14:40:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Gastroenterolog u lůžka: kámen ze žlučovodu odstraněn, vývod žlučovodu byl nastřižen, aby žluč lépe odtékala. Večer kontrolní odběr. O operaci žlučníku se rozhodne později."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleno-pacientovi",
+            "valueString": "kámen ze žlučovodu odstraněn"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleno-pacientovi",
+            "valueString": "vývod žlučovodu nastřižen"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleno-pacientovi",
+            "valueString": "večer kontrolní odběr krve"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleno-pacientovi",
+            "valueString": "o operaci žlučníku se rozhodne později"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U09"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "sdeleni"
+            }
+          ]
+        },
+        "description": "Gastroenterolog vysvětluje výsledek ERCP",
+        "for": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-24T14:40:00+01:00",
+        "lastModified": "2026-11-24T14:40:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-004-U10",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "objednano"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-24T14:15:00+01:00"
+              },
+              {
+                "url": "cas-vysetreni",
+                "valueDateTime": "2026-11-24T20:00:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Kontrolní odběr krve v 20:00 (slinivka, bilirubin, krevní obraz)."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-24T20:00:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Odebráno (V04)."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U10"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "odber"
+            }
+          ]
+        },
+        "description": "Kontrolní odběr po ERCP",
+        "for": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-24T14:15:00+01:00",
+        "lastModified": "2026-11-24T20:00:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-004-U11",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "zvazovano"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-24T14:40:00+01:00"
+              },
+              {
+                "url": "cas-vysetreni-nepotvrzen",
+                "valueBoolean": true
+              },
+              {
+                "url": "zapis",
+                "valueString": "O odstranění žlučníku se rozhodne v dalších dnech, po odeznění žloutenky a nepřítomnosti známek zánětu slinivky. Termín zatím neurčen. Pokud operace nebude kontraindikovaná, proběhne do 72 hodin v rámci jedné hospitalizace."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U11"
+          }
+        ],
+        "status": "draft",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "zvazovano"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "operace"
+            }
+          ]
+        },
+        "description": "Operace žlučníku",
+        "for": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "authoredOn": "2026-11-24T14:40:00+01:00",
+        "lastModified": "2026-11-24T14:40:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "FIKT-004-V01",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/vyhodnoceno-lekarem",
+            "valueDateTime": "2026-11-23T11:45:00+01:00"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "po_uvolneni_lekarem"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/uvolneno-od",
+            "valueDateTime": "2026-11-23T11:45:00+01:00"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "V01"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "LAB"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-vysledku",
+                "code": "laborator"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Odběry při přijetí"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T10:15:00+01:00",
+        "issued": "2026-11-23T11:30:00+01:00",
+        "result": [
+          {
+            "reference": "Observation/FIKT-004-V01-1"
+          },
+          {
+            "reference": "Observation/FIKT-004-V01-2"
+          },
+          {
+            "reference": "Observation/FIKT-004-V01-3"
+          },
+          {
+            "reference": "Observation/FIKT-004-V01-4"
+          },
+          {
+            "reference": "Observation/FIKT-004-V01-5"
+          },
+          {
+            "reference": "Observation/FIKT-004-V01-6"
+          },
+          {
+            "reference": "Observation/FIKT-004-V01-7"
+          },
+          {
+            "reference": "Observation/FIKT-004-V01-8"
+          },
+          {
+            "reference": "Observation/FIKT-004-V01-9"
+          },
+          {
+            "reference": "Observation/FIKT-004-V01-10"
+          }
+        ],
+        "conclusion": "Známky ucpání vývodu žluči. Slinivka v pořádku. Žlučník nezvětšen a bez známek zánětu."
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V01-1",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Bilirubin"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T10:15:00+01:00",
+        "issued": "2026-11-23T11:30:00+01:00",
+        "valueQuantity": {
+          "value": 86,
+          "unit": "µmol/l"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "high": {
+              "value": 21,
+              "unit": "µmol/l"
+            },
+            "text": "do 21"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V01-2",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "ALP"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T10:15:00+01:00",
+        "issued": "2026-11-23T11:30:00+01:00",
+        "valueQuantity": {
+          "value": 4.8,
+          "unit": "µkat/l"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.58,
+              "unit": "µkat/l"
+            },
+            "high": {
+              "value": 1.74,
+              "unit": "µkat/l"
+            },
+            "text": "0,58–1,74"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V01-3",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "GGT"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T10:15:00+01:00",
+        "issued": "2026-11-23T11:30:00+01:00",
+        "valueQuantity": {
+          "value": 5.2,
+          "unit": "µkat/l"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "high": {
+              "value": 0.63,
+              "unit": "µkat/l"
+            },
+            "text": "do 0,63"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V01-4",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "ALT"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T10:15:00+01:00",
+        "issued": "2026-11-23T11:30:00+01:00",
+        "valueQuantity": {
+          "value": 2.1,
+          "unit": "µkat/l"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "high": {
+              "value": 0.58,
+              "unit": "µkat/l"
+            },
+            "text": "do 0,58"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V01-5",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "AST"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T10:15:00+01:00",
+        "issued": "2026-11-23T11:30:00+01:00",
+        "valueQuantity": {
+          "value": 1.6,
+          "unit": "µkat/l"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "high": {
+              "value": 0.58,
+              "unit": "µkat/l"
+            },
+            "text": "do 0,58"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V01-6",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Amyláza"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T10:15:00+01:00",
+        "issued": "2026-11-23T11:30:00+01:00",
+        "valueQuantity": {
+          "value": 1.2,
+          "unit": "µkat/l"
+        },
+        "referenceRange": [
+          {
+            "high": {
+              "value": 1.67,
+              "unit": "µkat/l"
+            },
+            "text": "do 1,67"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V01-7",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "CRP"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T10:15:00+01:00",
+        "issued": "2026-11-23T11:30:00+01:00",
+        "valueQuantity": {
+          "value": 14,
+          "unit": "mg/l"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "high": {
+              "value": 5,
+              "unit": "mg/l"
+            },
+            "text": "do 5"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V01-8",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Leukocyty"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T10:15:00+01:00",
+        "issued": "2026-11-23T11:30:00+01:00",
+        "valueQuantity": {
+          "value": 8.9,
+          "unit": "10^9/l"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 4.0,
+              "unit": "10^9/l"
+            },
+            "high": {
+              "value": 10.0,
+              "unit": "10^9/l"
+            },
+            "text": "4,0–10,0"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V01-9",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Hemoglobin"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T10:15:00+01:00",
+        "issued": "2026-11-23T11:30:00+01:00",
+        "valueQuantity": {
+          "value": 126,
+          "unit": "g/l"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 120,
+              "unit": "g/l"
+            },
+            "high": {
+              "value": 160,
+              "unit": "g/l"
+            },
+            "text": "120–160"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V01-10",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "INR"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T10:15:00+01:00",
+        "issued": "2026-11-23T11:30:00+01:00",
+        "valueQuantity": {
+          "value": 1.1
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.8
+            },
+            "high": {
+              "value": 1.2
+            },
+            "text": "0,8–1,2"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "FIKT-004-V02",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "po_uvolneni_lekarem"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/uvolneno-od",
+            "valueDateTime": "2026-11-23T14:00:00+01:00"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "V02"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "RUS"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-vysledku",
+                "code": "uzv"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Popis ultrazvuku břicha"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "issued": "2026-11-23T13:40:00+01:00",
+        "presentedForm": [
+          {
+            "contentType": "text/plain; charset=utf-8",
+            "data": "xb1sdcSNbsOtayBzIG1ub2hvxI1ldG7DvW1pIGtvbmtyZW1lbnR5LCBzdMSbbmEgxb5sdcSNbsOta3UgYmV6IHrDoW7Em3R1LCDFvmx1xI1uw61rIG5lenbEm3TFoWVuLiBDaG9sZWRvY2h1cyByb3rFocOtxZllbiBuYSAxMSBtbSwgdiBkaXN0w6FsbsOtIMSNw6FzdGkgc3VzcGVrdG7DrSB1Y3DDoXZhasOtY8OtIGvDoW1lbiAoa29ua3JlbWVudCkuIErDoXRyYSBiZXogbG/Fvmlza292w71jaCB6bcSbbi4gU2xpbml2a2EgYmV6IHByb3Nha3Uu"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "FIKT-004-V03",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/poznamka",
+            "valueString": "Pacientce bylo osobně sděleno to, co uvádí U09 v poli sdeleno_pacientovi."
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "az_po_osobnim_sdeleni"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "V03"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-vysledku",
+                "code": "protokol"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Protokol ERCP"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "issued": "2026-11-24T14:00:00+01:00",
+        "presentedForm": [
+          {
+            "contentType": "text/plain; charset=utf-8",
+            "data": "S2FueWxhY2UgY2hvbGVkb2NodSwgY2hvbGFuZ2lvZ3JhZmllOiBrb25rcmVtZW50IDggbW0gdiBkaXN0w6FsbsOtbSBjaG9sZWRvY2h1LiBFbmRvc2tvcGlja8OhIHBhcGlsb3RvbWllLCBleHRyYWtjZSBrb25rcmVtZW50dSBiYWxvbmtlbS4gVm9sbsO9IG9kdG9rIGtvbnRyYXN0dS4gQmV6IGtydsOhY2Vuw60u"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "FIKT-004-V04",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/vyhodnoceno-lekarem",
+            "valueDateTime": "2026-11-24T20:40:00+01:00"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "po_uvolneni_lekarem"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/uvolneno-od",
+            "valueDateTime": "2026-11-24T20:40:00+01:00"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "V04"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "LAB"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-vysledku",
+                "code": "laborator"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Kontrolní odběr po ERCP"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-24T20:00:00+01:00",
+        "issued": "2026-11-24T20:30:00+01:00",
+        "result": [
+          {
+            "reference": "Observation/FIKT-004-V04-1"
+          },
+          {
+            "reference": "Observation/FIKT-004-V04-2"
+          },
+          {
+            "reference": "Observation/FIKT-004-V04-3"
+          }
+        ],
+        "conclusion": "Slinivka v pořádku, bilirubin klesá, bez známek krvácení."
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V04-1",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Amyláza"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-24T20:00:00+01:00",
+        "issued": "2026-11-24T20:30:00+01:00",
+        "valueQuantity": {
+          "value": 1.4,
+          "unit": "µkat/l"
+        },
+        "referenceRange": [
+          {
+            "high": {
+              "value": 1.67,
+              "unit": "µkat/l"
+            },
+            "text": "do 1,67"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V04-2",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Bilirubin"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-24T20:00:00+01:00",
+        "issued": "2026-11-24T20:30:00+01:00",
+        "valueQuantity": {
+          "value": 52,
+          "unit": "µmol/l"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "high": {
+              "value": 21,
+              "unit": "µmol/l"
+            },
+            "text": "do 21"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "FIKT-004-V04-3",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Hemoglobin"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-004-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-24T20:00:00+01:00",
+        "issued": "2026-11-24T20:30:00+01:00",
+        "valueQuantity": {
+          "value": 124,
+          "unit": "g/l"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 120,
+              "unit": "g/l"
+            },
+            "high": {
+              "value": 160,
+              "unit": "g/l"
+            },
+            "text": "120–160"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Device",
+        "id": "FIKT-004-P01-zarizeni",
+        "status": "active",
+        "patient": {
+          "reference": "Patient/FIKT-004"
+        },
+        "deviceName": [
+          {
+            "name": "Flexila (periferní žilní kanyla)",
+            "type": "user-friendly-name"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DeviceUseStatement",
+        "id": "FIKT-004-P01",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/overeno-sestrou",
+            "valueDateTime": "2026-11-24T14:15:00+01:00"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "P01"
+          }
+        ],
+        "status": "active",
+        "subject": {
+          "reference": "Patient/FIKT-004"
+        },
+        "device": {
+          "reference": "Device/FIKT-004-P01-zarizeni"
+        },
+        "recordedOn": "2026-11-24T07:50:00+01:00",
+        "timingPeriod": {
+          "start": "2026-11-24T07:50:00+01:00"
+        },
+        "bodySite": {
+          "text": "pravé předloktí"
+        }
+      }
+    }
+  ]
+}

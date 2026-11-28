@@ -513,6 +513,8 @@ Převod je v `internal/fhir`. Export používá standardní prvky FHIR R4 všude
 | `pomucky` | `Device` + `DeviceUseStatement` |
 | `fiktivni_data` | `Bundle.meta.security` `HTEST` |
 
+Vzorové karty jako Bundle (to, co vrátí `GET /api/pacienti/{id}/fhir`) jsou v `sample-patients/fhir/`; po změně exportu je přegeneruje `go test ./internal/fhir -run TestVzoryFhir -update`. Bundle „z NIS“ bez našich extensions je `internal/fhir/testdata/nis_bundle.json`.
+
 Export a zpětný import vrátí stejnou kartu (`TestRoundTrip` na všech vzorových kartách). Ztratí se jen `jak_cist` a `upozorneni` (poznámky organizátorů k formátu) a rozdíl mezi prázdnou hodnotou (`""`, `[]`) a chybějícím polem, protože FHIR prázdné hodnoty nezná.
 
 **Bundle z jiného systému** (NIS) naše extensions nemá. Import pak:
