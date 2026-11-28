@@ -8,11 +8,14 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"log"
 	"math/big"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+
+	"github.com/modulbit-hjb/backend/internal/karta"
 )
 
 const PlatnostKodu = 30 * time.Minute
@@ -181,16 +184,31 @@ func (u *Uloziste) existuje(ctx context.Context, q querier, id string) error {
 }
 
 type InfoPacienta struct {
-	Jmeno  string    `json:"jmeno"`
-	Pokoj  *string   `json:"pokoj"`
-	SimCas time.Time `json:"sim_cas"`
+	KartaID string    `json:"karta_id"`
+	Jmeno   string    `json:"jmeno"`
+	Pokoj   *string   `json:"pokoj"`
+	SimCas  time.Time `json:"sim_cas"`
+	// How the tablet should look for this patient by default (big text, slower
+	// voice), from the card at sim_cas; null when the card gives no reason.
+	VychoziNastaveni *karta.VychoziNastaveni `json:"vychozi_nastaveni"`
 }
 
 func (u *Uloziste) Info(ctx context.Context, pacientID string) (*InfoPacienta, error) {
 	var i InfoPacienta
-	err := u.pool.QueryRow(ctx, `select jmeno, pokoj, sim_cas from pacient where id = $1`, pacientID).Scan(&i.Jmeno, &i.Pokoj, &i.SimCas)
+	err := u.pool.QueryRow(ctx, `select karta_id, jmeno, pokoj, sim_cas from pacient where id = $1`, pacientID).
+		Scan(&i.KartaID, &i.Jmeno, &i.Pokoj, &i.SimCas)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNenalezen
 	}
-	return &i, err
+	if err != nil {
+		return nil, err
+	}
+	// Default settings are a convenience: if the card cannot be loaded the
+	// tablet still gets its name and time and keeps its current look.
+	if k, simCas, err := u.NactiPacienta(ctx, pacientID); err != nil {
+		log.Printf("default settings %s: %v", pacientID, err)
+	} else {
+		i.VychoziNastaveni = karta.Nastaveni(k.Pacient, simCas)
+	}
+	return &i, nil
 }

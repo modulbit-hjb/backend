@@ -330,8 +330,17 @@ Platný kód nastaví cookie a vrátí totéž co `GET /api/pacient`. Neplatný,
 ### `GET /api/pacient`
 
 ```json
-{"jmeno": "Petr Dvořák", "pokoj": "9", "sim_cas": "2026-11-23T13:00:00+01:00"}
+{"karta_id": "FIKT-004", "jmeno": "Marie Svobodová", "pokoj": "4", "sim_cas": "2026-11-23T13:00:00+01:00",
+ "vychozi_nastaveni": {"pismo": "xlarge", "kontrast": true, "hlas": 0.85, "duvody": ["zrak", "sluch"]}}
 ```
+
+`vychozi_nastaveni` = jak má tablet vypadat, dokud si pacient nastavení nezmění sám (#43 ve frontendu). Počítá se jen z karty v `sim_cas` (`internal/karta/nastaveni.go`), nic se nedomýšlí; `null`, když karta nedává důvod nic měnit. Chybějící pole = neměnit.
+
+| Důvod | Kdy | Nastaví |
+| --- | --- | --- |
+| `zrak` | `pacient.komunikace` zmiňuje větší/velké písmo nebo špatný zrak („špatně vidí“, „slabozraký“). Samotné brýle ne. | `pismo: "xlarge"`, `kontrast: true` |
+| `sluch` | `komunikace` zmiňuje nedoslýchavost, naslouchadlo, „špatně slyší“ | `hlas: 0.85` (rychlost čtení, 1 = normální) |
+| `vek` | věk ≥ 70 a karta nic neříká o zraku | `pismo: "large"` |
 
 ### `GET /api/pacient/plan`
 
