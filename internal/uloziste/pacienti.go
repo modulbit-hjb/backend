@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type PolozkaSeznamu struct {
@@ -102,6 +103,11 @@ func (u *Uloziste) Obnov(ctx context.Context, id, kdo string) error {
 	}
 	return pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `update pacient set archivovan_at = null where id = $1 and archivovan_at is not null`, id)
+		// Meanwhile the card was uploaded again as a new active patient.
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return fmt.Errorf("%w: an active patient with the same card already exists", ErrKonflikt)
+		}
 		if err != nil {
 			return err
 		}

@@ -64,9 +64,13 @@ func (u *Uloziste) Reaguj(ctx context.Context, pacientID, vetaID, typ string) (*
 			if _, err := tx.Exec(ctx, `insert into reakce (plan_veta_id, typ, pokus) values ($1, 'rozumim', 0)`, vetaID); err != nil {
 				return err
 			}
+			// Closes the alert of this sentence also when it was raised on the
+			// same sentence (klic) of an earlier plan.
 			_, err := tx.Exec(ctx, `
-				update upozorneni set vyrizeno_at = now(), vyridil = 'pacient: rozumím'
-				where plan_veta_id = $1 and typ = 'nerozumi' and vyrizeno_at is null`, vetaID)
+				update upozorneni a set vyrizeno_at = now(), vyridil = 'pacient: rozumím'
+				from plan_veta s, plan_veta v
+				where v.id = $1 and a.pacient_id = $2 and a.typ = 'nerozumi' and a.vyrizeno_at is null
+				  and s.id = a.plan_veta_id and s.klic = v.klic`, vetaID, pacientID)
 			return err
 		}
 
@@ -82,9 +86,16 @@ func (u *Uloziste) Reaguj(ctx context.Context, pacientID, vetaID, typ string) (*
 		}
 		res.NabidnoutSestru = res.Pokus >= PoKolikaNerozumimSestru || res.Jednodussi == nil
 
+		// One open alert per sentence: reuse the one raised on the same sentence
+		// (klic) of an earlier plan and point it at this one.
 		var id string
 		err = tx.QueryRow(ctx, `
-			select id::text from upozorneni where plan_veta_id = $1 and typ = 'nerozumi' and vyrizeno_at is null`, vetaID).Scan(&id)
+			update upozorneni set plan_veta_id = $1
+			where id = (select a.id from upozorneni a join plan_veta s on s.id = a.plan_veta_id
+			            join plan_veta v on v.id = $1
+			            where a.pacient_id = $2 and a.typ = 'nerozumi' and a.vyrizeno_at is null and s.klic = v.klic
+			            order by a.vytvoreno_at limit 1)
+			returning id::text`, vetaID, pacientID).Scan(&id)
 		if errors.Is(err, pgx.ErrNoRows) {
 			err = tx.QueryRow(ctx, `
 				insert into upozorneni (pacient_id, typ, plan_veta_id) values ($1, 'nerozumi', $2) returning id::text`,

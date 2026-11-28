@@ -171,7 +171,9 @@ Poslední verze karty jako FHIR R4 `Bundle` (`type: collection`, `Content-Type: 
 
 ### `POST /api/pacienti/{id}/archivovat`, `POST /api/pacienti/{id}/obnovit`
 
-Tělo volitelné: `{"kdo": "sestra Jana"}`. Archivace zruší všechna párování tabletu a nepoužité kódy.
+Tělo volitelné: `{"kdo": "sestra Jana"}`. Archivace zruší všechna párování tabletu a nepoužité kódy. Obnovení vrátí pacienta do seznamu se všemi verzemi karty, jak byly; když mezitím vznikl aktivní pacient se stejným `karta_id` (karta nahraná znovu), vrátí 409.
+
+Karta archivovaného pacienta nahraná znovu přes `POST /api/karty` založí nového pacienta (verze 1), archivovaný zůstane v archivu.
 
 ### `POST /api/pacienti/{id}/parovaci-kod`
 
@@ -415,6 +417,7 @@ Sestra slyší totéž co pacient na `GET /api/pacienti/{id}/hlas` se stejnými 
 - `pokus` je kolikáté „Nerozumím“ u téhle věty, `jednodussi` je varianta, kterou teď ukázat (`null`, když už žádná není).
 - `nabidnout_sestru: true` od 3. pokusu nebo když varianty došly. Tablet pak nabídne „Zavolat sestru“.
 - „Nerozumím“ se sestře ukáže jako upozornění `nerozumi` (u každé věty nejvýš jedno otevřené), „Rozumím“ ho uzavře.
+  - Věta se pozná podle `klic`, ne podle id: po schválení nového plánu se otevřené upozornění přesune na stejnou větu nového plánu (`veta_id` se změní), takže ho „Rozumím“ u ní zavře. Když věta z nového plánu zmizela, upozornění se uzavře s `vyridil: "plán se změnil"`.
 - Jen pro věty aktuálně schváleného plánu. Věta z nahrazeného plánu vrátí 409 a tablet má plán načíst znovu.
 - Když čeká nový koncept (`meni_se`), vrátí 409 i věty `jidlo_piti`: tablet je v tu chvíli nahrazuje „Zeptejte se sestry…“ a jejich varianty už nemusí platit.
 

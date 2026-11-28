@@ -4,13 +4,16 @@
 
 create table pacient (
     id              uuid primary key default gen_random_uuid(),
-    karta_id        text not null unique,          -- "FIKT-002" z JSON
+    karta_id        text not null,                 -- "FIKT-002" z JSON (unikátní jen mezi aktivními, viz index níž)
     jmeno           text not null,
     pokoj           text,
     sim_cas         timestamptz not null,          -- aktuální simulovaný čas pacienta
     archivovan_at   timestamptz,
     vytvoreno_at    timestamptz not null default now()
 );
+-- Stejná karta smí být jen u jednoho aktivního pacienta. Archivovaný zůstává; když se
+-- jeho karta nahraje znovu, vznikne nový pacient (verze 1).
+create unique index pacient_karta_aktivni on pacient (karta_id) where archivovan_at is null;
 
 -- každé nahrání JSON karty = nová verze, nic se nepřepisuje; platí nejvyšší verze
 create table karta_verze (

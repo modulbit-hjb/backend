@@ -140,7 +140,7 @@ func (u *Uloziste) UlozKartu(ctx context.Context, k *karta.Karta, raw []byte) (p
 		// The upsert locks the patient row, so concurrent uploads get distinct versions.
 		if err := tx.QueryRow(ctx, `
 			insert into pacient (karta_id, jmeno, pokoj, sim_cas) values ($1, $2, $3, $4)
-			on conflict (karta_id) do update set jmeno = excluded.jmeno, pokoj = excluded.pokoj
+			on conflict (karta_id) where archivovan_at is null do update set jmeno = excluded.jmeno, pokoj = excluded.pokoj
 			returning id::text`,
 			k.Pacient.ID, k.Pacient.Jmeno, pokoj, k.Pacient.ZnamoOd.T()).Scan(&pacientID); err != nil {
 			return err

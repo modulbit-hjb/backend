@@ -213,6 +213,25 @@ func (u *Uloziste) Schval(ctx context.Context, planID, schvalil string) (pacient
 		if _, err := tx.Exec(ctx, `update plan set stav = 'schvaleny', schvalil = $2, schvaleno_at = now() where id = $1`, planID, schvalil); err != nil {
 			return err
 		}
+		// Open "nerozumi" alerts point at a sentence of the old plan, which the
+		// patient can no longer react to. Move them to the same sentence (klic)
+		// of the new plan, so "Rozumím" there closes them; close the ones whose
+		// sentence is gone from the plan.
+		if _, err := tx.Exec(ctx, `
+			update upozorneni a set plan_veta_id = n.id
+			from plan_veta s, plan_veta n
+			where a.pacient_id = $1 and a.typ = 'nerozumi' and a.vyrizeno_at is null
+			  and s.id = a.plan_veta_id and s.plan_id <> $2
+			  and n.plan_id = $2 and n.klic = s.klic`, pacientID, planID); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `
+			update upozorneni a set vyrizeno_at = now(), vyridil = 'plán se změnil'
+			from plan_veta s
+			where a.pacient_id = $1 and a.typ = 'nerozumi' and a.vyrizeno_at is null
+			  and s.id = a.plan_veta_id and s.plan_id <> $2`, pacientID, planID); err != nil {
+			return err
+		}
 		return audit(ctx, tx, pacientID, schvalil, "schvaleni", map[string]any{"plan": planID})
 	})
 	return pacientID, err
