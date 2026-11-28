@@ -1,0 +1,315 @@
+{
+ "pacient": "FIKT-005",
+ "popis": "Přepis ručně psaných listů. \"napsano\" = co je na papíře (se zkratkami), \"plny\" = plné znění z dat, \"zdroj\" = id v JSON pacienta.",
+ "pdf": "pacient_005_marie_novotna_komplikace_rukopis.pdf",
+ "listy": [
+  {
+   "list": 1,
+   "druh": "ordinace",
+   "datum": "2026-11-23",
+   "radky": [
+    {
+     "cas": "08:00",
+     "plny": "Překlad na standardní oddělení: Při stabilním stavu; pokračování standardní pooperační péče.",
+     "napsano": "Překlad na standardní odd.: Při stabilním stavu; pokračování standardní pooperační péče.",
+     "zdroj": "O01",
+     "podpis": "lékař JIP, vizita",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "09:15",
+     "plny": "Dieta č. 0CH tekutá chirurgická. Pokračovat v příjmu stravy podle tolerance.",
+     "napsano": "Dieta č. 0CH tekutá chirurgická. Pokračovat v příjmu stravy podle tolerance.",
+     "zdroj": "O02",
+     "podpis": "odd.",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "09:15",
+     "plny": "Chůze s dohledem: Samostatná chůze s dohledem.",
+     "napsano": "Chůze s dohledem: Samostatná chůze s dohledem.",
+     "zdroj": "O03",
+     "podpis": "odd.",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "10:30",
+     "plny": "Kontrola střevní pasáže: Sledovat odchod plynů, stolici, nevolnost a toleranci stravy.",
+     "napsano": "kontr. střevní pasáže: Sledovat odchod plynů, stolici, nevolnost a toleranci stravy.",
+     "zdroj": "O04",
+     "podpis": "odd.",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "11:20",
+     "plny": "Nic ústy: Nejíst, nepít. Dieta pozastavena do dalšího rozhodnutí.",
+     "napsano": "Nic p.o.: Nejíst, nepít. Dieta pozastavena do dalšího rozhodnutí.",
+     "zdroj": "O21",
+     "podpis": "chir.",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "11:25",
+     "plny": "Monitorace: Tlak, puls, saturace kyslíkem, teplota a množství moči — zpočátku každých 30 minut.",
+     "napsano": "Monitorace: Tlak, puls, saturace kyslíkem, TT a množství moči — zpočátku každých 30 min.",
+     "zdroj": "O22",
+     "podpis": "chir.",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "11:30",
+     "plny": "Odběry: Krevní obraz s diferenciálem, CRP, prokalcitonin, ionty, ledvinné funkce, laktát, srážlivost; hemokultury před antibiotiky.",
+     "napsano": "Odběry: KO s diferenciálem, CRP, prokalcitonin, ionty, ledvinné funkce, laktát, koag.; hemokultury před antibiotiky.",
+     "zdroj": "O23",
+     "podpis": "chir.",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "11:35",
+     "plny": "Infuze do žíly: Rychlost a objem podle oběhového stavu a ordinace lékaře.",
+     "napsano": "Infuze i.v.: Rychlost a objem podle oběhového stavu a ordinace lékaře.",
+     "zdroj": "O24",
+     "podpis": "chir.",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "11:45",
+     "plny": "Antibiotika do žíly – podle ordinace lékaře, zahájit po odběru kultur. Přesný lék volí lékař podle místního postupu a funkce ledvin.",
+     "napsano": "Antibiotika i.v. – podle ordinace lékaře, zahájit po odběru kultur. Přesný lék volí lékař podle místního postupu a funkce ledvin.",
+     "zdroj": "O25",
+     "podpis": "chir.",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "12:20",
+     "plny": "CT břicha a pánve: Urgentně, s kontrastní látkou do žíly po posouzení kontraindikací.",
+     "napsano": "CT břicha a pánve: Urgentně, s kontrastní látkou i.v. po posouzení kontraindikací.",
+     "zdroj": "O26",
+     "podpis": "chir.",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "14:45",
+     "plny": "Příprava k operaci: Podle stavu, CT a rozhodnutí operatéra; informovaný souhlas získává lékař.",
+     "napsano": "Příprava k op.: Podle stavu, CT a rozhodnutí operatéra; informovaný souhlas získává lékař.",
+     "zdroj": "O27",
+     "podpis": "chir.",
+     "pisatel": "lekar"
+    }
+   ],
+   "foto": "pacient_005_marie_novotna_komplikace_list01_ordinace_foto.jpg"
+  },
+  {
+   "list": 2,
+   "druh": "dekurz",
+   "datum": "2026-11-23",
+   "radky": [
+    {
+     "cas": "07:00",
+     "plny": "Pacientka bez teploty, oběhově i dechově stabilní, bez nových bolestí břicha. Operační rány klidné.",
+     "napsano": "Pacientka bez teploty, oběhově i dechově stabilní, bez nových bolestí břicha. op. rány klidné.",
+     "zdroj": "U01#historie[0]",
+     "podpis": "sestra",
+     "pisatel": "sestra"
+    },
+    {
+     "cas": "08:00",
+     "plny": "Dosavadní pooperační průběh bez komplikací; rozhodnuto o překladu na standardní chirurgické oddělení.",
+     "napsano": "Dosavadní pooperační průběh bez komplikací; rozhodnuto o překladu na standardní chirurgické odd..",
+     "zdroj": "U02#historie[0]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "09:15",
+     "plny": "Přeložena na standardní chirurgické oddělení, pokoj 7. Orientovaná, bez obtíží, toleruje dietu 0CH, chodí s dohledem. Poučena o přivolání sestry při změně stavu.",
+     "napsano": "Přeložena na standardní chirurgické odd., pok. 7. Orientovaná, bez obtíží, toleruje dietu 0CH, chodí s dohledem. Poučena o přivolání sestry při změně stavu.",
+     "zdroj": "U03#historie[0]",
+     "podpis": "sestra",
+     "preskrtnuto": [
+      "tol"
+     ],
+     "pisatel": "sestra"
+    },
+    {
+     "cas": "10:30",
+     "plny": "Pacientka udává odchod střevních plynů, bez nevolnosti a zvracení; břicho měkké, přiměřeně citlivé v okolí ran. Obnovuje se střevní pasáž.",
+     "napsano": "Pacientka udává odchod střevních plynů, bez nevolnosti a zvracení; břicho měkké, přiměřeně citlivé v okolí ran. Obnovuje se střevní pasáž.",
+     "zdroj": "U04#historie[0]",
+     "podpis": "sestra",
+     "preskrtnuto": [
+      "Pac"
+     ],
+     "pisatel": "sestra"
+    },
+    {
+     "cas": "11:00",
+     "plny": "Pacientka hlásí zimnici a nově vzniklou bolest břicha, intenzita 7 z 10.",
+     "napsano": "Pacientka hlásí zimnici a nově vzniklou bolest břicha, intenzita 7 z 10.",
+     "zdroj": "U21#historie[0]",
+     "podpis": "sestra",
+     "pisatel": "sestra"
+    },
+    {
+     "cas": "11:10",
+     "plny": "Teplota 38,8 °C, puls 112/min, tlak 105/65 mmHg, saturace 95 % bez kyslíku. Sestra informuje lékaře ve službě.",
+     "napsano": "TT 38,8 °C, puls 112/min, tlak 105/65 mmHg, saturace 95 % bez kyslíku. Sestra informuje lékaře ve službě.",
+     "zdroj": "U22#historie[0]",
+     "podpis": "sestra",
+     "pisatel": "sestra"
+    },
+    {
+     "cas": "11:20",
+     "plny": "Difuzní bolestivost břicha, výraznější vlevo, palpační obrana. Podezření na nitrobřišní pooperační komplikaci — dosud nepotvrzeno. Ordinováno lačnění a urgentní vyšetření. Pacientka ponechána lačná.",
+     "napsano": "Difuzní bolestivost břicha, výraznější vlevo, palpační obrana. Podezření na nitrobřišní pooperační komplikaci — dosud nepotvrzeno. Ordinováno lačnění a urgentní vyš.. Pacientka ponechána lačná.",
+     "zdroj": "U23#historie[0]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "11:30",
+     "plny": "Odběry krve a hemokultur provedeny; výsledky zatím nejsou k dispozici.",
+     "napsano": "Odběry krve a hemokultur provedeny; výsledky zatím nejsou k dispozici.",
+     "zdroj": "U24#historie[0]",
+     "podpis": "sestra",
+     "pisatel": "sestra"
+    },
+    {
+     "cas": "11:45",
+     "plny": "Po odběru kultur zahájena antibiotická léčba podle ordinace. Pacientce sděleno, že je nutné rychle vyšetřit příčinu horečky a bolesti.",
+     "napsano": "Po odběru kultur zahájena antibiotická léčba podle ordinace. Pacientce sděleno, že je nutné rychle vyšetřit příčinu horečky a bolesti.",
+     "zdroj": "U25#historie[0]",
+     "podpis": "sestra",
+     "pisatel": "sestra"
+    },
+    {
+     "cas": "12:15",
+     "plny": "Laboratorní výsledky dostupné v systému; vyžadují zhodnocení lékařem.",
+     "napsano": "Laboratorní výsledky dostupné v systému; vyžadují zhodnocení lékařem.",
+     "zdroj": "U24#historie[1]",
+     "podpis": "sestra",
+     "pisatel": "sestra"
+    },
+    {
+     "cas": "12:20",
+     "plny": "CT indikováno jako urgentní. Čas vyšetření závisí na naléhavosti a provozu radiologie.",
+     "napsano": "CT indikováno jako urgentní. Čas vyš. závisí na naléhavosti a provozu radiologie.",
+     "zdroj": "U26#historie[0]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "12:35",
+     "plny": "CT objednáno.",
+     "napsano": "CT objednáno.",
+     "zdroj": "U26#historie[1]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    }
+   ],
+   "foto": "pacient_005_marie_novotna_komplikace_list02_dekurz_foto.jpg"
+  },
+  {
+   "list": 3,
+   "druh": "dekurz",
+   "datum": "2026-11-23",
+   "radky": [
+    {
+     "cas": "12:35",
+     "plny": "Chirurg hodnotí laboratorní nálezy, potvrzuje podezření na závažnou komplikaci; pacientce vysvětluje potřebu CT. Výsledky krve uvolněny pacientce.",
+     "napsano": "Chirurg hodnotí laboratorní nálezy, potvrzuje podezření na závažnou komplikaci; pacientce vysvětluje potřebu CT. Výsledky krve uvolněny pacientce.",
+     "zdroj": "U27#historie[0]",
+     "podpis": "lékař",
+     "preskrtnuto": [
+      "Výs"
+     ],
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "13:00",
+     "plny": "Radiologie potvrzuje čas CT na 13:20; převoz na lůžku se zdravotnickým doprovodem.",
+     "napsano": "Radiologie potvrzuje čas CT na 13:20; převoz na lůžku se zdravotnickým doprovodem.",
+     "zdroj": "U26#historie[2]",
+     "podpis": "lékař",
+     "preskrtnuto": [
+      "Rad"
+     ],
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "13:20",
+     "plny": "CT břicha a pánve probíhá.",
+     "napsano": "CT břicha a pánve probíhá.",
+     "zdroj": "U26#historie[3]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "13:45",
+     "plny": "CT dokončeno; popis se připravuje.",
+     "napsano": "CT dokončeno; popis se připravuje.",
+     "zdroj": "U26#historie[4]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "14:10",
+     "plny": "Popis CT k dispozici.",
+     "napsano": "Popis CT k dispozici.",
+     "zdroj": "U26#historie[5]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "14:30",
+     "plny": "Chirurg konzultuje nález s operatérem; vzhledem ke stavu a CT rozhodnuto o urgentní operační revizi.",
+     "napsano": "Chirurg konzultuje nález s operatérem; vzhledem ke stavu a CT rozhodnuto o urgentní op. revizi.",
+     "zdroj": "U28#historie[0]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "14:45",
+     "plny": "Lékař pacientce osobně vysvětluje podezření na netěsnost střevního spojení, důvod urgentní operace a možnost vývodu střeva (stomie). Pacientka podepsala informovaný souhlas. Závěr CT uvolněn pacientce.",
+     "napsano": "Lékař pacientce osobně vysvětluje podezření na netěsnost střevního spojení, důvod urgentní op. a možnost vývodu střeva (stomie). Pacientka podepsala informovaný souhlas. Závěr CT uvolněn pacientce.",
+     "zdroj": "U29#historie[0]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "14:45",
+     "plny": "Urgentní operace indikována, souhlas podepsán.",
+     "napsano": "Urgentní op. indikována, souhlas podepsán.",
+     "zdroj": "U30#historie[0]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "15:20",
+     "plny": "Pacientka předána na operační sál.",
+     "napsano": "Pacientka předána na op. sál.",
+     "zdroj": "U30#historie[1]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "17:40",
+     "plny": "Operační revize ukončena (operační protokol).",
+     "napsano": "op. revize ukončena (op. protokol).",
+     "zdroj": "U30#historie[2]",
+     "podpis": "lékař",
+     "pisatel": "lekar"
+    },
+    {
+     "cas": "18:20",
+     "plny": "Pacientka přijata na JIP k pooperační monitoraci; informace o výkonu sděluje lékař po stabilizaci.",
+     "napsano": "Pacientka přijata na JIP k pooperační monitoraci; informace o výkonu sděluje lékař po stabilizaci.",
+     "zdroj": "U31#historie[0]",
+     "podpis": "sestra",
+     "pisatel": "sestra"
+    }
+   ],
+   "foto": "pacient_005_marie_novotna_komplikace_list03_dekurz_foto.jpg"
+  }
+ ]
+}

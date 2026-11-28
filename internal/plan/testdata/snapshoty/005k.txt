@@ -1,0 +1,283 @@
+# Pacient 005k (FIKT-005). Vygenerováno: go test ./internal/plan -run TestSnapshoty -update
+
+## 2026-11-23T11:15 – horečka a bolest, čeká na lékaře
+
+[jidlo_piti:stav] ano (O02)
+  Smíte jíst podle své diety: Tekutá chirurgická.
+    1> Smíte jíst. Máte tekutou stravu.
+    2> Smíte jíst tekutou stravu.
+[dieta:O02] ano (O02) do=23.11. 11:20
+  Máte dietu č. 0CH: Tekutá chirurgická. Pokračovat v příjmu stravy podle tolerance. Dostáváte tekutou stravu upravenou pro chirurgické pacienty. Její složení se liší od běžné tekuté diety. Platí do 11:20.
+    · nazev=Tekutá chirurgická
+    1> Máte dietu č. 0CH: Tekutá chirurgická. Pokračovat v příjmu stravy podle tolerance. Platí do 11:20.
+    2> Máte tekutou stravu. Pokračovat v příjmu stravy podle tolerance. Platí do 11:20.
+[mobilita:O03] ano (O03)
+  Můžete chodit, ale jen s dohledem. Samostatná chůze s dohledem.
+    1> Choďte jen s doprovodem. Samostatná chůze s dohledem.
+[operace:U03] ano (U03)
+  Překlad na standardní oddělení: hotovo.
+    · nazev=Překlad na standardní oddělení
+    1> Přesun: je hotovo.
+[konzilia:U02] ano (U02)
+  Vizita na JIP: hotovo.
+    · nazev=Vizita na JIP
+    1> Vizita: je hotovo.
+[odbery:O04] ano (O04)
+  Kontrola střevní pasáže. Sledovat odchod plynů, stolici, nevolnost a toleranci stravy.
+    · nazev=Kontrola střevní pasáže
+[odbery:U01] ano (U01)
+  Ranní kontrola na JIP: hotovo.
+    · nazev=Ranní kontrola na JIP
+[odbery:U04] ano (U04)
+  Střevní pasáž: hotovo.
+    · nazev=Střevní pasáž
+[odbery:U21] ano (U21)
+  Kontrola sestrou: hotovo.
+    · nazev=Kontrola sestrou
+[odbery:U22] ano (U22)
+  Měření teploty, tlaku a pulsu: hotovo.
+    · nazev=Měření teploty, tlaku a pulsu
+[leky:zadne] zeptat_se (FIKT-005)
+  Na své léky se zeptejte sestry.
+    1> Na léky se zeptejte sestry.
+
+## 2026-11-23T12:40 – lačnění, CT objednáno
+
+[jidlo_piti:stav] ne (O21)
+  Teď nesmíte jíst.
+    1> Teď nic nejezte.
+    2> Nejezte.
+[jidlo_piti:O21] ne (O21)
+  Nic ústy. Nejíst, nepít. Dieta pozastavena do dalšího rozhodnutí.
+    · nazev=Nic ústy
+[mobilita:O03] ano (O03)
+  Můžete chodit, ale jen s dohledem. Samostatná chůze s dohledem.
+    1> Choďte jen s doprovodem. Samostatná chůze s dohledem.
+[operace:U03] ano (U03)
+  Překlad na standardní oddělení: hotovo.
+    · nazev=Překlad na standardní oddělení
+    1> Přesun: je hotovo.
+[operace:U25] ano (U25)
+  Zahájení antibiotik do žíly: hotovo.
+    · nazev=Zahájení antibiotik do žíly
+[konzilia:U02] ano (U02)
+  Vizita na JIP: hotovo.
+    · nazev=Vizita na JIP
+    1> Vizita: je hotovo.
+[odbery:O04] ano (O04)
+  Kontrola střevní pasáže. Sledovat odchod plynů, stolici, nevolnost a toleranci stravy.
+    · nazev=Kontrola střevní pasáže
+[odbery:O22] ano (O22)
+  Monitorace. Tlak, puls, saturace kyslíkem, teplota a množství moči — zpočátku každých 30 minut.
+    · nazev=Monitorace
+[odbery:U01] ano (U01)
+  Ranní kontrola na JIP: hotovo.
+    · nazev=Ranní kontrola na JIP
+[odbery:U04] ano (U04)
+  Střevní pasáž: hotovo.
+    · nazev=Střevní pasáž
+[odbery:U21] ano (U21)
+  Kontrola sestrou: hotovo.
+    · nazev=Kontrola sestrou
+[odbery:U22] ano (U22)
+  Měření teploty, tlaku a pulsu: hotovo.
+    · nazev=Měření teploty, tlaku a pulsu
+[odbery:U24] ano (U24)
+  Odběry krve a hemokultury: hotovo. Výsledek Vám vysvětlí lékař.
+    · nazev=Odběry krve a hemokultury
+    1> Odběry krve a hemokultury: je hotovo, výsledek Vám řekne lékař.
+    2> Odběr: je hotovo, výsledek Vám řekne lékař.
+[ct_uzv:U26] ano (U26)
+  CT břicha a pánve s kontrastní látkou do žíly: objednáno. Přesný čas zatím nevíme.
+    · nazev=CT břicha a pánve s kontrastní látkou do žíly
+    1> CT břicha a pánve s kontrastní látkou do žíly: bude, čas ještě nevíme.
+    2> Vyšetření: bude, čas ještě nevíme.
+[ct_uzv:U26:info] ano (U26)
+  Lékař Vám doporučil CT vyšetření břicha. Pomůže podrobněji zjistit příčinu Vašich obtíží a rozhodnout o další léčbě.
+    1> Lékař Vám doporučil CT břicha. Pomůže zjistit, co Vám je.
+    2> Čeká Vás CT vyšetření.
+[ct_uzv:U26:kontrast] ano (U26)
+  Při vyšetření Vám může být do žíly podána kontrastní látka, díky které jsou některé struktury lépe viditelné. Při podání můžete krátce pocítit teplo nebo zvláštní chuť v ústech.
+    1> Do žíly Vám možná dají látku, aby bylo na snímcích víc vidět. Může Vám být chvíli teplo.
+    2> Možná dostanete do žíly látku pro lepší snímky.
+[leky:O25] ano (O25)
+  Nový lék Antibiotika (do žíly): podle ordinace lékaře.
+    · nazev=Antibiotika | cesta=do žíly | davkovani=podle ordinace lékaře | novy
+    1> Nový lék Antibiotika: podle ordinace lékaře.
+[leky:O24] ano (O24)
+  Infuze: Infuze do žíly. Rychlost a objem podle oběhového stavu a ordinace lékaře.
+    · nazev=Infuze do žíly
+    1> Kapačka: Infuze do žíly. Rychlost a objem podle oběhového stavu a ordinace lékaře.
+[vysledky:V21] ano (V21)
+  Odběry při zhoršení stavu: výsledek je hotový. Vysvětlí Vám ho lékař.
+    · nazev=Odběry při zhoršení stavu
+    1> Odběry při zhoršení stavu: výsledek Vám řekne lékař.
+
+## 2026-11-23T15:00 – po vysvětlení, příprava na urgentní operaci
+
+[jidlo_piti:stav] ne (O21)
+  Teď nesmíte jíst.
+    1> Teď nic nejezte.
+    2> Nejezte.
+[jidlo_piti:O21] ne (O21)
+  Nic ústy. Nejíst, nepít. Dieta pozastavena do dalšího rozhodnutí.
+    · nazev=Nic ústy
+[mobilita:O03] ano (O03)
+  Můžete chodit, ale jen s dohledem. Samostatná chůze s dohledem.
+    1> Choďte jen s doprovodem. Samostatná chůze s dohledem.
+[operace:U03] ano (U03)
+  Překlad na standardní oddělení: hotovo.
+    · nazev=Překlad na standardní oddělení
+    1> Přesun: je hotovo.
+[operace:U25] ano (U25)
+  Zahájení antibiotik do žíly: hotovo.
+    · nazev=Zahájení antibiotik do žíly
+[operace:U30] ano (U30)
+  Urgentní operační revize: naplánováno. Přesný čas zatím nevíme.
+    · nazev=Urgentní operační revize
+    1> Urgentní operační revize: bude, čas ještě nevíme.
+    2> Operace: bude, čas ještě nevíme.
+[konzilia:U02] ano (U02)
+  Vizita na JIP: hotovo.
+    · nazev=Vizita na JIP
+    1> Vizita: je hotovo.
+[konzilia:U28] ano (U28)
+  Konzultace s operatérem: hotovo.
+    · nazev=Konzultace s operatérem
+    1> Vyšetření u dalšího lékaře: je hotovo.
+[odbery:O04] ano (O04)
+  Kontrola střevní pasáže. Sledovat odchod plynů, stolici, nevolnost a toleranci stravy.
+    · nazev=Kontrola střevní pasáže
+[odbery:O22] ano (O22)
+  Monitorace. Tlak, puls, saturace kyslíkem, teplota a množství moči — zpočátku každých 30 minut.
+    · nazev=Monitorace
+[odbery:U01] ano (U01)
+  Ranní kontrola na JIP: hotovo.
+    · nazev=Ranní kontrola na JIP
+[odbery:U04] ano (U04)
+  Střevní pasáž: hotovo.
+    · nazev=Střevní pasáž
+[odbery:U21] ano (U21)
+  Kontrola sestrou: hotovo.
+    · nazev=Kontrola sestrou
+[odbery:U22] ano (U22)
+  Měření teploty, tlaku a pulsu: hotovo.
+    · nazev=Měření teploty, tlaku a pulsu
+[odbery:U24] ano (U24)
+  Odběry krve a hemokultury: hotovo. Výsledek Vám vysvětlí lékař.
+    · nazev=Odběry krve a hemokultury
+    1> Odběry krve a hemokultury: je hotovo, výsledek Vám řekne lékař.
+    2> Odběr: je hotovo, výsledek Vám řekne lékař.
+[ct_uzv:U26] ano (U26)
+  CT břicha a pánve s kontrastní látkou do žíly: hotovo. Výsledek Vám vysvětlí lékař.
+    · nazev=CT břicha a pánve s kontrastní látkou do žíly
+    1> CT břicha a pánve s kontrastní látkou do žíly: je hotovo, výsledek Vám řekne lékař.
+    2> Vyšetření: je hotovo, výsledek Vám řekne lékař.
+[ct_uzv:U26:info] ano (U26)
+  CT vyšetření skončilo. Lékař se seznámí s výsledkem a vysvětlí Vám další postup. Pokud se necítíte dobře, ihned to sdělte personálu.
+    1> CT je hotové. Výsledek Vám řekne lékař. Když Vám není dobře, řekněte to.
+    2> CT je hotové. Když Vám není dobře, řekněte to.
+[leky:O25] ano (O25)
+  Nový lék Antibiotika (do žíly): podle ordinace lékaře.
+    · nazev=Antibiotika | cesta=do žíly | davkovani=podle ordinace lékaře | novy
+    1> Nový lék Antibiotika: podle ordinace lékaře.
+[leky:O24] ano (O24)
+  Infuze: Infuze do žíly. Rychlost a objem podle oběhového stavu a ordinace lékaře.
+    · nazev=Infuze do žíly
+    1> Kapačka: Infuze do žíly. Rychlost a objem podle oběhového stavu a ordinace lékaře.
+[vysledky:V21] ano (V21)
+  Odběry při zhoršení stavu: výsledek je hotový. Vysvětlí Vám ho lékař.
+    · nazev=Odběry při zhoršení stavu
+    1> Odběry při zhoršení stavu: výsledek Vám řekne lékař.
+[vysledky:V22] ano (V22)
+  Popis CT břicha a pánve: výsledek je hotový. Vysvětlí Vám ho lékař.
+    · nazev=Popis CT břicha a pánve
+    1> Popis CT břicha a pánve: výsledek Vám řekne lékař.
+[vysledky:U29] ano (U29)
+  Lékař Vám v 14:45 vysvětlil: podezření na netěsnost střevního spojení; důvod urgentní operace; možnost vývodu střeva (stomie).
+    1> Lékař Vám řekl: podezření na netěsnost střevního spojení; důvod urgentní operace; možnost vývodu střeva (stomie).
+
+## 2026-11-23T18:30 – JIP po operační revizi
+
+[jidlo_piti:stav] ne (O21)
+  Teď nesmíte jíst.
+    1> Teď nic nejezte.
+    2> Nejezte.
+[jidlo_piti:O21] ne (O21)
+  Nic ústy. Nejíst, nepít. Dieta pozastavena do dalšího rozhodnutí.
+    · nazev=Nic ústy
+[mobilita:O03] ano (O03)
+  Můžete chodit, ale jen s dohledem. Samostatná chůze s dohledem.
+    1> Choďte jen s doprovodem. Samostatná chůze s dohledem.
+[operace:U03] ano (U03)
+  Překlad na standardní oddělení: hotovo.
+    · nazev=Překlad na standardní oddělení
+[operace:U25] ano (U25)
+  Zahájení antibiotik do žíly: hotovo.
+    · nazev=Zahájení antibiotik do žíly
+[operace:U30] ano (U30)
+  Urgentní operační revize: hotovo.
+    · nazev=Urgentní operační revize
+    1> Operace: je hotovo.
+[operace:U31] ano (U31)
+  Přijetí na JIP po operaci: hotovo.
+    · nazev=Přijetí na JIP po operaci
+[konzilia:U02] ano (U02)
+  Vizita na JIP: hotovo.
+    · nazev=Vizita na JIP
+    1> Vizita: je hotovo.
+[konzilia:U28] ano (U28)
+  Konzultace s operatérem: hotovo.
+    · nazev=Konzultace s operatérem
+    1> Vyšetření u dalšího lékaře: je hotovo.
+[odbery:O04] ano (O04)
+  Kontrola střevní pasáže. Sledovat odchod plynů, stolici, nevolnost a toleranci stravy.
+    · nazev=Kontrola střevní pasáže
+[odbery:O22] ano (O22)
+  Monitorace. Tlak, puls, saturace kyslíkem, teplota a množství moči — zpočátku každých 30 minut.
+    · nazev=Monitorace
+[odbery:U01] ano (U01)
+  Ranní kontrola na JIP: hotovo.
+    · nazev=Ranní kontrola na JIP
+[odbery:U04] ano (U04)
+  Střevní pasáž: hotovo.
+    · nazev=Střevní pasáž
+[odbery:U21] ano (U21)
+  Kontrola sestrou: hotovo.
+    · nazev=Kontrola sestrou
+[odbery:U22] ano (U22)
+  Měření teploty, tlaku a pulsu: hotovo.
+    · nazev=Měření teploty, tlaku a pulsu
+[odbery:U24] ano (U24)
+  Odběry krve a hemokultury: hotovo. Výsledek Vám vysvětlí lékař.
+    · nazev=Odběry krve a hemokultury
+    1> Odběry krve a hemokultury: je hotovo, výsledek Vám řekne lékař.
+    2> Odběr: je hotovo, výsledek Vám řekne lékař.
+[ct_uzv:U26] ano (U26)
+  CT břicha a pánve s kontrastní látkou do žíly: hotovo. Výsledek Vám vysvětlí lékař.
+    · nazev=CT břicha a pánve s kontrastní látkou do žíly
+    1> CT břicha a pánve s kontrastní látkou do žíly: je hotovo, výsledek Vám řekne lékař.
+    2> Vyšetření: je hotovo, výsledek Vám řekne lékař.
+[ct_uzv:U26:info] ano (U26)
+  CT vyšetření skončilo. Lékař se seznámí s výsledkem a vysvětlí Vám další postup. Pokud se necítíte dobře, ihned to sdělte personálu.
+    1> CT je hotové. Výsledek Vám řekne lékař. Když Vám není dobře, řekněte to.
+    2> CT je hotové. Když Vám není dobře, řekněte to.
+[leky:O25] ano (O25)
+  Nový lék Antibiotika (do žíly): podle ordinace lékaře.
+    · nazev=Antibiotika | cesta=do žíly | davkovani=podle ordinace lékaře | novy
+    1> Nový lék Antibiotika: podle ordinace lékaře.
+[leky:O24] ano (O24)
+  Infuze: Infuze do žíly. Rychlost a objem podle oběhového stavu a ordinace lékaře.
+    · nazev=Infuze do žíly
+    1> Kapačka: Infuze do žíly. Rychlost a objem podle oběhového stavu a ordinace lékaře.
+[vysledky:V21] ano (V21)
+  Odběry při zhoršení stavu: výsledek je hotový. Vysvětlí Vám ho lékař.
+    · nazev=Odběry při zhoršení stavu
+    1> Odběry při zhoršení stavu: výsledek Vám řekne lékař.
+[vysledky:V22] ano (V22)
+  Popis CT břicha a pánve: výsledek je hotový. Vysvětlí Vám ho lékař.
+    · nazev=Popis CT břicha a pánve
+    1> Popis CT břicha a pánve: výsledek Vám řekne lékař.
+[vysledky:U29] ano (U29)
+  Lékař Vám v 14:45 vysvětlil: podezření na netěsnost střevního spojení; důvod urgentní operace; možnost vývodu střeva (stomie).
+    1> Lékař Vám řekl: podezření na netěsnost střevního spojení; důvod urgentní operace; možnost vývodu střeva (stomie).
