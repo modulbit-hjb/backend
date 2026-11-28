@@ -23,6 +23,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "extension": [
@@ -78,6 +85,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "clinicalStatus": {
@@ -116,6 +130,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -156,6 +177,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "clinicalStatus": {
@@ -184,6 +212,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -259,6 +294,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "extension": [
@@ -316,6 +358,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "identifier": [
@@ -370,6 +419,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -434,6 +490,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "identifier": [
@@ -493,6 +556,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "identifier": [
@@ -546,6 +616,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -603,6 +680,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "identifier": [
@@ -656,6 +740,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -711,6 +802,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -775,6 +873,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -858,6 +963,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "identifier": [
@@ -912,6 +1024,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "identifier": [
@@ -965,6 +1084,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -1037,6 +1163,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "extension": [
@@ -1107,6 +1240,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -1179,6 +1319,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "extension": [
@@ -1249,6 +1396,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -1321,6 +1475,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "extension": [
@@ -1392,6 +1553,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "extension": [
@@ -1462,6 +1630,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -1551,6 +1726,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "extension": [
@@ -1621,6 +1803,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -1786,6 +1975,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "extension": [
@@ -1856,6 +2052,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -1931,6 +2134,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -2014,6 +2224,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },
@@ -2120,6 +2337,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "extension": [
@@ -2191,6 +2415,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "extension": [
@@ -2256,6 +2487,13 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
+            }
           ]
         },
         "extension": [
@@ -2315,6 +2553,13 @@
               "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
               "code": "HTEST",
               "display": "test health data"
+            }
+          ],
+          "tag": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/zdroj",
+              "code": "planno",
+              "display": "Planno"
             }
           ]
         },

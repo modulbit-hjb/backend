@@ -101,6 +101,30 @@ Znovu načte kartu pacienta z IRIS (dohledá ho podle `karta_id`). Když se nic 
 
 Jinak `201` jako u `POST /api/karty` (nová verze, přepočet plánu). Za změnu se nepočítají poznámky organizátorů (`jak_cist`, `upozorneni`), které FHIR nenese. `404` = pacient tu není, nebo ho IRIS nezná.
 
+#### Zápis zpátky do IRIS
+
+Backend po každé změně pošle do IRIS na pozadí aktuální stav pacienta, a to po nahrání nebo importu karty, doplněném údaji, schválení plánu a úpravě věty. Nemocnice tak v NIS vidí, co pacient dostal. Jde o jednu transakci (všechno, nebo nic):
+
+- **pacient, kterého do IRIS zapsala tahle aplikace** (jeho `Patient` má štítek `planno`) nebo kterého IRIS ještě nezná: celá karta i s doplněnými údaji (`S01…`), schválený plán jako `CarePlan` a `Provenance`. Položky, které nová verze karty vynechala, se smažou (`DELETE`).
+- **pacient z jiného systému:** jen `CarePlan` a `Provenance`. Jeho data se nepřepisují, protože karta nezná všechny jejich prvky.
+- Mažou se jen zdroje se štítkem `planno`, starší `Provenance` zůstávají jako historie. Co v IRIS už je beze změny, se neposílá znovu, takže v `_history` jsou jen skutečné změny.
+
+Když IRIS neběží, zápis se neopakuje. Stav se dorovná při další změně nebo přes `odeslat`.
+
+#### `POST /api/pacienti/{id}/iris/odeslat`
+
+Tělo nepovinné: `{"kdo": "Jana Nováková"}` (jde do `Provenance`). Zapíše hned a vrátí, co poslal:
+
+```json
+{"odeslano": true, "zapsano": ["CarePlan/FIKT-001-plan"], "smazano": [], "beze_zmeny": 86, "cas": "…"}
+```
+
+`odeslano: false` = IRIS už měl všechno. `502` = IRIS zápis odmítl nebo neodpovídá.
+
+#### `GET /api/pacienti/{id}/iris`
+
+Poslední zápis (i ten na pozadí): `{"fhir_id": "FIKT-001", "souhrn": {…jako u odeslat}, "chyba": "…", "cas": "…"}`, nebo `{"souhrn": null}`, když od startu backendu žádný nebyl. Drží se jen v paměti.
+
 ### `GET /api/pacienti/{id}/plany`
 
 Koncept a schválený plán, kterýkoli může být `null`.
@@ -268,6 +292,7 @@ Proud změn pro sesternu, `EventSource("/api/udalosti")`. Události říkají je
 | `vzato` | `{pacient_id, veta_id, ordinace_id, vzato, den}` | odškrtnuté léky pacienta (jen když se hodnota změnila) |
 | `plan` | `{pacient_id, vysledek, plan_id}` (`vysledek`: `novy_koncept`, `beze_zmeny`, `koncept_beze_zmeny`, `schvaleno`, `uprava_vety`) | plány pacienta, seznam |
 | `pacient` | `{pacient_id, …}` (nahrání karty, archivace, spárování) | seznam pacientů |
+| `iris` | `{pacient_id, odeslano, chyba?}` (zápis do IRIS doběhl) | `GET /api/pacienti/{id}/iris` |
 
 Každých 25 s chodí komentář `: ping`, takže spojení přes Cloudflare Tunnel nespadne.
 
@@ -550,6 +575,11 @@ Převod je v `internal/fhir`. Export používá standardní prvky FHIR R4 všude
 | `vysledky` | `DiagnosticReport` + `Observation` za každou hodnotu (`priznak` → `interpretation` H/L, `ref` → `referenceRange` s textem i `low`/`high`) |
 | `pomucky` | `Device` + `DeviceUseStatement` |
 | `fiktivni_data` | `meta.security` `HTEST` na Bundlu i na každém zdroji (server Bundle neukládá; import ho bere z Bundlu nebo z `Patient`) |
+| schválený plán (jen při zápisu do IRIS) | `CarePlan` `<karta>-plan`: věta = `activity.detail.description`, oblast v `detail.code`, stav věty a zdroje (`O04` → reference na zdroj) v extensions, `supportingInfo` = všechny zdroje |
+
+Údaje doplněné sestrou jdou do IRIS jako součást karty: `S01…` jako vlastní zdroje (`identifier` `polozka-karty` = `S01`) a záznam historie u události z karty s částí `doplneno-sestrou` (= jeho id). Import z IRIS je vynechá, protože aplikace je drží zvlášť (`doplneny_zaznam`) a přidá je ke kartě sama. Jinak by se zdvojily, nebo by karta neprošla (`S…` je v kartě zakázané).
+
+Každý zdroj, který aplikace zapíše, má `meta.tag` `…/CodeSystem/zdroj|planno`. Podle něj zápis pozná, co smí smazat, a import vynechá vlastní `CarePlan` a `Provenance`.
 
 Vzorové karty jako Bundle (to, co vrátí `GET /api/pacienti/{id}/fhir`) jsou v `sample-patients/fhir/`; po změně exportu je přegeneruje `go test ./internal/fhir -run TestVzoryFhir -update`. Bundle „z NIS“ bez našich extensions je `internal/fhir/testdata/nis_bundle.json`.
 

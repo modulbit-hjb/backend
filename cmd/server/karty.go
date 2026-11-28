@@ -58,6 +58,7 @@ func (s *server) ulozKartu(w http.ResponseWriter, r *http.Request, body []byte, 
 	}
 	s.sestre("pacient", map[string]any{"pacient_id": pacientID, "verze": verze})
 	s.poPrepoctu(pacientID, prepocet)
+	s.poZmene(pacientID, "")
 	writeJSON(w, http.StatusCreated, map[string]any{
 		"pacient_id": pacientID, "karta_id": k.Pacient.ID, "verze": verze,
 		"varovani": varovani, "prepocet": prepocet,

@@ -133,6 +133,7 @@ func (s *server) postDoplneny() http.HandlerFunc {
 			return
 		}
 		s.prepocitejAOdpovez(w, r, id, in.Zadal, map[string]any{"id": sid})
+		s.poZmene(id, in.Zadal)
 	}
 }
 
@@ -199,6 +200,7 @@ func (s *server) postSchvalit() http.HandlerFunc {
 		s.sestre("plan", map[string]any{"pacient_id": pacientID, "vysledek": "schvaleno", "plan_id": id})
 		s.pacientovi(pacientID, "plan", map[string]any{"meni_se": false, "schvaleno": true})
 		s.pripravHlas(r, pacientID)
+		s.poZmene(pacientID, req.Schvalil)
 		writeJSON(w, http.StatusOK, map[string]any{"plan_id": id, "stav": "schvaleny"})
 	}
 }
@@ -220,6 +222,7 @@ func (s *server) patchVeta() http.HandlerFunc {
 			return
 		}
 		s.sestre("plan", map[string]any{"pacient_id": pacientID, "vysledek": "uprava_vety", "veta_id": id})
+		s.poZmene(pacientID, req.Kdo)
 		writeJSON(w, http.StatusOK, map[string]any{"veta_id": id})
 	}
 }

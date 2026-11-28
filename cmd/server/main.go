@@ -28,7 +28,8 @@ type server struct {
 	// the tablet falls back to speech in the browser.
 	hlas *hlas.Hlas
 	// iris is nil without IRIS_FHIR_URL; /api/iris/* then answer 503.
-	iris *iris.Klient
+	iris       *iris.Klient
+	irisZapisy irisZapisy
 	// done is closed on shutdown so SSE streams end and Shutdown does not hang.
 	done chan struct{}
 }
@@ -117,6 +118,8 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/iris/pacienti", s.getIrisPacienti())
 	mux.HandleFunc("POST /api/iris/pacienti/{fhir_id}/import", s.postIrisImport())
 	mux.HandleFunc("POST /api/pacienti/{id}/iris/aktualizovat", s.postIrisAktualizovat())
+	mux.HandleFunc("POST /api/pacienti/{id}/iris/odeslat", s.postIrisOdeslat())
+	mux.HandleFunc("GET /api/pacienti/{id}/iris", s.getIrisStav())
 
 	// Simulation (jury, team).
 	mux.HandleFunc("GET /api/pacienti/{id}/stav", s.getStav())

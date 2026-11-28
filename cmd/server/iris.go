@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"reflect"
@@ -144,21 +145,23 @@ func (s *server) postIrisAktualizovat() http.HandlerFunc {
 }
 
 // stejnaKarta compares two cards by what FHIR carries, so the organisers'
-// format notes in an uploaded card (jak_cist, upozorneni) and "" vs a
-// missing field do not count as a change.
+// format notes in an uploaded card (jak_cist, upozorneni), "" vs a missing
+// field and the order of items (a server returns them in its own order) do
+// not count as a change.
 func stejnaKarta(a, b *karta.Karta) (bool, error) {
-	var vs [2]any
+	var vs [2]map[string]any
 	for i, k := range []*karta.Karta{a, b} {
 		x, err := fhir.Export(k)
 		if err != nil {
 			return false, err
 		}
-		raw, err := json.Marshal(x)
-		if err != nil {
-			return false, err
-		}
-		if err := json.Unmarshal(raw, &vs[i]); err != nil {
-			return false, err
+		vs[i] = map[string]any{}
+		for _, e := range x.Entry {
+			var r map[string]any
+			if err := json.Unmarshal(e.Resource, &r); err != nil {
+				return false, err
+			}
+			vs[i][fmt.Sprint(r["resourceType"], "/", r["id"])] = r
 		}
 	}
 	return reflect.DeepEqual(vs[0], vs[1]), nil

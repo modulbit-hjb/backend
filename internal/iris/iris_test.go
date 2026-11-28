@@ -21,8 +21,9 @@ import (
 // behaves like IRIS where it matters: $everything leaves out Task, searches
 // are paged, and paging links name a host other than the one we called.
 type falesnyServer struct {
-	zdroje []json.RawMessage
-	chyba  bool
+	zdroje  []json.RawMessage
+	chyba   bool
+	prijato []fhir.Bundle
 }
 
 const naStranu = 25
@@ -47,6 +48,10 @@ func (f *falesnyServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if f.chyba {
 		w.WriteHeader(http.StatusInternalServerError)
 		w.Write([]byte(`{"resourceType":"OperationOutcome","issue":[{"severity":"error","diagnostics":"database is down"}]}`))
+		return
+	}
+	if r.Method == http.MethodPost && r.URL.Path == "/fhir/r4/" {
+		f.transakce(w, r)
 		return
 	}
 	cesta := strings.TrimPrefix(r.URL.Path, "/fhir/r4/")
@@ -130,6 +135,52 @@ func (f *falesnyServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		b.Link = append(b.Link, fhir.Link{Relation: "next", URL: "http://jiny-host:52773/fhir/r4/" + cesta + "?" + q.Encode()})
 	}
 	json.NewEncoder(w).Encode(b)
+}
+
+// transakce applies PUT, DELETE and POST like a server: the server keeps
+// versionId and lastUpdated in meta.
+func (f *falesnyServer) transakce(w http.ResponseWriter, r *http.Request) {
+	var tx fhir.Bundle
+	if err := json.NewDecoder(r.Body).Decode(&tx); err != nil || tx.Type != "transaction" {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	f.prijato = append(f.prijato, tx)
+	out := fhir.Bundle{ResourceType: "Bundle", Type: "transaction-response"}
+	for n, e := range tx.Entry {
+		status := "200 OK"
+		switch e.Request.Method {
+		case "DELETE":
+			status = "204 No Content"
+			f.zdroje = f.najdi("", func(m map[string]any, _ string) bool {
+				return m["resourceType"].(string)+"/"+m["id"].(string) != e.Request.URL
+			})
+		case "PUT", "POST":
+			var m map[string]any
+			json.Unmarshal(e.Resource, &m)
+			if e.Request.Method == "POST" {
+				m["id"] = "srv-" + strconv.Itoa(len(f.prijato)) + "-" + strconv.Itoa(n)
+			}
+			meta, _ := m["meta"].(map[string]any)
+			if meta == nil {
+				meta = map[string]any{}
+			}
+			meta["versionId"], meta["lastUpdated"] = "1", "2026-11-28T12:00:00Z"
+			m["meta"] = meta
+			url := m["resourceType"].(string) + "/" + m["id"].(string)
+			pred := len(f.zdroje)
+			f.zdroje = f.najdi("", func(x map[string]any, _ string) bool {
+				return x["resourceType"].(string)+"/"+x["id"].(string) != url
+			})
+			if len(f.zdroje) == pred {
+				status = "201 Created"
+			}
+			raw, _ := json.Marshal(m)
+			f.zdroje = append(f.zdroje, raw)
+		}
+		out.Entry = append(out.Entry, fhir.Entry{Response: &fhir.EntryResponse{Status: status}})
+	}
+	json.NewEncoder(w).Encode(out)
 }
 
 const synthea = `{"resourceType":"Patient","id":"13",

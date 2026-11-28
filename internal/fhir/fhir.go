@@ -97,6 +97,7 @@ type EntryResponse struct {
 type Meta struct {
 	LastUpdated string   `json:"lastUpdated,omitempty"`
 	Security    []Coding `json:"security,omitempty"`
+	Tag         []Coding `json:"tag,omitempty"`
 }
 
 // Resource holds the elements this package reads or writes, for every
@@ -220,14 +221,15 @@ func (r *Resource) UnmarshalJSON(b []byte) error {
 }
 
 type Extension struct {
-	URL           string      `json:"url"`
-	ValueString   *string     `json:"valueString,omitempty"`
-	ValueCode     *string     `json:"valueCode,omitempty"`
-	ValueDateTime *string     `json:"valueDateTime,omitempty"`
-	ValueDate     *string     `json:"valueDate,omitempty"`
-	ValueInteger  *int        `json:"valueInteger,omitempty"`
-	ValueBoolean  *bool       `json:"valueBoolean,omitempty"`
-	Extension     []Extension `json:"extension,omitempty"`
+	URL            string      `json:"url"`
+	ValueString    *string     `json:"valueString,omitempty"`
+	ValueCode      *string     `json:"valueCode,omitempty"`
+	ValueDateTime  *string     `json:"valueDateTime,omitempty"`
+	ValueDate      *string     `json:"valueDate,omitempty"`
+	ValueInteger   *int        `json:"valueInteger,omitempty"`
+	ValueBoolean   *bool       `json:"valueBoolean,omitempty"`
+	ValueReference *Reference  `json:"valueReference,omitempty"`
+	Extension      []Extension `json:"extension,omitempty"`
 }
 
 type Identifier struct {
