@@ -84,13 +84,24 @@ func (s *server) postSparovat() http.HandlerFunc {
 			return
 		}
 		s.sestre("pacient", map[string]any{"pacient_id": pacientID, "sparovano": true})
-		writeJSON(w, http.StatusOK, info)
+		// A new session has neither a passkey nor a PIN yet.
+		writeJSON(w, http.StatusOK, s.jaPro(info, &uloziste.Session{PacientID: pacientID}))
 	}
 }
 
 // sPacientem authenticates /api/pacient requests by session cookie. Without a
-// valid session nothing about any patient is returned.
+// valid session nothing about any patient is returned; with passkeys on, a
+// session without a passkey or PIN gets 403 "passkey required" (#46).
 func (s *server) sPacientem(h func(w http.ResponseWriter, r *http.Request, pacientID string)) http.HandlerFunc {
+	return s.sSession(true, func(w http.ResponseWriter, r *http.Request, sess *uloziste.Session) {
+		h(w, r, sess.PacientID)
+	})
+}
+
+// sSession authenticates like sPacientem. With zabezpecena=false it also lets
+// through a tablet that has not created its passkey yet: only who-am-I and
+// the passkey/PIN setup endpoints use that.
+func (s *server) sSession(zabezpecena bool, h func(w http.ResponseWriter, r *http.Request, sess *uloziste.Session)) http.HandlerFunc {
 	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		c, err := r.Cookie(sessionCookie)
@@ -98,7 +109,7 @@ func (s *server) sPacientem(h func(w http.ResponseWriter, r *http.Request, pacie
 			writeErr(w, http.StatusUnauthorized, "not paired")
 			return
 		}
-		pacientID, err := u.PacientZTokenu(r.Context(), c.Value)
+		sess, err := u.PacientZTokenu(r.Context(), c.Value)
 		if errors.Is(err, uloziste.ErrNenalezen) {
 			writeErr(w, http.StatusUnauthorized, "not paired")
 			return
@@ -107,19 +118,39 @@ func (s *server) sPacientem(h func(w http.ResponseWriter, r *http.Request, pacie
 			handleErr(w, "session", err)
 			return
 		}
-		h(w, r, pacientID)
+		if zabezpecena && s.passkey != nil && !sess.Zabezpecena() {
+			writeErr(w, http.StatusForbidden, "passkey required")
+			return
+		}
+		h(w, r, sess)
 	}
+}
+
+// ja is GET /api/pacient. passkey and pin are sent only with passkeys on, so
+// the tablet keeps its old behaviour against a backend that has them off.
+type ja struct {
+	*uloziste.InfoPacienta
+	Passkey *bool `json:"passkey,omitempty"`
+	Pin     *bool `json:"pin,omitempty"`
+}
+
+func (s *server) jaPro(info *uloziste.InfoPacienta, sess *uloziste.Session) ja {
+	o := ja{InfoPacienta: info}
+	if s.passkey != nil {
+		o.Passkey, o.Pin = &sess.Passkey, &sess.Pin
+	}
+	return o
 }
 
 func (s *server) getJa() http.HandlerFunc {
 	u := s.u
-	return s.sPacientem(func(w http.ResponseWriter, r *http.Request, pacientID string) {
-		info, err := u.Info(r.Context(), pacientID)
+	return s.sSession(false, func(w http.ResponseWriter, r *http.Request, sess *uloziste.Session) {
+		info, err := u.Info(r.Context(), sess.PacientID)
 		if err != nil {
 			handleErr(w, "patient info", err)
 			return
 		}
-		writeJSON(w, http.StatusOK, info)
+		writeJSON(w, http.StatusOK, s.jaPro(info, sess))
 	})
 }
 

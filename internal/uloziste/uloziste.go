@@ -39,7 +39,18 @@ func (u *Uloziste) Ping(ctx context.Context) error { return u.pool.Ping(ctx) }
 // Migruj adds columns that db/schema.sql gained after a database was created
 // (schema.sql runs only on an empty volume).
 func (u *Uloziste) Migruj(ctx context.Context) error {
-	_, err := u.pool.Exec(ctx, `alter table upozorneni add column if not exists prijato_at timestamptz`)
+	_, err := u.pool.Exec(ctx, `
+		alter table upozorneni add column if not exists prijato_at timestamptz;
+		alter table session add column if not exists pin_hash text;
+		alter table session add column if not exists passkey_volby jsonb;
+		create table if not exists passkey (
+			id              bytea primary key,
+			session_hash    text not null references session(token_hash),
+			pacient_id      uuid not null references pacient(id),
+			data            jsonb not null,
+			vytvoreno_at    timestamptz not null default now()
+		);
+		create index if not exists passkey_session_hash_idx on passkey (session_hash);`)
 	return err
 }
 
