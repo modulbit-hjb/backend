@@ -37,7 +37,13 @@ func Export(k *karta.Karta) (*Bundle, error) {
 
 	b := &Bundle{ResourceType: "Bundle", ID: x.pac, Type: "collection"}
 	if k.FiktivniData != nil && *k.FiktivniData {
-		b.Meta = &Meta{Security: []Coding{{System: sysActReason, Code: "HTEST", Display: "test health data"}}}
+		// On the Bundle and on every resource: a FHIR server stores the
+		// resources of a transaction, not the Bundle around them.
+		htest := []Coding{{System: sysActReason, Code: "HTEST", Display: "test health data"}}
+		b.Meta = &Meta{Security: htest}
+		for i := range x.out {
+			x.out[i].Meta = &Meta{Security: htest}
+		}
 	}
 	for _, r := range x.out {
 		raw, err := json.Marshal(r)

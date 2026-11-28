@@ -64,9 +64,26 @@ type Bundle struct {
 	Entry        []Entry `json:"entry,omitempty"`
 }
 
+// Entry is a Bundle entry. Request is set in a transaction (see Transakce),
+// Response in the server's transaction-response, which may have no Resource.
 type Entry struct {
 	FullURL  string          `json:"fullUrl,omitempty"`
-	Resource json.RawMessage `json:"resource"`
+	Resource json.RawMessage `json:"resource,omitempty"`
+	Request  *EntryRequest   `json:"request,omitempty"`
+	Response *EntryResponse  `json:"response,omitempty"`
+}
+
+type EntryRequest struct {
+	Method string `json:"method"`
+	URL    string `json:"url"`
+	// IfMatch makes the update conditional on the version the server has ("W/\"3\"").
+	IfMatch string `json:"ifMatch,omitempty"`
+}
+
+type EntryResponse struct {
+	Status   string `json:"status"`
+	Location string `json:"location,omitempty"`
+	Etag     string `json:"etag,omitempty"`
 }
 
 type Meta struct {

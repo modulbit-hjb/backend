@@ -16,6 +16,15 @@
       "resource": {
         "resourceType": "Patient",
         "id": "FIKT-005",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/znamo-od",
@@ -62,6 +71,15 @@
       "resource": {
         "resourceType": "Condition",
         "id": "FIKT-005-chronicke-1",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "clinicalStatus": {
           "coding": [
             {
@@ -92,6 +110,15 @@
       "resource": {
         "resourceType": "Condition",
         "id": "FIKT-005-chronicke-2",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "clinicalStatus": {
           "coding": [
             {
@@ -122,6 +149,15 @@
       "resource": {
         "resourceType": "AllergyIntolerance",
         "id": "FIKT-005-alergie",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "clinicalStatus": {
           "coding": [
             {
@@ -142,6 +178,15 @@
       "resource": {
         "resourceType": "Encounter",
         "id": "FIKT-005-hospitalizace",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/prijeti",
@@ -207,6 +252,15 @@
       "resource": {
         "resourceType": "Condition",
         "id": "FIKT-005-pracovni-diagnoza",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
@@ -255,6 +309,15 @@
       "resource": {
         "resourceType": "ServiceRequest",
         "id": "FIKT-005-O01",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "identifier": [
           {
             "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
@@ -301,6 +364,15 @@
       "resource": {
         "resourceType": "NutritionOrder",
         "id": "FIKT-005-O02",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/typ-ordinace",
@@ -355,6 +427,15 @@
       "resource": {
         "resourceType": "ServiceRequest",
         "id": "FIKT-005-O03",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "identifier": [
           {
             "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
@@ -405,6 +486,15 @@
       "resource": {
         "resourceType": "ServiceRequest",
         "id": "FIKT-005-O04",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "identifier": [
           {
             "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
@@ -450,6 +540,15 @@
       "resource": {
         "resourceType": "NutritionOrder",
         "id": "FIKT-005-O21",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/typ-ordinace",
@@ -497,6 +596,15 @@
       "resource": {
         "resourceType": "ServiceRequest",
         "id": "FIKT-005-O22",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "identifier": [
           {
             "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
@@ -542,6 +650,15 @@
       "resource": {
         "resourceType": "ServiceRequest",
         "id": "FIKT-005-O23",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "identifier": [
           {
             "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
@@ -588,6 +705,15 @@
       "resource": {
         "resourceType": "MedicationRequest",
         "id": "FIKT-005-O24",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "identifier": [
           {
             "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
@@ -643,6 +769,15 @@
       "resource": {
         "resourceType": "MedicationRequest",
         "id": "FIKT-005-O25",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/stav-ordinace",
@@ -716,6 +851,15 @@
       "resource": {
         "resourceType": "ServiceRequest",
         "id": "FIKT-005-O26",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "identifier": [
           {
             "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
@@ -761,6 +905,15 @@
       "resource": {
         "resourceType": "ServiceRequest",
         "id": "FIKT-005-O27",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "identifier": [
           {
             "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
@@ -806,6 +959,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U01",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -868,6 +1030,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U02",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -930,6 +1101,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U03",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -992,6 +1172,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U04",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1054,6 +1243,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U21",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1116,6 +1314,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U22",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1178,6 +1385,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U23",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1240,6 +1456,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U24",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1319,6 +1544,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U25",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1381,6 +1615,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U26",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1536,6 +1779,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U27",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1598,6 +1850,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U28",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1664,6 +1925,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U29",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1738,6 +2008,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U30",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1834,6 +2113,15 @@
       "resource": {
         "resourceType": "Task",
         "id": "FIKT-005-U31",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
@@ -1896,6 +2184,15 @@
       "resource": {
         "resourceType": "DiagnosticReport",
         "id": "FIKT-005-V21",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/vyhodnoceno-lekarem",
@@ -1952,6 +2249,15 @@
       "resource": {
         "resourceType": "DiagnosticReport",
         "id": "FIKT-005-V22",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
@@ -2003,6 +2309,15 @@
       "resource": {
         "resourceType": "DiagnosticReport",
         "id": "FIKT-005-V23",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
         "extension": [
           {
             "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
