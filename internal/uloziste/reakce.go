@@ -119,24 +119,26 @@ type UpozorneniDetail struct {
 	VetaID      *string    `json:"veta_id"`
 	VetaText    *string    `json:"veta_text"`
 	VytvorenoAt time.Time  `json:"vytvoreno_at"`
+	PrijatoAt   *time.Time `json:"prijato_at"` // the nurse is on the way ("Jdu tam"), still open
 	VyrizenoAt  *time.Time `json:"vyrizeno_at"`
 	Vyridil     *string    `json:"vyridil"`
 }
 
 const upozorneniSelect = `
 	select a.id::text, a.pacient_id::text, p.jmeno, p.pokoj, a.typ, a.plan_veta_id::text, v.text,
-	       a.vytvoreno_at, a.vyrizeno_at, a.vyridil
+	       a.vytvoreno_at, a.prijato_at, a.vyrizeno_at, a.vyridil
 	from upozorneni a join pacient p on p.id = a.pacient_id
 	left join plan_veta v on v.id = a.plan_veta_id`
 
 func scanUpozorneni(row pgx.CollectableRow) (UpozorneniDetail, error) {
 	var a UpozorneniDetail
-	err := row.Scan(&a.ID, &a.PacientID, &a.Jmeno, &a.Pokoj, &a.Typ, &a.VetaID, &a.VetaText, &a.VytvorenoAt, &a.VyrizenoAt, &a.Vyridil)
+	err := row.Scan(&a.ID, &a.PacientID, &a.Jmeno, &a.Pokoj, &a.Typ, &a.VetaID, &a.VetaText, &a.VytvorenoAt, &a.PrijatoAt, &a.VyrizenoAt, &a.Vyridil)
 	return a, err
 }
 
 // NoveUpozorneni records "Je mi zle" or "Zavolat sestru". While one of the
-// same type is open, pressing again returns it instead of adding another.
+// same type is open, pressing again returns it instead of adding another;
+// if the nurse had already accepted it, it alarms again (novy = true).
 func (u *Uloziste) NoveUpozorneni(ctx context.Context, pacientID, typ string, vetaID *string) (a *UpozorneniDetail, novy bool, err error) {
 	if typ != "je_mi_zle" && typ != "zavolat_sestru" {
 		return nil, false, &ChybaVstupu{`typ must be "je_mi_zle" or "zavolat_sestru"`}
@@ -151,9 +153,14 @@ func (u *Uloziste) NoveUpozorneni(ctx context.Context, pacientID, typ string, ve
 			return err
 		}
 		var id string
+		var prijato *time.Time
 		err := tx.QueryRow(ctx, `
-			select id::text from upozorneni where pacient_id = $1 and typ = $2 and vyrizeno_at is null
-			order by vytvoreno_at limit 1`, pacientID, typ).Scan(&id)
+			select id::text, prijato_at from upozorneni where pacient_id = $1 and typ = $2 and vyrizeno_at is null
+			order by vytvoreno_at limit 1`, pacientID, typ).Scan(&id, &prijato)
+		if err == nil && prijato != nil {
+			novy = true
+			_, err = tx.Exec(ctx, `update upozorneni set prijato_at = null where id = $1`, id)
+		}
 		if errors.Is(err, pgx.ErrNoRows) {
 			novy = true
 			// A sentence id is kept only if it belongs to this patient.
@@ -219,6 +226,38 @@ func (u *Uloziste) Vyrid(ctx context.Context, id, vyridil string) (pacientID, ty
 			return err
 		}
 		return audit(ctx, tx, pacientID, vyridil, "vyrizeni_upozorneni", map[string]any{"upozorneni": id})
+	})
+	return pacientID, typ, err
+}
+
+// Prijmi records that the nurse is on the way ("Jdu tam"). The alert stays
+// open (the nurse still sees it) until Vyrid; accepting twice is fine.
+func (u *Uloziste) Prijmi(ctx context.Context, id, kdo string) (pacientID, typ string, err error) {
+	if strings.TrimSpace(kdo) == "" {
+		return "", "", &ChybaVstupu{"kdo is required"}
+	}
+	if err := platneID(id); err != nil {
+		return "", "", err
+	}
+	err = pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
+		var vyrizeno, prijato *time.Time
+		err := tx.QueryRow(ctx, `select pacient_id::text, typ, prijato_at, vyrizeno_at from upozorneni where id = $1 for update`, id).Scan(&pacientID, &typ, &prijato, &vyrizeno)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNenalezen
+		}
+		if err != nil {
+			return err
+		}
+		if vyrizeno != nil {
+			return fmt.Errorf("%w: alert already handled", ErrKonflikt)
+		}
+		if prijato != nil {
+			return nil
+		}
+		if _, err := tx.Exec(ctx, `update upozorneni set prijato_at = now() where id = $1`, id); err != nil {
+			return err
+		}
+		return audit(ctx, tx, pacientID, kdo, "prijeti_upozorneni", map[string]any{"upozorneni": id})
 	})
 	return pacientID, typ, err
 }

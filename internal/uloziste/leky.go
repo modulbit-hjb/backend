@@ -14,7 +14,7 @@ import (
 )
 
 // lekKOdskrtnuti returns the medication order a sentence is about, when the
-// patient can tick it off at ted: a drug to take (stav ano, not an infusion,
+// nurse can tick it off at ted (the patient took it): a drug to take (stav ano, not an infusion,
 // which staff give) that is already in effect. ok is false otherwise; then
 // pozdeji says whether it is a drug that only starts later.
 func lekKOdskrtnuti(v plan.Veta, typy map[string]string, ted time.Time) (id string, ok, pozdeji bool) {
@@ -41,8 +41,8 @@ func typyOrdinaci(k *karta.Karta) map[string]string {
 
 const denPacienta = `(select (sim_cas at time zone 'Europe/Prague')::date from pacient where id = $1)`
 
-// doplnVzato sets Vzato on the sentences the patient can tick off now:
-// true when ticked off on the patient's current simulated day.
+// doplnVzato sets Vzato on the sentences that can be ticked off now:
+// true when the nurse ticked them off on the patient's current simulated day.
 func doplnVzato(ctx context.Context, q querier, pacientID string, plany ...*UlozenyPlan) error {
 	n, err := nacti(ctx, q, pacientID, false)
 	if err != nil {
@@ -78,6 +78,7 @@ func doplnVzato(ctx context.Context, q querier, pacientID string, plany ...*Uloz
 }
 
 type VzatoVysledek struct {
+	PacientID  string `json:"pacient_id"`
 	VetaID     string `json:"veta_id"`
 	OrdinaceID string `json:"ordinace_id"`
 	Vzato      bool   `json:"vzato"`
@@ -87,16 +88,28 @@ type VzatoVysledek struct {
 	Zmeneno bool `json:"-"`
 }
 
-// NastavVzato records that the patient took (or, with vzato false, did not
-// take after all) the medication a sentence of the approved plan is about.
-// It is the patient's own report for the current simulated day, not a record
-// of administration. Repeating the same value changes nothing.
-func (u *Uloziste) NastavVzato(ctx context.Context, pacientID, vetaID string, vzato bool) (*VzatoVysledek, error) {
+// NastavVzato records that the nurse saw the patient take (or, with vzato
+// false, cancels that record for) the medication a sentence of the approved
+// plan is about, for the patient's current simulated day. Only the nurse
+// station calls it; the tablet just shows the result. Repeating the same
+// value changes nothing.
+func (u *Uloziste) NastavVzato(ctx context.Context, vetaID string, vzato bool, kdo string) (*VzatoVysledek, error) {
 	if err := platneID(vetaID); err != nil {
 		return nil, err
 	}
 	res := &VzatoVysledek{VetaID: vetaID, Vzato: vzato}
 	err := pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
+		var pacientID string
+		err := tx.QueryRow(ctx, `
+			select p.pacient_id::text from plan_veta v join plan p on p.id = v.plan_id
+			where v.id = $1`, vetaID).Scan(&pacientID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNenalezen
+		}
+		if err != nil {
+			return err
+		}
+		res.PacientID = pacientID
 		n, err := nacti(ctx, tx, pacientID, true)
 		if err != nil {
 			return err
@@ -149,7 +162,10 @@ func (u *Uloziste) NastavVzato(ctx context.Context, pacientID, vetaID string, vz
 		if !vzato {
 			akce = "vzato_lek_zruseno"
 		}
-		return audit(ctx, tx, pacientID, "pacient", akce, map[string]any{"ordinace": id, "den": res.Den, "sim_cas": n.SimCas})
+		if kdo == "" {
+			kdo = "sestra"
+		}
+		return audit(ctx, tx, pacientID, kdo, akce, map[string]any{"ordinace": id, "den": res.Den, "sim_cas": n.SimCas})
 	})
 	return res, err
 }

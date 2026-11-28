@@ -36,6 +36,13 @@ func New(pool *pgxpool.Pool) *Uloziste { return &Uloziste{pool: pool} }
 
 func (u *Uloziste) Ping(ctx context.Context) error { return u.pool.Ping(ctx) }
 
+// Migruj adds columns that db/schema.sql gained after a database was created
+// (schema.sql runs only on an empty volume).
+func (u *Uloziste) Migruj(ctx context.Context) error {
+	_, err := u.pool.Exec(ctx, `alter table upozorneni add column if not exists prijato_at timestamptz`)
+	return err
+}
+
 type querier interface {
 	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)

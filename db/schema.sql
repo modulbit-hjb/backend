@@ -111,6 +111,7 @@ create table upozorneni (
     typ             text not null check (typ in ('je_mi_zle','zavolat_sestru','nerozumi')),
     plan_veta_id    uuid references plan_veta(id) on delete set null,
     vytvoreno_at    timestamptz not null default now(),
+    prijato_at      timestamptz,    -- sestra klikla „Jdu tam“ (poplach zmizí, upozornění trvá do vyřízení)
     vyrizeno_at     timestamptz,
     vyridil         text
 );

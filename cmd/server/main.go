@@ -49,6 +49,9 @@ func main() {
 	defer pool.Close()
 
 	s := &server{u: uloziste.New(pool), hub: udalosti.NewHub(), lim: novyOmezovac(10, 100), done: make(chan struct{})}
+	if err := s.u.Migruj(ctx); err != nil {
+		log.Fatalf("db migrate: %v", err)
+	}
 	if piperURL := os.Getenv("PIPER_URL"); piperURL != "" {
 		adresar := envOr("HLAS_CACHE", filepath.Join(os.TempDir(), "hjb-hlas"))
 		if s.hlas, err = hlas.New(ctx, hlas.NovyPiper(piperURL), adresar, envOr("PIPER_HLAS", "cs_CZ-jirka-medium")); err != nil {
@@ -124,7 +127,9 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/pacienti/{id}/hlas", s.getHlasSestra())
 	mux.HandleFunc("POST /api/plany/{id}/schvalit", s.postSchvalit())
 	mux.HandleFunc("PATCH /api/vety/{id}", s.patchVeta())
+	mux.HandleFunc("PUT /api/vety/{id}/vzato", s.putVzato())
 	mux.HandleFunc("GET /api/upozorneni", s.getUpozorneni())
+	mux.HandleFunc("POST /api/upozorneni/{id}/prijmout", s.postPrijmout())
 	mux.HandleFunc("POST /api/upozorneni/{id}/vyridit", s.postVyridit())
 	mux.HandleFunc("GET /api/udalosti", s.getUdalostiSestra())
 	mux.HandleFunc("GET /api/audit", s.getAudit())
@@ -146,7 +151,6 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/pacient/plan", s.getMujPlan())
 	mux.HandleFunc("GET /api/pacient/hlas", s.getHlasPacient())
 	mux.HandleFunc("POST /api/pacient/vety/{id}/reakce", s.postReakce())
-	mux.HandleFunc("PUT /api/pacient/vety/{id}/vzato", s.putVzato())
 	mux.HandleFunc("GET /api/pacient/upozorneni", s.getMojeUpozorneni())
 	mux.HandleFunc("POST /api/pacient/upozorneni", s.postUpozorneni())
 	mux.HandleFunc("POST /api/pacient/upozorneni/{id}/odvolat", s.postOdvolat())

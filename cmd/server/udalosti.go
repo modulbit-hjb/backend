@@ -10,9 +10,11 @@ import (
 // Events say what changed and for whom; clients re-fetch the data.
 //
 // Nurse channel: pacient (list changed), plan (koncept / schváleno / beze změny),
-// upozorneni, upozorneni_vyrizeno, reakce, vzato (medication ticked off).
+// upozorneni, upozorneni_prijato, upozorneni_vyrizeno, reakce, vzato (medication ticked off).
 // Patient channel: plan (re-fetch /api/pacient/plan), odparovano (show the pairing screen),
-// upozorneni_vyrizeno (the nurse handled or the patient withdrew an alert).
+// upozorneni_prijato (the nurse is on the way), upozorneni_vyrizeno (the nurse handled
+// or the patient withdrew an alert),
+// vzato (the nurse ticked a medication off: re-fetch the plan).
 
 func (s *server) sestre(typ string, data map[string]any) {
 	s.hub.Posli(udalosti.KanalSestra, udalosti.Udalost{Typ: typ, Data: data})
@@ -93,11 +95,13 @@ func (s *server) postUpozorneni() http.HandlerFunc {
 	})
 }
 
-// putVzato: the patient ticks a medication off (or un-ticks it) for today.
+// putVzato: the nurse ticks a medication off (the patient took it today) or
+// un-ticks it. The tablet only shows it; it re-fetches its plan on "vzato".
 func (s *server) putVzato() http.HandlerFunc {
-	return s.sPacientem(func(w http.ResponseWriter, r *http.Request, pacientID string) {
+	return func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
-			Vzato *bool `json:"vzato"`
+			Vzato *bool  `json:"vzato"`
+			Kdo   string `json:"kdo"`
 		}
 		if !decode(w, r, &req) {
 			return
@@ -106,17 +110,19 @@ func (s *server) putVzato() http.HandlerFunc {
 			writeErr(w, http.StatusBadRequest, "vzato (true or false) is required")
 			return
 		}
-		res, err := s.u.NastavVzato(r.Context(), pacientID, r.PathValue("id"), *req.Vzato)
+		res, err := s.u.NastavVzato(r.Context(), r.PathValue("id"), *req.Vzato, req.Kdo)
 		if err != nil {
 			handleErr(w, "medication taken", err)
 			return
 		}
 		if res.Zmeneno {
-			s.sestre("vzato", map[string]any{"pacient_id": pacientID, "veta_id": res.VetaID,
-				"ordinace_id": res.OrdinaceID, "vzato": res.Vzato, "den": res.Den})
+			data := map[string]any{"pacient_id": res.PacientID, "veta_id": res.VetaID,
+				"ordinace_id": res.OrdinaceID, "vzato": res.Vzato, "den": res.Den}
+			s.sestre("vzato", data)
+			s.pacientovi(res.PacientID, "vzato", data)
 		}
 		writeJSON(w, http.StatusOK, res)
-	})
+	}
 }
 
 // getMojeUpozorneni: the patient's open alerts, to restore "Sestra o vás ví" after a reload.
@@ -160,6 +166,28 @@ func (s *server) getUpozorneni() http.HandlerFunc {
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"upozorneni": list})
+	}
+}
+
+// postPrijmout: the nurse clicked "Jdu tam". The full-screen alarm closes and
+// the tablet shows "Sestra už jde", but the alert stays open until vyridit.
+func (s *server) postPrijmout() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		var req struct {
+			Kdo string `json:"kdo"`
+		}
+		if !decode(w, r, &req) {
+			return
+		}
+		pacientID, typ, err := s.u.Prijmi(r.Context(), id, req.Kdo)
+		if err != nil {
+			handleErr(w, "accept alert "+id, err)
+			return
+		}
+		s.sestre("upozorneni_prijato", map[string]any{"upozorneni_id": id, "pacient_id": pacientID, "kdo": req.Kdo})
+		s.pacientovi(pacientID, "upozorneni_prijato", map[string]any{"upozorneni_id": id, "typ": typ})
+		writeJSON(w, http.StatusOK, map[string]any{"upozorneni_id": id})
 	}
 }
 

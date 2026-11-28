@@ -203,7 +203,7 @@ Koncept a schválený plán, kterýkoli může být `null`.
   - `lek`: jen u léku (`typ: lek`, ne infuze), `{cesta, davkovani, ucel, duvod_stavu, novy}`. Každé textové pole jen když ho text obsahuje (u pozastaveného léku tedy chybí `davkovani`). `novy: true` = text říká „Nový lék“.
   - Úprava věty sestrou pole, která nový text už neobsahuje, vynuluje (`lek` zůstane jako objekt, aby šlo poznat, že jde o lék).
 - `reakce` je poslední reakce pacienta (`rozumim` zeleně / `nerozumim` oranžově / `null`), `nerozumim` je kolikrát řekl „Nerozumím“.
-- `vzato` je jen u léku, který si pacient teď může odškrtnout (viz `PUT /api/pacient/vety/{id}/vzato`): `true` = podle pacienta si ho v aktuální simulovaný den vzal, `false` = zatím ne. U ostatních vět `null`.
+- `vzato` je jen u léku, který jde teď odškrtnout (viz `PUT /api/vety/{id}/vzato`): `true` = sestra zaznamenala, že si ho pacient v aktuální simulovaný den vzal, `false` = zatím ne. U ostatních vět `null`.
 
 ### `PATCH /api/vety/{id}`
 
@@ -212,6 +212,23 @@ Koncept a schválený plán, kterýkoli může být `null`.
 ```
 
 Jen ve větě konceptu (jinak 409). `text_puvodni` a `zdroje` zůstanou. Úprava smaže `jednodussi`, protože varianty vznikly z původního textu, a vynuluje `cas`/`od`/`do` a pole z karty (`nazev`, `duvod`, `lek.*`), které nový text už neuvádí.
+
+### `PUT /api/vety/{id}/vzato`
+
+```json
+{"vzato": true, "kdo": "sestra"}
+```
+
+Sestra odškrtne, že si pacient lék vzal („Vzato“), `false` odškrtnutí zruší. **Odškrtává jen sestra**, tablet pacienta stav jen ukazuje (cesta pro pacienta neexistuje). Opakované nastavení stejné hodnoty nic nemění. Platí pro **aktuální simulovaný den pacienta** (podle `sim_cas`, Europe/Prague): další den je lék zase neodškrtnutý. `kdo` jde do auditu (výchozí `sestra`).
+
+```json
+{"pacient_id": "…", "veta_id": "aa55b269-…", "ordinace_id": "O09", "vzato": true, "den": "2026-11-23"}
+```
+
+- Jde jen u vět, které mají v plánu `vzato` různé od `null`: lék (`oblast` `leky` nebo premedikace v `priprava`) se `stav: "ano"`, který už platí. Infuze ne, pozastavený lék ne.
+- Odškrtnutí patří k ordinaci (`ordinace_id`), ne k větě, takže přežije nový plán i novou verzi karty.
+- Po změně jde událost `vzato` sestře i na tablet pacienta (tablet si znovu načte plán).
+- 400 = věta není lék k odškrtnutí, 409 = lék začíná později (`od` je v budoucnu) nebo věta není z aktuálně schváleného plánu (načíst plán znovu), 404 = věta neexistuje.
 
 ### `POST /api/plany/{id}/schvalit`
 
@@ -303,13 +320,23 @@ Otevřená upozornění od pacientů. „Je mi zle“ je první, pak od nejstar�
   "id": "da1f15ac-…", "pacient_id": "…", "jmeno": "Lucie Marková", "pokoj": "7",
   "typ": "nerozumi",
   "veta_id": "…", "veta_text": "Zeptejte se sestry, jestli smíte jíst a pít.",
-  "vytvoreno_at": "…", "vyrizeno_at": null, "vyridil": null
+  "vytvoreno_at": "…", "prijato_at": null, "vyrizeno_at": null, "vyridil": null
 }]}
 ```
 
 `typ`: `je_mi_zle` · `zavolat_sestru` · `nerozumi` (pacient nerozumí větě `veta_id`; když pak dá „Rozumím“, upozornění se samo uzavře).
 
 Upozornění, které pacient sám odvolal („byl to omyl“), má `vyridil: "pacient: odvoláno"` a v `?vse=1` zůstává vidět.
+
+`prijato_at`: sestra klikla „Jdu tam“ (`POST …/prijmout`). Upozornění je dál otevřené, dokud ho sestra nevyřídí. Když pacient zmáčkne totéž znovu, `prijato_at` se smaže a sestře přijde nové `upozorneni` (poplach znovu).
+
+### `POST /api/upozorneni/{id}/prijmout`
+
+```json
+{"kdo": "sestra Jana"}
+```
+
+Sestra jde za pacientem: poplach se zavře, tablet ukáže „Sestra už jde“, upozornění zůstává otevřené do `vyridit`. Opakované přijetí nevadí, u vyřízeného vrátí 409.
 
 ### `POST /api/upozorneni/{id}/vyridit`
 
@@ -327,9 +354,10 @@ Proud změn pro sesternu, `EventSource("/api/udalosti")`. Události říkají je
 |---|---|---|
 | `pripojeno` | — | všechno (první událost po každém připojení, i po výpadku) |
 | `upozorneni` | `{upozorneni: {…jako v GET /api/upozorneni}}` | ukázat popup, seznam upozornění |
+| `upozorneni_prijato` | `{upozorneni_id, pacient_id, kdo}` | zavřít popup, seznam upozornění |
 | `upozorneni_vyrizeno` | `{upozorneni_id, pacient_id, vyridil}`, po odvolání pacientem navíc `odvolano: true` | zavřít popup, seznam upozornění |
 | `reakce` | `{pacient_id, veta_id, typ, pokus}` | barvy vět pacienta |
-| `vzato` | `{pacient_id, veta_id, ordinace_id, vzato, den}` | odškrtnuté léky pacienta (jen když se hodnota změnila) |
+| `vzato` | `{pacient_id, veta_id, ordinace_id, vzato, den}` | odškrtnuté léky pacienta (jen když se hodnota změnila; odškrtla je sestra) |
 | `plan` | `{pacient_id, vysledek, plan_id}` (`vysledek`: `novy_koncept`, `beze_zmeny`, `koncept_beze_zmeny`, `schvaleno`, `uprava_vety`) | plány pacienta, seznam |
 | `pacient` | `{pacient_id, …}` (nahrání karty, archivace, spárování) | seznam pacientů |
 | `iris` | `{pacient_id, odeslano, chyba?}` (zápis do IRIS doběhl) | `GET /api/pacienti/{id}/iris` |
@@ -557,22 +585,6 @@ Bez těla. Pacient odvolá své otevřené `je_mi_zle` nebo `zavolat_sestru` (�
 
 409 = sestra ho mezitím vyřídila (nebo už bylo odvolané). 404 = není to upozornění tohoto pacienta. 400 = `nerozumi`, to se uzavírá tlačítkem „Rozumím“.
 
-### `PUT /api/pacient/vety/{id}/vzato`
-
-```json
-{"vzato": true}
-```
-
-Pacient si odškrtne lék („Vzato“), `false` odškrtnutí zruší. Opakované nastavení stejné hodnoty nic nemění. Platí pro **aktuální simulovaný den pacienta** (podle `sim_cas`, Europe/Prague): další den je lék zase neodškrtnutý. Je to jen sdělení pacienta, ne záznam o podání léku.
-
-```json
-{"veta_id": "aa55b269-…", "ordinace_id": "O09", "vzato": true, "den": "2026-11-23"}
-```
-
-- Jde jen u vět, které mají v plánu `vzato` různé od `null`: lék (`oblast` `leky` nebo premedikace v `priprava`) se `stav: "ano"`, který už platí. Infuze ne (podává ji personál), pozastavený lék ne.
-- Odškrtnutí patří k ordinaci (`ordinace_id`), ne k větě, takže přežije nový plán i novou verzi karty.
-- 400 = věta není lék k odškrtnutí, 409 = lék začíná později (`od` je v budoucnu) nebo věta není z aktuálně schváleného plánu (načíst plán znovu), 404 = věta neexistuje nebo patří jinému pacientovi.
-
 ### `GET /api/pacient/udalosti` (SSE)
 
 | `event` | `data` | Co dělat |
@@ -580,7 +592,9 @@ Pacient si odškrtne lék („Vzato“), `false` odškrtnutí zruší. Opakovan�
 | `pripojeno` | — | načíst `/api/pacient/plan` |
 | `plan` | `{meni_se}` nebo `{meni_se: false, schvaleno: true}` | načíst `/api/pacient/plan`; po `schvaleno` ukázat „Co se změnilo“ (věty `zmena`) |
 | `odparovano` | — | sestra odebrala tablet: ukázat obrazovku s kódem |
+| `upozorneni_prijato` | `{upozorneni_id, typ}` | sestra klikla „Jdu tam“: ukázat „Sestra už jde“ |
 | `upozorneni_vyrizeno` | `{upozorneni_id, typ, odvolano}` | sestra upozornění vyřídila (`odvolano: false`) nebo ho pacient odvolal z jiného okna: vrátit tlačítko „Je mi špatně“ |
+| `vzato` | `{pacient_id, veta_id, ordinace_id, vzato, den}` | sestra odškrtla lék: načíst `/api/pacient/plan` |
 
 Platnost session se kontroluje i během spojení (každých 25 s), takže odpárovaný tablet se odpojí. Když `EventSource` hlásí chybu a `GET /api/pacient` vrací 401, ukázat obrazovku s kódem. Kdyby SSE nešlo, náhradou je načítat plán každých 15–30 s.
 
@@ -593,7 +607,7 @@ Všechno je z `GET /api/pacient/plan`. Tablet nic nepočítá ani nedomýšlí: 
 | **Další vás čeká** | věta s `id == dalsi`: den a čas z `cas`, nadpis z `nazev`, popis z `text`. Při `dalsi: null` sekci skrýt nebo napsat „Zeptejte se sestry“. |
 | **Smíte jíst a pít?** | první věta `oblast: "jidlo_piti"` je souhrn (vždy existuje): velká odpověď podle `stav` (`ano` smíte / `ne` nesmíte / `nevime`, `zeptat_se` zeptejte se sestry) a `text`. Další věty `jidlo_piti` jsou jednotlivé pokyny lačnění, seřadit podle `od` (`null` = platí teď). |
 | **Plán stravy** | věty `oblast: "dieta"`. Věta s `od` je dieta, která teprve začne, `do` dokdy platí („Do půlnoci“). |
-| **Léky** | věty `oblast: "leky"`, `stav: "ano"` = berte, `ne` = neberte (pozastavený lék), `zeptat_se` = zeptejte se. `od` = od kdy, `null` = platí teď; `do` = nejpozději do („Teď, do 22:00“). Název z `nazev`, „jak“ z `lek.davkovani`, „na co“ z `lek.ucel`, „proč“ z `lek.duvod_stavu`, „nový lék“ z `lek.novy`. Premedikace je v `priprava`. Kolečko k odškrtnutí jen u vět s `vzato` různým od `null`; klepnutí = `PUT /api/pacient/vety/{id}/vzato`. |
+| **Léky** | věty `oblast: "leky"`, `stav: "ano"` = berte, `ne` = neberte (pozastavený lék), `zeptat_se` = zeptejte se. `od` = od kdy, `null` = platí teď; `do` = nejpozději do („Teď, do 22:00“). Název z `nazev`, „jak“ z `lek.davkovani`, „na co“ z `lek.ucel`, „proč“ z `lek.duvod_stavu`, „nový lék“ z `lek.novy`. Premedikace je v `priprava`. U vět s `vzato` různým od `null` ukázat „Vzato“, když je `true`. Pacient sám neodškrtává, to dělá sestra (`PUT /api/vety/{id}/vzato`). |
 | **Celý plán** | všechny věty v pořadí `poradi` (oblasti mají pevné pořadí), nahoře věty `oblast: "zmena"` („Nově“, „Změna“, „Už neplatí“). |
 | **Nerozumím** | `POST /api/pacient/vety/{id}/reakce`, zobrazit vrácené `jednodussi`; `nabidnout_sestru` = nabídnout „Zavolat sestru“. |
 | **Přehrát / Znovu / Pomaleji** | `<audio>` s `GET /api/pacient/hlas`: celý plán bez parametrů, oblast `?oblast=…`, věta `?veta={id}`, „Pomaleji“ přidá `&rychlost=pomaleji`. Při 503 přečíst `text` v prohlížeči. |

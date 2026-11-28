@@ -68,7 +68,6 @@ export const upozorni = (typ, vetaId) =>
   api('/pacient/upozorneni', { metoda: 'POST', telo: vetaId ? { typ, veta_id: vetaId } : { typ } });
 export const mojeUpozorneni = () => api('/pacient/upozorneni');
 export const odvolej = (upozorneniId) => api(`/pacient/upozorneni/${upozorneniId}/odvolat`, { metoda: 'POST' });
-export const vzato = (vetaId, ano) => api(`/pacient/vety/${vetaId}/vzato`, { metoda: 'PUT', telo: { vzato: ano } });
 ```
 
 `fetch` na stejnou adresu posílá cookie sám, `credentials` netřeba. Cookie je `HttpOnly`, z JavaScriptu ji nevidíš, a nemusíš.
@@ -97,7 +96,7 @@ export const vzato = (vetaId, ano) => api(`/pacient/vety/${vetaId}/vzato`, { met
 | `lek` | u léku `{cesta, davkovani, ucel, duvod_stavu, novy}`, každé pole jen když je v textu |
 | `jednodussi` | varianty pro „Nerozumím“ |
 | `reakce`, `nerozumim` | co už pacient u věty stiskl, pro obarvení po obnovení stránky |
-| `vzato` | jen u léku, který jde odškrtnout: `true` vzato dnes / `false` ještě ne; jinak `null` (bez kolečka) |
+| `vzato` | jen u léku, který jde odškrtnout: `true` vzato dnes / `false` ještě ne; jinak `null`. Odškrtává jen sestra (`PUT /api/vety/{id}/vzato`), tablet jen ukazuje |
 
 Rozdělení na obrazovky, které jde vzít rovnou:
 
@@ -131,7 +130,7 @@ Jak to sedí na současné obrazovky (data z `src/pacient.js`):
 - **Další vás čeká:** nadpis `dalsi.nazev`, velký čas z `kdy(dalsi.cas)`, pod tím `dalsi.text`. Při `dalsi === null` sekci skrýt. Popis typu „Jste první na řadě na sále 3“ je jen v interním zápisu karty, takže ho API nevrací.
 - **Smíte jíst a pít?** Velká odpověď podle `jidlo.souhrn.stav` a pod ní `jidlo.souhrn.text`, pak `jidlo.pokyny` (lačnění), každý s časem z `kdy(pokyn.od)` nebo „teď“. API **nevrací** zvlášť „jíst“ a „pít“ s `ted: true/false` jako mock. Pití je v kartě jen ve volném textu pokynu („Nepít od 5:00…“) a backend by si ho musel domýšlet. Místo dvou skupin tedy jedna odpověď a pokyny pod ní.
 - **Plán stravy:** `strava`, věta s `od` je dieta, která teprve začne, `do` dokdy platí (`kdy(veta.do)`).
-- **Léky:** `stav === 'ano'` = „Vezměte si“, `ne` = „Neberte“ (pozastavený lék), `zeptat_se` = zeptejte se sestry. Čas skupiny z `kdy(lek.od)`, bez `od` platí teď; `veta.do` = „nejpozději do“. Mock rozdělený na `nazev` / `jak` / `naCo` / `proc` / `novy` sedí na `veta.nazev`, `veta.lek.davkovani`, `veta.lek.ucel`, `veta.lek.duvod_stavu`, `veta.lek.novy`; pole, které je `null`, prostě neukazuj (celé je vždy v `text`). Čas jednotlivé dávky („6:00“) API nemá, je jen ve volném textu. Premedikace před operací je v oblasti `priprava`. Odškrtnutí „Vzato“: kolečko jen u vět s `vzato !== null`, klepnutí `vzato(veta.id, !veta.vzato)`, stav po obnovení je ve `veta.vzato` (localStorage netřeba). Platí pro simulovaný den, druhý den je lék zase neodškrtnutý. 409 = lék začne později nebo se plán změnil: načíst `plan()` znovu.
+- **Léky:** `stav === 'ano'` = „Vezměte si“, `ne` = „Neberte“ (pozastavený lék), `zeptat_se` = zeptejte se sestry. Čas skupiny z `kdy(lek.od)`, bez `od` platí teď; `veta.do` = „nejpozději do“. Mock rozdělený na `nazev` / `jak` / `naCo` / `proc` / `novy` sedí na `veta.nazev`, `veta.lek.davkovani`, `veta.lek.ucel`, `veta.lek.duvod_stavu`, `veta.lek.novy`; pole, které je `null`, prostě neukazuj (celé je vždy v `text`). Čas jednotlivé dávky („6:00“) API nemá, je jen ve volném textu. Premedikace před operací je v oblasti `priprava`. „Vzato“: odškrtává jen sestra na své stanici (`PUT /api/vety/{id}/vzato`), tablet jen ukazuje `veta.vzato === true` a po události `vzato` si znovu načte `plan()`. Platí pro simulovaný den, druhý den je lék zase neodškrtnutý.
 - **Celý plán:** `vse` v pořadí, jak přijde (oblasti mají pevné pořadí). Nadpis podle `oblast`.
 
 Když `meni_se === true`, ukaž `upozorneni` nahoře. Věty o jídle a pití jsou v tu chvíli nahrazené jednou „Zeptejte se sestry, co teď smíte jíst a pít.“ Ta nemá `id`, takže u ní „Nerozumím“ neukazuj.
