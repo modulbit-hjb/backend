@@ -66,6 +66,8 @@ Tělo je celá JSON karta (formát `sample-patients/*.json`), nebo FHIR R4 `Bund
 
 `varovani` nevadí (neznámý `typ`/`stav`, u FHIR i doplněné výchozí hodnoty, začínají `fhir:`). Chyby (`chyby`) nahrání odmítnou celé.
 
+Když nová verze karty nemá událost, ke které sestra dřív zadala změnu (`doplneny` s `druh: historie`, třeba `U08` u FIKT-005 verze 2), nahrání projde a ta změna se přestane používat. Zůstane uložená a ve `varovani` je věta `doplněný údaj S01 (změna u události U08) se už nepoužije: …`. Novou změnu k události, kterou současná karta nemá, backend dál odmítne.
+
 ### Ručně psané listy (OCR)
 
 Jen když běží backend s `OPENROUTER_API_KEY`, jinak `503`. Sestra vyfotí ručně psané ordinace a dekurz, backend je přečte vision modelem (`RUKOPIS_MODEL`, výchozí `anthropic/claude-haiku-5.5`) a složí z nich **návrh karty**. Nic se neukládá: sestra návrh zkontroluje, opraví a nahraje přes [`POST /api/karty`](#post-apikarty). Úlohy žijí jen v paměti backendu 2 hodiny.

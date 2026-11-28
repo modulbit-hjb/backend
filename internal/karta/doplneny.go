@@ -20,8 +20,24 @@ type Doplneny struct {
 
 // SDoplnenymi returns a copy of the card with nurse-entered records merged in.
 // The row's znamo_od and sdeleni always win over anything inside Data.
-// The receiver is not modified.
+// The receiver is not modified. A change to an event the card does not have
+// is an error (used to validate a new record).
 func (k *Karta) SDoplnenymi(dopl []Doplneny) (*Karta, error) {
+	out, _, err := k.sloucit(dopl, false)
+	return out, err
+}
+
+// SDoplnenymiBezOsirelych is SDoplnenymi for a stored patient. A newer card
+// version may no longer have an event a nurse changed earlier (druh=historie,
+// e.g. version 2 of FIKT-005 has none of U05–U12). That change is left out
+// instead of failing, so the patient keeps working with the new version;
+// vynechane lists the records left out.
+func (k *Karta) SDoplnenymiBezOsirelych(dopl []Doplneny) (out *Karta, vynechane []Doplneny, err error) {
+	return k.sloucit(dopl, true)
+}
+
+func (k *Karta) sloucit(dopl []Doplneny, bezOsirelych bool) (*Karta, []Doplneny, error) {
+	var vynechane []Doplneny
 	out := *k
 	out.Ordinace = slices.Clone(k.Ordinace)
 	out.Udalosti = slices.Clone(k.Udalosti)
@@ -32,21 +48,21 @@ func (k *Karta) SDoplnenymi(dopl []Doplneny) (*Karta, error) {
 
 	for _, d := range dopl {
 		if d.ID == "" || d.ZnamoOd.IsZero() || !znameSdeleni[d.Sdeleni] {
-			return nil, fmt.Errorf("doplneny %q: id, znamo_od and a valid sdeleni are required", d.ID)
+			return nil, nil, fmt.Errorf("doplneny %q: id, znamo_od and a valid sdeleni are required", d.ID)
 		}
 		znamo := NewCas(d.ZnamoOd)
 		switch d.Druh {
 		case "ordinace":
 			var o Ordinace
 			if err := json.Unmarshal(d.Data, &o); err != nil {
-				return nil, fmt.Errorf("doplneny %s: %w", d.ID, err)
+				return nil, nil, fmt.Errorf("doplneny %s: %w", d.ID, err)
 			}
 			if err := over(d.ID, func(v *validator) {
 				v.enum("typ", o.Typ, typyOrdinaci)
 				v.cas("platnost_od", o.PlatnostOd, false)
 				v.casOpt("platnost_do", o.PlatnostDo)
 			}); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			o.ID, o.ZnamoOd, o.Sdeleni = d.ID, znamo, d.Sdeleni
 			if o.PlatnostOd.IsZero() {
@@ -57,15 +73,15 @@ func (k *Karta) SDoplnenymi(dopl []Doplneny) (*Karta, error) {
 		case "udalost":
 			var u Udalost
 			if err := json.Unmarshal(d.Data, &u); err != nil {
-				return nil, fmt.Errorf("doplneny %s: %w", d.ID, err)
+				return nil, nil, fmt.Errorf("doplneny %s: %w", d.ID, err)
 			}
 			u.ID, u.Sdeleni = d.ID, d.Sdeleni
 			if len(u.Historie) == 0 {
-				return nil, fmt.Errorf("doplneny %s: udalost needs at least one historie entry", d.ID)
+				return nil, nil, fmt.Errorf("doplneny %s: udalost needs at least one historie entry", d.ID)
 			}
 			for i := range u.Historie {
 				if err := overHistorii(d.ID, u.Historie[i]); err != nil {
-					return nil, err
+					return nil, nil, err
 				}
 				oznac(&u.Historie[i], d, znamo, u.UvolnenoOd)
 			}
@@ -74,15 +90,19 @@ func (k *Karta) SDoplnenymi(dopl []Doplneny) (*Karta, error) {
 
 		case "historie":
 			i, ok := idx[d.UdalostID]
+			if !ok && bezOsirelych {
+				vynechane = append(vynechane, d)
+				continue
+			}
 			if !ok {
-				return nil, fmt.Errorf("doplneny %s: unknown udalost %q", d.ID, d.UdalostID)
+				return nil, nil, fmt.Errorf("doplneny %s: unknown udalost %q", d.ID, d.UdalostID)
 			}
 			var h HistorieZaznam
 			if err := json.Unmarshal(d.Data, &h); err != nil {
-				return nil, fmt.Errorf("doplneny %s: %w", d.ID, err)
+				return nil, nil, fmt.Errorf("doplneny %s: %w", d.ID, err)
 			}
 			if err := overHistorii(d.ID, h); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			var uvolneno struct {
 				UvolnenoOd *Cas `json:"uvolneno_od"`
@@ -94,10 +114,10 @@ func (k *Karta) SDoplnenymi(dopl []Doplneny) (*Karta, error) {
 			out.Udalosti[i] = u
 
 		default:
-			return nil, fmt.Errorf("doplneny %s: unknown druh %q", d.ID, d.Druh)
+			return nil, nil, fmt.Errorf("doplneny %s: unknown druh %q", d.ID, d.Druh)
 		}
 	}
-	return &out, nil
+	return &out, vynechane, nil
 }
 
 func oznac(h *HistorieZaznam, d Doplneny, znamo Cas, uvolneno *Cas) {

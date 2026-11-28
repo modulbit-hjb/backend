@@ -46,7 +46,7 @@ func chybaKarty(w http.ResponseWriter, status int, err error) {
 // answers 201 with what POST /api/karty returns.
 func (s *server) ulozKartu(w http.ResponseWriter, r *http.Request, body []byte, k *karta.Karta, varovani []string) {
 	u := s.u
-	pacientID, verze, err := u.UlozKartu(r.Context(), k, body)
+	pacientID, verze, vynechane, err := u.UlozKartu(r.Context(), k, body)
 	if err != nil {
 		handleErr(w, "upload "+k.Pacient.ID, err)
 		return
@@ -61,7 +61,7 @@ func (s *server) ulozKartu(w http.ResponseWriter, r *http.Request, body []byte, 
 	s.poZmene(pacientID, "")
 	writeJSON(w, http.StatusCreated, map[string]any{
 		"pacient_id": pacientID, "karta_id": k.Pacient.ID, "verze": verze,
-		"varovani": varovani, "prepocet": prepocet,
+		"varovani": append(varovani, vynechane...), "prepocet": prepocet,
 	})
 }
 
