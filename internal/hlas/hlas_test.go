@@ -8,6 +8,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -137,16 +138,22 @@ func TestChybaSeNecachuje(t *testing.T) {
 
 func TestNahravkaSpojiVetyAPauzy(t *testing.T) {
 	h := novy(t, &falesny{})
-	b, err := h.Nahravka(t.Context(), []Cast{{Text: "Léky.", Pauza: 100 * time.Millisecond}, {Text: "Dieta.", Pauza: time.Second}}, Normalni)
+	casti := []Cast{{Text: "Léky.", Pauza: 100 * time.Millisecond}, {Text: "Dieta.", Pauza: time.Second, Veta: "v2"}, {Text: "Pohyb.", Veta: "v3"}}
+	b, zacatky, err := h.Nahravka(t.Context(), casti, Normalni)
 	if err != nil {
 		t.Fatal(err)
+	}
+	// Each part starts after the samples and pauses before it: 0, 10 + 0.1 s, 20 + 1.1 s.
+	want := []Zacatek{{"", 0}, {"v2", time.Duration(10+2205) * time.Second / 22050}, {"v3", time.Duration(10+2205+10+22050) * time.Second / 22050}}
+	if !slices.Equal(zacatky, want) {
+		t.Errorf("starts %v, want %v", zacatky, want)
 	}
 	w, err := cistWAV(b)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// 10 samples, 2205 samples of silence (0.1 s), 10 samples; no pause after the last.
-	if got, want := len(w.pcm), 2*(10+2205+10); got != want {
+	// 10 samples, 0.1 s of silence, 10 samples, 1 s of silence, 10 samples; no pause after the last.
+	if got, want := len(w.pcm), 2*(10+2205+10+22050+10); got != want {
 		t.Errorf("PCM %d bytes, want %d", got, want)
 	}
 	if size := binary.LittleEndian.Uint32(b[4:8]); int(size) != len(b)-8 {
@@ -160,7 +167,7 @@ func TestNahravkaSpojiVetyAPauzy(t *testing.T) {
 func TestSpojWAVRuznyFormat(t *testing.T) {
 	jiny := testWAV(10, 0)
 	binary.LittleEndian.PutUint32(jiny[24:28], 16000)
-	if _, err := spojWAV([]Usek{{Audio: testWAV(10, 0)}, {Audio: jiny}}); err == nil {
+	if _, _, err := spojWAV([]Usek{{Audio: testWAV(10, 0)}, {Audio: jiny}}); err == nil {
 		t.Error("joined WAVs with different sample rates")
 	}
 	if _, err := cistWAV([]byte("RIFF....WAVEjunk")); err == nil {

@@ -117,24 +117,31 @@ func nacti(ctx context.Context, q querier, id string, lock bool) (*nacteny, erro
 	if err != nil {
 		return nil, fmt.Errorf("stored card no longer parses: %w", err)
 	}
-	rows, err := q.Query(ctx, `
-		select id, druh, coalesce(udalost_id, ''), data, znamo_od, sdeleni
-		from doplneny_zaznam where pacient_id = $1 order by vytvoreno_at, id`, id)
+	dopl, err := nactiDoplneni(ctx, q, id)
 	if err != nil {
 		return nil, err
 	}
-	dopl, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (karta.Doplneny, error) {
+	// A nurse's change to an event a newer card version no longer has is left
+	// out (UlozKartu warns about it), so the patient does not stop working.
+	if n.Karta, _, err = k.SDoplnenymiBezOsirelych(dopl); err != nil {
+		return nil, err
+	}
+	return &n, nil
+}
+
+// nactiDoplneni loads the nurse-entered records of a patient in entry order.
+func nactiDoplneni(ctx context.Context, q querier, pacientID string) ([]karta.Doplneny, error) {
+	rows, err := q.Query(ctx, `
+		select id, druh, coalesce(udalost_id, ''), data, znamo_od, sdeleni
+		from doplneny_zaznam where pacient_id = $1 order by vytvoreno_at, id`, pacientID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (karta.Doplneny, error) {
 		var d karta.Doplneny
 		err := row.Scan(&d.ID, &d.Druh, &d.UdalostID, &d.Data, &d.ZnamoOd, &d.Sdeleni)
 		return d, err
 	})
-	if err != nil {
-		return nil, err
-	}
-	if n.Karta, err = k.SDoplnenymi(dopl); err != nil {
-		return nil, err
-	}
-	return &n, nil
 }
 
 // NactiPacienta returns the merged card and the patient's simulated time.
@@ -162,8 +169,9 @@ func audit(ctx context.Context, q querier, pacientID, kdo, akce string, data any
 
 // UlozKartu stores an upload as a new card version and creates the patient
 // on first upload, with sim_cas = pacient.znamo_od (hospitalizace.prijeti is
-// free text in some cards).
-func (u *Uloziste) UlozKartu(ctx context.Context, k *karta.Karta, raw []byte) (pacientID string, verze int, err error) {
+// free text in some cards). varovani lists nurse changes to events the new
+// version no longer has: they stay stored but no longer apply.
+func (u *Uloziste) UlozKartu(ctx context.Context, k *karta.Karta, raw []byte) (pacientID string, verze int, varovani []string, err error) {
 	var pokoj *string
 	if p := karta.Pokoj(k.Hospitalizace.Oddeleni); p != "" {
 		pokoj = &p
@@ -183,9 +191,28 @@ func (u *Uloziste) UlozKartu(ctx context.Context, k *karta.Karta, raw []byte) (p
 			returning verze`, pacientID, string(raw)).Scan(&verze); err != nil {
 			return err
 		}
-		return audit(ctx, tx, pacientID, "", "nahrani_karty", map[string]any{"verze": verze})
+		dopl, err := nactiDoplneni(ctx, tx, pacientID)
+		if err != nil {
+			return err
+		}
+		_, vynechane, err := k.SDoplnenymiBezOsirelych(dopl)
+		if err != nil {
+			return err
+		}
+		varovani = nil // a retried transaction starts over
+		var ids []string
+		for _, d := range vynechane {
+			ids = append(ids, d.ID)
+			varovani = append(varovani, fmt.Sprintf(
+				"doplněný údaj %s (změna u události %s) se už nepoužije: nová verze karty událost %s nemá", d.ID, d.UdalostID, d.UdalostID))
+		}
+		data := map[string]any{"verze": verze}
+		if len(ids) > 0 {
+			data["vynechane_doplneni"] = ids
+		}
+		return audit(ctx, tx, pacientID, "", "nahrani_karty", data)
 	})
-	return pacientID, verze, err
+	return pacientID, verze, varovani, err
 }
 
 // NastavSimCas moves the simulated time. It must not precede pacient.znamo_od.

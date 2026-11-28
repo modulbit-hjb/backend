@@ -69,6 +69,8 @@ Tělo je celá JSON karta (formát `sample-patients/*.json`), nebo FHIR R4 `Bund
 
 `varovani` nevadí (neznámý `typ`/`stav`, u FHIR i doplněné výchozí hodnoty, začínají `fhir:`). Chyby (`chyby`) nahrání odmítnou celé.
 
+Když nová verze karty nemá událost, ke které sestra dřív zadala změnu (`doplneny` s `druh: historie`, třeba `U08` u FIKT-005 verze 2), nahrání projde a ta změna se přestane používat. Zůstane uložená a ve `varovani` je věta `doplněný údaj S01 (změna u události U08) se už nepoužije: …`. Novou změnu k události, kterou současná karta nemá, backend dál odmítne.
+
 ### Ručně psané listy (OCR)
 
 Jen když běží backend s `OPENROUTER_API_KEY`, jinak `503`. Sestra vyfotí ručně psané ordinace a dekurz, backend je přečte vision modelem (`RUKOPIS_MODEL`, výchozí `anthropic/claude-haiku-5.5`) a složí z nich **návrh karty**. Nic se neukládá: sestra návrh zkontroluje, opraví a nahraje přes [`POST /api/karty`](#post-apikarty). Úlohy žijí jen v paměti backendu 2 hodiny.
@@ -604,6 +606,7 @@ Plán namluvený česky jako WAV (Piper, hlas `cs_CZ-jirka-medium`). Hlas čte *
 ```
 
 - **Znovu** = přehrát stejnou URL znovu. Audio se cachuje podle textu a rychlosti, podruhé se nesyntetizuje.
+- Hlavička `X-Vety` říká, kde v nahrávce začíná každá část, v sekundách jako query string v pořadí čtení: `=0.000&z1=1.520&=4.100&l1=5.300`. Klíč je `id` věty plánu, prázdný u názvu oblasti a `upozorneni`. Tablet podle ní ukazuje čtenou větu (`<audio>` hlavičky nevidí, takže zvuk stahuje přes `fetch`). Odpověď 304 hlavičku nemá, prohlížeč použije tu z cache.
 - Odpověď má `ETag` a `Cache-Control: private, no-cache`: prohlížeč se vždycky zeptá, a když se plán nezměnil, dostane 304 bez stahování. Funguje `Range` (Safari ho u `<audio>` potřebuje).
 - Po schválení plánu backend celý plán na pozadí namluví v obou rychlostech, takže první přehrání obvykle nečeká. Jinak první přehrání delšího textu chvíli trvá (Piper má 1 CPU).
 - Text se pro řeč upraví, význam ne: „v 7:30“ → „v sedm třicet“, „24. 11.“ → „dvacátého čtvrtého listopadu“, „do 0:00“ → „do půlnoci“, „5 mg“ → „5 miligramů“, „4×“ → „čtyřikrát“, „CT“ → „cé té“, závorky jako pauza. Nová zkratka v textech plánu se musí doplnit do `internal/hlas/text.go`.
