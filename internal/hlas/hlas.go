@@ -41,10 +41,19 @@ var (
 	ErrPrazdne    = errors.New("nothing to read")
 )
 
-// Cast is one sentence of a recording and the pause after it.
+// Cast is one sentence of a recording and the pause after it. Veta is the
+// plan sentence it reads ("" for a section name or the notice).
 type Cast struct {
 	Text  string
 	Pauza time.Duration
+	Veta  string
+}
+
+// Zacatek is where a part of a recording starts, so the tablet can show
+// which sentence is being read. Veta is "" for a section name or the notice.
+type Zacatek struct {
+	Veta string
+	Od   time.Duration
 }
 
 type Hlas struct {
@@ -160,30 +169,37 @@ func (h *Hlas) Znacka(casti []Cast, r Rychlost) string {
 	return hex.EncodeToString(s.Sum(nil))[:32]
 }
 
-// Nahravka reads the parts one after another as one WAV.
-func (h *Hlas) Nahravka(ctx context.Context, casti []Cast, r Rychlost) ([]byte, error) {
+// Nahravka reads the parts one after another as one WAV and says where each
+// part starts in it (parts with nothing to say are left out).
+func (h *Hlas) Nahravka(ctx context.Context, casti []Cast, r Rychlost) ([]byte, []Zacatek, error) {
 	var useky []Usek
+	var vety []string
 	for _, c := range casti {
 		b, err := h.Veta(ctx, c.Text, r)
 		if errors.Is(err, ErrPrazdne) {
 			continue
 		}
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		useky = append(useky, Usek{Audio: b, Pauza: c.Pauza})
+		vety = append(vety, c.Veta)
 	}
-	switch len(useky) {
-	case 0:
-		return nil, ErrPrazdne
-	case 1:
-		return useky[0].Audio, nil
+	if len(useky) == 0 {
+		return nil, nil, ErrPrazdne
 	}
-	b, err := spojWAV(useky)
-	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrNedostupny, err)
+	b, od := useky[0].Audio, []time.Duration{0}
+	if len(useky) > 1 {
+		var err error
+		if b, od, err = spojWAV(useky); err != nil {
+			return nil, nil, fmt.Errorf("%w: %v", ErrNedostupny, err)
+		}
 	}
-	return b, nil
+	zacatky := make([]Zacatek, len(vety))
+	for i, v := range vety {
+		zacatky[i] = Zacatek{Veta: v, Od: od[i]}
+	}
+	return b, zacatky, nil
 }
 
 // Priprav synthesizes texts in the background at both speeds, so the tablet

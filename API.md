@@ -564,6 +564,7 @@ Plán namluvený česky jako WAV (Piper, hlas `cs_CZ-jirka-medium`). Hlas čte *
 ```
 
 - **Znovu** = přehrát stejnou URL znovu. Audio se cachuje podle textu a rychlosti, podruhé se nesyntetizuje.
+- Hlavička `X-Vety` říká, kde v nahrávce začíná každá část, v sekundách jako query string v pořadí čtení: `=0.000&z1=1.520&=4.100&l1=5.300`. Klíč je `id` věty plánu, prázdný u názvu oblasti a `upozorneni`. Tablet podle ní ukazuje čtenou větu (`<audio>` hlavičky nevidí, takže zvuk stahuje přes `fetch`). Odpověď 304 hlavičku nemá, prohlížeč použije tu z cache.
 - Odpověď má `ETag` a `Cache-Control: private, no-cache`: prohlížeč se vždycky zeptá, a když se plán nezměnil, dostane 304 bez stahování. Funguje `Range` (Safari ho u `<audio>` potřebuje).
 - Po schválení plánu backend celý plán na pozadí namluví v obou rychlostech, takže první přehrání obvykle nečeká. Jinak první přehrání delšího textu chvíli trvá (Piper má 1 CPU).
 - Text se pro řeč upraví, význam ne: „v 7:30“ → „v sedm třicet“, „24. 11.“ → „dvacátého čtvrtého listopadu“, „do 0:00“ → „do půlnoci“, „5 mg“ → „5 miligramů“, „4×“ → „čtyřikrát“, „CT“ → „cé té“, závorky jako pauza. Nová zkratka v textech plánu se musí doplnit do `internal/hlas/text.go`.

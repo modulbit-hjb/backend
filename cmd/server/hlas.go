@@ -57,7 +57,7 @@ func castiHlasu(p *uloziste.PacientskyPlan, q url.Values) ([]hlas.Cast, error) {
 		}
 		v := p.Vety[i]
 		if varianta == "" {
-			return []hlas.Cast{{Text: v.Text}}, nil
+			return []hlas.Cast{{Text: v.Text, Veta: v.ID}}, nil
 		}
 		if len(v.Jednodussi) == 0 {
 			return nil, &uloziste.ChybaVstupu{Zprava: "this sentence has no simpler wording"}
@@ -75,7 +75,7 @@ func castiHlasu(p *uloziste.PacientskyPlan, q url.Values) ([]hlas.Cast, error) {
 		var out []hlas.Cast
 		for _, v := range p.Vety {
 			if v.Oblast == plan.Oblast(oblast) {
-				out = append(out, hlas.Cast{Text: v.Text, Pauza: pauzaVeta})
+				out = append(out, hlas.Cast{Text: v.Text, Pauza: pauzaVeta, Veta: v.ID})
 			}
 		}
 		return out, nil
@@ -93,7 +93,7 @@ func castiHlasu(p *uloziste.PacientskyPlan, q url.Values) ([]hlas.Cast, error) {
 			out = append(out, hlas.Cast{Text: nazvyOblasti[v.Oblast], Pauza: pauzaVeta})
 			predchozi = v.Oblast
 		}
-		out = append(out, hlas.Cast{Text: v.Text, Pauza: pauzaVeta})
+		out = append(out, hlas.Cast{Text: v.Text, Pauza: pauzaVeta, Veta: v.ID})
 	}
 	return out, nil
 }
@@ -137,7 +137,7 @@ func (s *server) hlasPlanu(w http.ResponseWriter, r *http.Request, pacientID str
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
-	b, err := s.hlas.Nahravka(r.Context(), casti, rychlost)
+	b, zacatky, err := s.hlas.Nahravka(r.Context(), casti, rychlost)
 	switch {
 	case errors.Is(err, hlas.ErrPrazdne):
 		writeErr(w, http.StatusNotFound, err.Error())
@@ -154,6 +154,7 @@ func (s *server) hlasPlanu(w http.ResponseWriter, r *http.Request, pacientID str
 		return
 	}
 	w.Header().Set("Content-Type", "audio/wav")
+	w.Header().Set("X-Vety", hlavickaVet(zacatky))
 	http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(b))
 }
 
@@ -183,4 +184,21 @@ func (s *server) pripravHlas(r *http.Request, pacientID string) {
 		texty[i] = c.Text
 	}
 	s.hlas.Priprav(pacientID, texty)
+}
+
+// hlavickaVet says where each part of the recording starts, in seconds, as
+// a query string ("=0.000&z1=1.520&l1=4.200"): the plan sentence id, or an
+// empty one for a section name or the notice. The tablet shows the sentence
+// being read from it. A 304 keeps the header the browser has cached.
+func hlavickaVet(zacatky []hlas.Zacatek) string {
+	var b strings.Builder
+	for i, z := range zacatky {
+		if i > 0 {
+			b.WriteByte('&')
+		}
+		b.WriteString(url.QueryEscape(z.Veta))
+		b.WriteByte('=')
+		b.WriteString(strconv.FormatFloat(z.Od.Seconds(), 'f', 3, 64))
+	}
+	return b.String()
 }
