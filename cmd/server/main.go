@@ -35,6 +35,10 @@ type server struct {
 	// rukopis is nil without OPENROUTER_API_KEY; POST /api/rukopis then answers 503.
 	rukopis *rukopis.Klient
 	ulohy   ulohyRukopisu
+	// parafraze writes the child texts (same OpenRouter key, PARAFRAZE_MODEL);
+	// nil without the key: children then see the original approved texts.
+	parafraze *rukopis.Klient
+	detske    detske
 	// passkey is nil without PASSKEY_RP_ID; tablets then need no passkey or PIN
 	// and /api/pacient/passkey* and /api/pacient/pin answer 503.
 	passkey *webauthn.WebAuthn
@@ -84,8 +88,11 @@ func main() {
 	if klic := os.Getenv("OPENROUTER_API_KEY"); klic != "" {
 		s.rukopis = rukopis.New(klic, os.Getenv("RUKOPIS_MODEL"))
 		log.Printf("rukopis: reading handwriting with %s", s.rukopis.Model)
+		s.parafraze = rukopis.New(klic, os.Getenv("PARAFRAZE_MODEL"))
+		s.parafraze.HTTP.Timeout = 90 * time.Second
+		log.Printf("parafraze: child texts with %s", s.parafraze.Model)
 	} else {
-		log.Print("rukopis: OPENROUTER_API_KEY not set, /api/rukopis answers 503")
+		log.Print("rukopis: OPENROUTER_API_KEY not set, /api/rukopis answers 503, children see the original texts")
 	}
 	if rpID := os.Getenv("PASSKEY_RP_ID"); rpID != "" {
 		if s.passkey, err = novyPasskey(rpID, os.Getenv("PASSKEY_ORIGINS")); err != nil {
@@ -127,6 +134,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/pacienti", s.getPacienti())
 	mux.HandleFunc("POST /api/pacienti/{id}/archivovat", s.postArchivovat(false))
 	mux.HandleFunc("POST /api/pacienti/{id}/obnovit", s.postArchivovat(true))
+	mux.HandleFunc("PUT /api/pacienti/{id}/dite", s.putDite())
 	mux.HandleFunc("GET /api/pacienti/{id}/karta", s.getKarta())
 	mux.HandleFunc("GET /api/pacienti/{id}/fhir", s.getFhir())
 	mux.HandleFunc("GET /api/pacienti/{id}/zdroje/{zdroj}", s.getZdroj())

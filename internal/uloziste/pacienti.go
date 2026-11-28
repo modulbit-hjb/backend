@@ -27,6 +27,7 @@ type PolozkaSeznamu struct {
 	// Sparovano: number of tablets with an active session.
 	Sparovano    int        `json:"sparovano"`
 	ArchivovanAt *time.Time `json:"archivovan_at"`
+	Dite         Dite       `json:"dite"`
 }
 
 // Upozorneni counts open (unhandled) alerts by type.
@@ -47,7 +48,10 @@ func (u *Uloziste) Seznam(ctx context.Context, archiv bool) ([]PolozkaSeznamu, e
 		       count(*) filter (where a.typ = 'zavolat_sestru'),
 		       count(*) filter (where a.typ = 'nerozumi'),
 		       p.archivovan_at,
-		       (select count(*) from session where pacient_id = p.id and zruseno_at is null)
+		       (select count(*) from session where pacient_id = p.id and zruseno_at is null),
+		       p.dite, p.profil,
+		       (select case when (data->'pacient'->>'vek') ~ '^[0-9]{1,3}$' then (data->'pacient'->>'vek')::int end
+		        from karta_verze where pacient_id = p.id order by verze desc limit 1)
 		from pacient p
 		left join plan k on k.pacient_id = p.id and k.stav = 'koncept'
 		left join plan s on s.pacient_id = p.id and s.stav = 'schvaleny'
@@ -62,7 +66,9 @@ func (u *Uloziste) Seznam(ctx context.Context, archiv bool) ([]PolozkaSeznamu, e
 		var p PolozkaSeznamu
 		err := row.Scan(&p.ID, &p.KartaID, &p.Jmeno, &p.Pokoj, &p.SimCas, &p.VerzeKarty,
 			&p.KonceptID, &p.SchvalenoAt,
-			&p.Upozorneni.JeMiZle, &p.Upozorneni.ZavolatSestru, &p.Upozorneni.Nerozumi, &p.ArchivovanAt, &p.Sparovano)
+			&p.Upozorneni.JeMiZle, &p.Upozorneni.ZavolatSestru, &p.Upozorneni.Nerozumi, &p.ArchivovanAt, &p.Sparovano,
+			&p.Dite.Rucne, &p.Dite.Profil, &p.Dite.Vek)
+		p.Dite.dopln()
 		switch {
 		case p.KonceptID != nil:
 			p.StavPlanu = "ceka_na_schvaleni"

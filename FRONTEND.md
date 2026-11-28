@@ -134,6 +134,8 @@ Jak to sedí na současné obrazovky (data z `src/pacient.js`):
 - **Léky:** `stav === 'ano'` = „Vezměte si“, `ne` = „Neberte“ (pozastavený lék), `zeptat_se` = zeptejte se sestry. Čas skupiny z `kdy(lek.od)`, bez `od` platí teď; `veta.do` = „nejpozději do“. Mock rozdělený na `nazev` / `jak` / `naCo` / `proc` / `novy` sedí na `veta.nazev`, `veta.lek.davkovani`, `veta.lek.ucel`, `veta.lek.duvod_stavu`, `veta.lek.novy`; pole, které je `null`, prostě neukazuj (celé je vždy v `text`). Čas jednotlivé dávky („6:00“) API nemá, je jen ve volném textu. Premedikace před operací je v oblasti `priprava`. „Vzato“: odškrtává jen sestra na své stanici (`PUT /api/vety/{id}/vzato`), tablet jen ukazuje `veta.vzato === true` a po události `vzato` si znovu načte `plan()`. Platí pro simulovaný den, druhý den je lék zase neodškrtnutý.
 - **Celý plán:** `vse` v pořadí, jak přijde (oblasti mají pevné pořadí). Nadpis podle `oblast`.
 
+**Dítě:** když `plan().dite` (nebo `ja().dite`) není `null`, je pacient dítě (věk z karty pod 18, nebo přepnula sestra). `text` a `jednodussi` jsou pak schválená dětská parafráze (tykání, podle profilu `dite.profil`: `strach_krev`, `citlivy`, `autismus`), kde ji sestra schválila, jinak původní schválený text. Zobrazuj je stejně jako u dospělého, jen v dětském vzhledu (maskot Polštík). Pole z karty (`nazev`, `lek.*`, časy) jsou jen ta, která dětský text uvádí. Detail v `API.md`, sekce Dětský režim.
+
 Když `meni_se === true`, ukaž `upozorneni` nahoře. Věty o jídle a pití jsou v tu chvíli nahrazené jednou „Zeptejte se sestry, co teď smíte jíst a pít.“ Ta nemá `id`, takže u ní „Nerozumím“ neukazuj.
 
 ## 6. Živé změny (SSE)

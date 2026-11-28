@@ -50,7 +50,23 @@ func (u *Uloziste) Migruj(ctx context.Context) error {
 			data            jsonb not null,
 			vytvoreno_at    timestamptz not null default now()
 		);
-		create index if not exists passkey_session_hash_idx on passkey (session_hash);`)
+		create index if not exists passkey_session_hash_idx on passkey (session_hash);
+		alter table pacient add column if not exists dite boolean;
+		alter table pacient add column if not exists profil text[] not null default '{}';
+		alter table plan_veta add column if not exists text_detsky text;
+		alter table plan_veta add column if not exists jednodussi_detske text[] not null default '{}';
+		alter table plan_veta add column if not exists detsky_stav text;
+		alter table plan_veta add column if not exists detsky_profil text;
+		create table if not exists parafraze (
+			zdroj_hash      text not null,
+			profil          text not null,
+			zdroj_text      text not null,
+			text            text not null,
+			jednodussi      text[] not null default '{}',
+			model           text not null,
+			vytvoreno_at    timestamptz not null default now(),
+			primary key (zdroj_hash, profil)
+		);`)
 	return err
 }
 

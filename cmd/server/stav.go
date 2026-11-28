@@ -163,7 +163,12 @@ func (s *server) getPlany() http.HandlerFunc {
 			handleErr(w, "plans "+id, err)
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"koncept": koncept, "schvaleny": schvaleny})
+		d, err := u.Dite(r.Context(), id)
+		if err != nil {
+			handleErr(w, "plans dite "+id, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"koncept": koncept, "schvaleny": schvaleny, "dite": d, "ai": s.parafraze != nil})
 	}
 }
 
@@ -211,15 +216,26 @@ func (s *server) patchVeta() http.HandlerFunc {
 		id := r.PathValue("id")
 		var req struct {
 			Text string `json:"text"`
-			Kdo  string `json:"kdo"`
+			// TextDetsky edits only the child text ("" = the child sees the original).
+			TextDetsky *string `json:"text_detsky"`
+			Kdo        string  `json:"kdo"`
 		}
 		if !decode(w, r, &req) {
 			return
 		}
-		pacientID, err := u.UpravVetu(r.Context(), id, req.Text, req.Kdo)
+		var pacientID string
+		var err error
+		if req.TextDetsky != nil {
+			pacientID, err = u.UpravDetskouVetu(r.Context(), id, *req.TextDetsky, req.Kdo)
+		} else {
+			pacientID, err = u.UpravVetu(r.Context(), id, req.Text, req.Kdo)
+		}
 		if err != nil {
 			handleErr(w, "edit "+id, err)
 			return
+		}
+		if req.TextDetsky == nil {
+			s.pripravDetske(pacientID) // the child text follows the edited text
 		}
 		s.sestre("plan", map[string]any{"pacient_id": pacientID, "vysledek": "uprava_vety", "veta_id": id})
 		s.poZmene(pacientID, req.Kdo)

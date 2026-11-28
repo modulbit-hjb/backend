@@ -202,6 +202,8 @@ type InfoPacienta struct {
 	// How the tablet should look for this patient by default (big text, slower
 	// voice), from the card at sim_cas; null when the card gives no reason.
 	VychoziNastaveni *karta.VychoziNastaveni `json:"vychozi_nastaveni"`
+	// Dite: the tablet switches to the child mode; nil for adults.
+	Dite *Dite `json:"dite"`
 }
 
 func (u *Uloziste) Info(ctx context.Context, pacientID string) (*InfoPacienta, error) {
@@ -213,6 +215,11 @@ func (u *Uloziste) Info(ctx context.Context, pacientID string) (*InfoPacienta, e
 	}
 	if err != nil {
 		return nil, err
+	}
+	if d, err := nactiDite(ctx, u.pool, pacientID); err != nil {
+		return nil, err
+	} else if d.Je {
+		i.Dite = d
 	}
 	// Default settings are a convenience: if the card cannot be loaded the
 	// tablet still gets its name and time and keeps its current look.

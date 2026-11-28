@@ -9,7 +9,8 @@ import (
 
 // Events say what changed and for whom; clients re-fetch the data.
 //
-// Nurse channel: pacient (list changed), plan (koncept / schváleno / beze změny),
+// Nurse channel: pacient (list changed), plan (koncept / schváleno / beze změny /
+// detske_texty: child texts of the concept are ready / profil_ditete),
 // upozorneni, upozorneni_prijato, upozorneni_vyrizeno, reakce, vzato (medication ticked off).
 // Patient channel: plan (re-fetch /api/pacient/plan), odparovano (show the pairing screen),
 // upozorneni_prijato (the nurse is on the way), upozorneni_vyrizeno (the nurse handled
@@ -29,6 +30,9 @@ func (s *server) pacientovi(pacientID, typ string, data map[string]any) {
 func (s *server) poPrepoctu(pacientID string, p uloziste.Prepocet) {
 	s.sestre("plan", map[string]any{"pacient_id": pacientID, "vysledek": p.Vysledek, "plan_id": p.PlanID})
 	s.pacientovi(pacientID, "plan", map[string]any{"meni_se": p.Vysledek == "novy_koncept"})
+	if p.Vysledek == "novy_koncept" {
+		s.pripravDetske(pacientID) // no-op for adults
+	}
 }
 
 func (s *server) getUdalostiSestra() http.HandlerFunc {

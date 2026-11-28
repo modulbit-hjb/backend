@@ -47,9 +47,12 @@ Aktivní pacienti. `?archiv=1` vrátí archivované. Pacienti s otevřeným „j
   "koncept_id": "e4f76695-…",
   "schvaleno_at": null,
   "upozorneni": {"je_mi_zle": 0, "zavolat_sestru": 0, "nerozumi": 0},
-  "archivovan_at": null
+  "archivovan_at": null,
+  "dite": {"je": false, "vek": 67, "rucne": null, "profil": []}
 }]}
 ```
+
+`dite` viz [Dětský režim](#dětský-režim).
 
 `stav_planu`: `ceka_na_schvaleni` (existuje koncept) · `schvaleno` · `zadny`.
 `upozorneni` počítá jen nevyřízená.
@@ -165,9 +168,31 @@ Tělo nepovinné: `{"kdo": "Jana Nováková"}` (jde do `Provenance`). Zapíše h
 
 Poslední zápis (i ten na pozadí): `{"fhir_id": "FIKT-001", "souhrn": {…jako u odeslat}, "chyba": "…", "cas": "…", "probiha": 0}`, nebo `{"souhrn": null, "probiha": 0}`, když od startu backendu žádný nebyl. `probiha` = kolik zápisů na pozadí ještě běží (> 0 → „čeká na odeslání“). Drží se jen v paměti.
 
+### Dětský režim
+
+Pacient je dítě, když `pacient.vek` z karty je pod 18 let, nebo když to sestra přepne ručně. Pro dítě backend přes OpenRouter (stejný `OPENROUTER_API_KEY` jako rukopis, model `PARAFRAZE_MODEL`, výchozí `anthropic/claude-haiku-5.5`) přepíše každou větu konceptu do dětské řeči podle profilu (`internal/parafraze`). Sestra dětské texty schvaluje spolu s plánem.
+
+```json
+"dite": {"je": true, "vek": 8, "rucne": null, "profil": ["strach_krev", "autismus"]}
+```
+
+- `je`: dětský režim platí. `vek`: z poslední verze karty (`null`, když chybí). `rucne`: `true`/`false` = sestra přepnula, `null` = podle věku.
+- `profil`: `strach_krev` (bojí se krve a jehel: žádná slova krev, jehla, píchnutí…), `citlivy` (citlivé, úzkostné: klidně, bez strašidelných slov, nic nezamlčet), `autismus` (PAS: doslovně, krok za krokem, bez metafor, „možná“ jen když to věta říká). Věkové pásmo (do 6, 7–12, 13–17 let) mění délku vět a slova.
+- AI dostane jen hotové věty plánu (oblast, stav, text), nikdy kartu, takže se k ní nedostane nic, co plán neukazuje (`az_po_osobnim_sdeleni`, neznámý čas).
+- Každý výstup backend zkontroluje (`parafraze.Zkontroluj`): žádné číslo, čas, číslovka ani jednotka, která není v původní větě; žádný slib „nebude to bolet“; nejistota („nevíme“, „nerozhodlo se“) a „zeptej se sestry“ zůstanou; u jídla a pití se stavem `ne`/`nevime` text jasně řekne „nejez / nepij / nalačno“ a mimo `ano` nikdy „smíš jíst“; u `strach_krev` žádné zakázané slovo. Věta, která neprojde (nebo AI selže, nebo klíč chybí), dostane `detsky_stav: "puvodni"` a dítě uvidí původní schválený text.
+- Výsledky, které prošly, jsou v mezipaměti `parafraze` (věta + oblast + stav + profil), takže přepočet plánu se stejnými větami AI nevolá.
+
+#### `PUT /api/pacienti/{id}/dite`
+
+```json
+{"rucne": true, "profil": ["strach_krev"], "kdo": "sestra Jana"}
+```
+
+`rucne: null` = podle věku. Neznámý příznak → 400. Odpověď `{"dite": {…}, "plan_id": "…" | null}`. Když je pacient dítě, dětské texty konceptu se smažou a připraví znovu; když koncept není, vznikne kopie schváleného plánu jako nový koncept (dětské texty pro nový profil musí sestra schválit). Na tablet jde událost `plan` (přepne vzhled), sestře `pacient` a `plan`. Až jsou dětské texty hotové, sestře přijde `plan` s `vysledek: "detske_texty"`.
+
 ### `GET /api/pacienti/{id}/plany`
 
-Koncept a schválený plán, kterýkoli může být `null`.
+Koncept a schválený plán, kterýkoli může být `null`. Navíc `dite` (viz [Dětský režim](#dětský-režim)) a `ai: true|false` (jestli je AI pro dětské texty zapnutá).
 
 ```json
 {"koncept": {
@@ -183,10 +208,15 @@ Koncept a schválený plán, kterýkoli může být `null`.
      "klic": "jidlo_piti:stav",
      "cas": null, "od": null, "do": null,
      "nazev": null, "duvod": null, "lek": null,
-     "reakce": null, "nerozumim": 0, "vzato": null, "kdy": null
+     "reakce": null, "nerozumim": 0, "vzato": null, "kdy": null,
+     "text_detsky": "Teď můžeš jíst normální jídlo.", "jednodussi_detske": ["Můžeš jíst."], "detsky_stav": "ok"
    }]},
- "schvaleny": null}
+ "schvaleny": null,
+ "dite": {"je": true, "vek": 8, "rucne": null, "profil": []},
+ "ai": true}
 ```
+
+- `text_detsky`, `jednodussi_detske`, `detsky_stav`: dětská parafráze. `detsky_stav`: `null` = připravuje se (u dospělého zůstává `null` a nic se nedělá), `ok` = AI, prošlo kontrolou, `puvodni` = dítě uvidí `text` (`text_detsky` je `null`), `upraveno` = napsala sestra. Dokud je u dítěte některá věta `null`, frontend schválení nepustí (připraví se do 2 minut, jinak `puvodni`).
 
 - `text` je to, co uvidí pacient (po úpravě sestrou), `text_puvodni` je ze šablony.
 - `zdroje` jsou id údajů, ze kterých věta vychází. Detail přes `/zdroje/{zdroj}`.
@@ -212,7 +242,13 @@ Koncept a schválený plán, kterýkoli může být `null`.
 {"text": "Zatím nic nejezte a nepijte.", "kdo": "sestra Jana"}
 ```
 
-Jen ve větě konceptu (jinak 409). `text_puvodni` a `zdroje` zůstanou. Úprava smaže `jednodussi`, protože varianty vznikly z původního textu, a vynuluje `cas`/`od`/`do` a pole z karty (`nazev`, `duvod`, `lek.*`), které nový text už neuvádí.
+Jen ve větě konceptu (jinak 409). `text_puvodni` a `zdroje` zůstanou. Úprava smaže `jednodussi`, protože varianty vznikly z původního textu, a vynuluje `cas`/`od`/`do` a pole z karty (`nazev`, `duvod`, `lek.*`), které nový text už neuvádí. Dětský text se z upraveného textu připraví znovu.
+
+```json
+{"text_detsky": "Zatím nic nejez a nepij.", "kdo": "sestra Jana"}
+```
+
+S `text_detsky` se mění jen dětský text (`detsky_stav: "upraveno"`), `""` = dítě uvidí původní `text` (`puvodni`).
 
 ### `PUT /api/vety/{id}/vzato`
 
@@ -475,6 +511,8 @@ Platný kód nastaví cookie a vrátí totéž co `GET /api/pacient` (s passkey 
 
 S passkey navíc `"passkey": true|false` (tablet má registrovaný klíč) a `"pin": true|false` (má nastavený PIN). Když jsou obě `false`, tablet ukáže vytvoření klíče a plán nenačítá. Tenhle endpoint odpovídá i bez klíče.
 
+`dite` = pacient je dítě (viz [Dětský režim](#dětský-režim)), tablet ukáže dětský vzhled s maskotem; u dospělého `null`.
+
 `vychozi_nastaveni` = jak má tablet vypadat, dokud si pacient nastavení nezmění sám (#43 ve frontendu). Počítá se jen z karty v `sim_cas` (`internal/karta/nastaveni.go`), nic se nedomýšlí; `null`, když karta nedává důvod nic měnit. Chybějící pole = neměnit.
 
 | Důvod | Kdy | Nastaví |
@@ -544,6 +582,8 @@ Poslední schválený plán. Stejnou odpověď dostane sestra pro náhled na `GE
 - `meni_se: true` = čeká nový koncept; všechny věty o jídle a pití jsou nahrazené „zeptejte se sestry“.
 - Bez schváleného plánu: `upozorneni: "Plán dne pro Vás zatím připravujeme. Zeptejte se sestry."` a jen věta o jídle.
 - Věty s `oblast: "zmena"` jsou „co se změnilo“ od minulého schváleného plánu, nemají `stav`.
+
+U dítěte je navíc `dite` (jinak `null`) a věty mají `text` a `jednodussi` z **schválené** dětské parafráze, kde nějaká je (jinak původní schválený text). `cas`/`od`/`do`, `nazev`, `duvod` a `lek.*` pak zůstanou jen ty, které dětský text uvádí. Vlastní věty backendu jsou v tykání („Než něco sníš nebo vypiješ, zeptej se sestry.“). Hlas čte totéž.
 
 Věty mají i `reakce` a `nerozumim` (viz plány sestry), aby tablet po obnovení stránky věděl, co pacient už potvrdil, a `vzato` (odškrtnutý lék, `null` = u věty nic odškrtávat nejde).
 

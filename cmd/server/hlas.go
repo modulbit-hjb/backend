@@ -32,6 +32,19 @@ var nazvyOblasti = map[plan.Oblast]string{
 	plan.Vysledky:  "Výsledky.",
 }
 
+// For a child (tykání, no „krve“ for a child afraid of blood).
+var nazvyOblastiDite = map[plan.Oblast]string{
+	plan.Konzilia: "Kdo za tebou přijde.",
+	plan.Odbery:   "Odběry.",
+}
+
+func nazevOblasti(p *uloziste.PacientskyPlan, o plan.Oblast) string {
+	if n, ok := nazvyOblastiDite[o]; ok && p.Dite != nil {
+		return n
+	}
+	return nazvyOblasti[o]
+}
+
 const (
 	pauzaVeta   = 600 * time.Millisecond
 	pauzaOblast = 1200 * time.Millisecond
@@ -90,7 +103,7 @@ func castiHlasu(p *uloziste.PacientskyPlan, q url.Values) ([]hlas.Cast, error) {
 			if n := len(out); n > 0 {
 				out[n-1].Pauza = pauzaOblast
 			}
-			out = append(out, hlas.Cast{Text: nazvyOblasti[v.Oblast], Pauza: pauzaVeta})
+			out = append(out, hlas.Cast{Text: nazevOblasti(p, v.Oblast), Pauza: pauzaVeta})
 			predchozi = v.Oblast
 		}
 		out = append(out, hlas.Cast{Text: v.Text, Pauza: pauzaVeta})

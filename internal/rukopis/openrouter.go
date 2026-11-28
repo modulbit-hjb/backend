@@ -75,6 +75,12 @@ type odpoved struct {
 	} `json:"error"`
 }
 
+// JSON is zavolej for other packages (the child paraphrase uses the same
+// OpenRouter client): one request whose answer must follow schema.
+func (k *Klient) JSON(ctx context.Context, system string, uzivatel any, nazev string, schema map[string]any, maxTokens int, out any) (Cena, error) {
+	return k.zavolej(ctx, system, uzivatel, nazev, schema, maxTokens, out)
+}
+
 // zavolej sends one request whose answer must follow schema and decodes it into out.
 func (k *Klient) zavolej(ctx context.Context, system string, uzivatel any, nazev string, schema map[string]any, maxTokens int, out any) (Cena, error) {
 	telo, err := json.Marshal(map[string]any{

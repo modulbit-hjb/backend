@@ -9,7 +9,11 @@ create table pacient (
     pokoj           text,
     sim_cas         timestamptz not null,          -- aktuální simulovaný čas pacienta
     archivovan_at   timestamptz,
-    vytvoreno_at    timestamptz not null default now()
+    vytvoreno_at    timestamptz not null default now(),
+    -- dětský režim: null = podle věku z karty (pacient.vek < 18), true/false = sestra přepnula ručně
+    dite            boolean,
+    -- profil dítěte pro dětskou parafrázi: 'strach_krev','citlivy','autismus'
+    profil          text[] not null default '{}'
 );
 -- Stejná karta smí být jen u jednoho aktivního pacienta. Archivovaný zůstává; když se
 -- jeho karta nahraje znovu, vznikne nový pacient (verze 1).
@@ -87,11 +91,29 @@ create table plan_veta (
     nazev           text,                          -- název ordinace / události / výsledku
     duvod           text,                          -- důvod z karty
     lek             jsonb,                         -- {cesta, davkovani, ucel, duvod_stavu, novy} u léku
+    -- dětská parafráze (jen u dítěte), schvaluje se spolu s plánem; ukazuje se jen ze schváleného plánu
+    text_detsky     text,                          -- null = dítě uvidí `text`
+    jednodussi_detske text[] not null default '{}',
+    detsky_stav     text,                          -- null = připravuje se | 'ok' | 'puvodni' (AI vypnutá/selhala/porušila pravidlo) | 'upraveno' (sestra)
+    detsky_profil   text,                          -- pro jaký profil vznikla, např. '7-12|autismus,strach_krev'
     check (cardinality(zdroje) > 0),
     check ((oblast = 'zmena') = (stav is null))
 );
 
 create index on plan_veta (plan_id, poradi);
+
+-- mezipaměť dětských parafrází: stejná věta (oblast + stav + text) a stejný profil = stejný text,
+-- aby se při každém přepočtu plánu nevolala AI znovu. Jen texty, které prošly kontrolou pravidel.
+create table parafraze (
+    zdroj_hash      text not null,                 -- sha256(oblast, stav, text)
+    profil          text not null,                 -- '7-12|autismus,strach_krev'
+    zdroj_text      text not null,
+    text            text not null,
+    jednodussi      text[] not null default '{}',
+    model           text not null,
+    vytvoreno_at    timestamptz not null default now(),
+    primary key (zdroj_hash, profil)
+);
 
 -- PACIENT → SESTRA ---------------------------------------------------------
 

@@ -26,6 +26,12 @@ type UlozenaVeta struct {
 	// Kdy is when the thing the sentence is about happens or happened (see
 	// doplnKdy); nil when no card record behind it has a time.
 	Kdy *time.Time `json:"kdy"`
+	// Child mode (see Dite): the paraphrase the nurse approves with the plan.
+	// DetskyStav: nil = still being prepared (or not a child), ok, puvodni
+	// (the child sees text: AI off, failed or broke a rule), upraveno (nurse).
+	TextDetsky       *string  `json:"text_detsky"`
+	JednodussiDetske []string `json:"jednodussi_detske"`
+	DetskyStav       *string  `json:"detsky_stav"`
 }
 
 type UlozenyPlan struct {
@@ -64,7 +70,7 @@ func nactiPlan(ctx context.Context, q querier, pacientID, stavPlanu string) (*Ul
 	}
 	rows, err := q.Query(ctx, `
 		select v.id::text, v.oblast, v.poradi, coalesce(v.stav, ''), v.text, v.text_puvodni, v.jednodussi, v.zdroje, v.klic, v.cas, v.od,
-		       v."do", v.nazev, v.duvod, v.lek,
+		       v."do", v.nazev, v.duvod, v.lek, v.text_detsky, v.jednodussi_detske, v.detsky_stav,
 		       (select typ from reakce where plan_veta_id = v.id order by cas desc, id desc limit 1),
 		       (select count(*) from reakce where plan_veta_id = v.id and typ = 'nerozumim')
 		from plan_veta v where v.plan_id = $1 order by v.poradi`, p.ID)
@@ -74,7 +80,7 @@ func nactiPlan(ctx context.Context, q querier, pacientID, stavPlanu string) (*Ul
 	p.Vety, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (UlozenaVeta, error) {
 		var v UlozenaVeta
 		err := row.Scan(&v.ID, &v.Oblast, &v.Poradi, &v.Stav, &v.Text, &v.TextPuvodni, &v.Jednodussi, &v.Zdroje, &v.Klic, &v.Cas, &v.Od,
-			&v.Do, &v.Nazev, &v.Duvod, &v.Lek, &v.Reakce, &v.Nerozumim)
+			&v.Do, &v.Nazev, &v.Duvod, &v.Lek, &v.TextDetsky, &v.JednodussiDetske, &v.DetskyStav, &v.Reakce, &v.Nerozumim)
 		return v, err
 	})
 	return &p, err
@@ -147,13 +153,15 @@ func (u *Uloziste) Prepocitej(ctx context.Context, pacientID, kdo string) (Prepo
 		}
 
 		switch {
+		// First, so a concept made only for new child texts (KonceptProDite,
+		// same sentences as the approved plan) survives a recomputation.
+		case koncept != nil && plan.Stejne(koncept.puvodni(), novy.Vety):
+			res = Prepocet{Vysledek: "koncept_beze_zmeny", PlanID: koncept.ID}
+			return nil
 		case schvaleny != nil && plan.Stejne(schvaleny.puvodni(), novy.Vety):
 			// Back to (or still at) what the nurse approved: a pending concept is obsolete.
 			res = Prepocet{Vysledek: "beze_zmeny", PlanID: schvaleny.ID}
 			return vyrad()
-		case koncept != nil && plan.Stejne(koncept.puvodni(), novy.Vety):
-			res = Prepocet{Vysledek: "koncept_beze_zmeny", PlanID: koncept.ID}
-			return nil
 		}
 		if err := vyrad(); err != nil {
 			return err
@@ -271,12 +279,14 @@ func (u *Uloziste) UpravVetu(ctx context.Context, vetaID, text, kdo string) (pac
 		}
 		// The simpler variants were derived from the generated text and could
 		// contradict the edit; without them "Nerozumím" escalates to the nurse.
+		// The child text is made again from the edited text (detsky_stav null).
 		// Structured fields (times, card texts) stay only while the text still
 		// states them, so the tablet never shows anything the nurse edited out.
 		v.Text = text
 		plan.OrizniPodleTextu(&v)
 		if _, err := tx.Exec(ctx, `
-			update plan_veta set text = $2, jednodussi = '{}', cas = $3, od = $4, "do" = $5, nazev = $6, duvod = $7, lek = $8
+			update plan_veta set text = $2, jednodussi = '{}', cas = $3, od = $4, "do" = $5, nazev = $6, duvod = $7, lek = $8,
+			       text_detsky = null, jednodussi_detske = '{}', detsky_stav = null, detsky_profil = null
 			where id = $1`, vetaID, text, v.Cas, v.Od, v.Do, v.Nazev, v.Duvod, v.Lek); err != nil {
 			return err
 		}
@@ -317,7 +327,10 @@ type PacientskyPlan struct {
 	// Dalsi is the id of the sentence about the next event with a confirmed
 	// time after the patient's current time ("Další vás čeká"). Nil when there
 	// is none or while the plan is changing.
-	Dalsi *string          `json:"dalsi"`
+	Dalsi *string `json:"dalsi"`
+	// Dite: the tablet shows the child mode (mascot, simpler UI); texts are
+	// the approved child texts where there are some. Nil for adults.
+	Dite  *Dite            `json:"dite"`
 	Vety  []PacientskaVeta `json:"vety"`
 }
 
@@ -339,17 +352,27 @@ func (u *Uloziste) PlanProPacienta(ctx context.Context, pacientID string) (*Paci
 	if err := u.pool.QueryRow(ctx, `select sim_cas from pacient where id = $1`, pacientID).Scan(&ted); err != nil {
 		return nil, err
 	}
+	dite, err := nactiDite(ctx, u.pool, pacientID)
+	if err != nil {
+		return nil, err
+	}
+	tMeniSe, tPripravujem, tJidloSestra := textMeniSe, textPripravujem, textJidloSestra
+	if dite.Je {
+		tMeniSe, tPripravujem, tJidloSestra = textMeniSeDite, textPripravujemDite, textJidloSestraDite
+	} else {
+		dite = nil
+	}
 	// Backend's own safety sentence: no card record behind it, hence no id and no sources.
-	jidloSestra := PacientskaVeta{Oblast: plan.JidloPiti, Stav: plan.ZeptatSe, Text: textJidloSestra, Jednodussi: []string{}, Zdroje: []string{}}
-	out := &PacientskyPlan{MeniSe: koncept != nil, SimCas: ted, Vety: []PacientskaVeta{}}
+	jidloSestra := PacientskaVeta{Oblast: plan.JidloPiti, Stav: plan.ZeptatSe, Text: tJidloSestra, Jednodussi: []string{}, Zdroje: []string{}}
+	out := &PacientskyPlan{MeniSe: koncept != nil, SimCas: ted, Dite: dite, Vety: []PacientskaVeta{}}
 	if schvaleny == nil {
-		out.Upozorneni = textPripravujem
+		out.Upozorneni = tPripravujem
 		out.Vety = append(out.Vety, jidloSestra)
 		return out, nil
 	}
 	out.SchvalenoAt = schvaleny.SchvalenoAt
 	if out.MeniSe {
-		out.Upozorneni = textMeniSe
+		out.Upozorneni = tMeniSe
 	}
 	var dalsiCas time.Time
 	jidloHotovo := false
@@ -365,8 +388,21 @@ func (u *Uloziste) PlanProPacienta(ctx context.Context, pacientID string) (*Paci
 			}
 			continue
 		}
-		out.Vety = append(out.Vety, PacientskaVeta{ID: v.ID, Oblast: v.Oblast, Stav: v.Stav, Text: v.Text,
-			Jednodussi: v.Jednodussi, Cas: v.Cas, Od: v.Od, Do: v.Do, Kdy: v.Kdy, Zdroje: v.Zdroje, Nazev: v.Nazev, Duvod: v.Duvod, Lek: v.Lek,
+		veta, jednodussi := v.Veta, v.Jednodussi
+		// Only an approved child text; otherwise the original approved text.
+		// Times and card texts stay only where the child text states them, so
+		// the tablet shows nothing next to it that the child text left out
+		// (e.g. „Odběr krve“ for a child afraid of blood).
+		if dite != nil && v.TextDetsky != nil {
+			veta.Text, jednodussi = *v.TextDetsky, v.JednodussiDetske
+			if veta.Lek != nil {
+				l := *veta.Lek
+				veta.Lek = &l
+			}
+			plan.OrizniPodleTextu(&veta)
+		}
+		out.Vety = append(out.Vety, PacientskaVeta{ID: v.ID, Oblast: v.Oblast, Stav: v.Stav, Text: veta.Text,
+			Jednodussi: jednodussi, Cas: veta.Cas, Od: veta.Od, Do: veta.Do, Kdy: v.Kdy, Zdroje: v.Zdroje, Nazev: veta.Nazev, Duvod: veta.Duvod, Lek: veta.Lek,
 			Reakce: v.Reakce, Nerozumim: v.Nerozumim, Vzato: v.Vzato})
 	}
 	return out, nil
