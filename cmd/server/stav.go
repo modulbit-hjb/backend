@@ -198,6 +198,7 @@ func (s *server) postSchvalit() http.HandlerFunc {
 		}
 		s.sestre("plan", map[string]any{"pacient_id": pacientID, "vysledek": "schvaleno", "plan_id": id})
 		s.pacientovi(pacientID, "plan", map[string]any{"meni_se": false, "schvaleno": true})
+		s.pripravHlas(r, pacientID)
 		writeJSON(w, http.StatusOK, map[string]any{"plan_id": id, "stav": "schvaleny"})
 	}
 }
