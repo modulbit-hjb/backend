@@ -183,7 +183,7 @@ Koncept a schválený plán, kterýkoli může být `null`.
      "klic": "jidlo_piti:stav",
      "cas": null, "od": null, "do": null,
      "nazev": null, "duvod": null, "lek": null,
-     "reakce": null, "nerozumim": 0, "vzato": null
+     "reakce": null, "nerozumim": 0, "vzato": null, "kdy": null
    }]},
  "schvaleny": null}
 ```
@@ -203,6 +203,7 @@ Koncept a schválený plán, kterýkoli může být `null`.
   - `lek`: jen u léku (`typ: lek`, ne infuze), `{cesta, davkovani, ucel, duvod_stavu, novy}`. Každé textové pole jen když ho text obsahuje (u pozastaveného léku tedy chybí `davkovani`). `novy: true` = text říká „Nový lék“.
   - Úprava věty sestrou pole, která nový text už neobsahuje, vynuluje (`lek` zůstane jako objekt, aby šlo poznat, že jde o lék).
 - `reakce` je poslední reakce pacienta (`rozumim` zeleně / `nerozumim` oranžově / `null`), `nerozumim` je kolikrát řekl „Nerozumím“.
+- `kdy` je, kdy se to, o čem věta mluví, děje nebo stalo, podle záznamů karty známých v čase plánu: začátek ordinace, potvrzený čas události (jinak čas jejího posledního stavu), kdy byl výsledek pacientovi uvolněn, kdy byla pomůcka zavedena nebo odstraněna. RFC 3339, `null` u vět bez takového záznamu (např. „Zeptejte se sestry“). Je i v `GET /api/pacient/plan`.
 - `vzato` je jen u léku, který jde teď odškrtnout (viz `PUT /api/vety/{id}/vzato`): `true` = sestra zaznamenala, že si ho pacient v aktuální simulovaný den vzal, `false` = zatím ne. U ostatních vět `null`.
 
 ### `PATCH /api/vety/{id}`

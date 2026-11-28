@@ -23,6 +23,9 @@ type UlozenaVeta struct {
 	// Vzato is set only on a medication the patient can tick off now (see
 	// lekKOdskrtnuti): true when ticked off on the current simulated day.
 	Vzato *bool `json:"vzato"`
+	// Kdy is when the thing the sentence is about happens or happened (see
+	// doplnKdy); nil when no card record behind it has a time.
+	Kdy *time.Time `json:"kdy"`
 }
 
 type UlozenyPlan struct {
@@ -97,6 +100,9 @@ func (u *Uloziste) Plany(ctx context.Context, pacientID string) (koncept, schval
 	}
 	if koncept != nil || schvaleny != nil {
 		err = doplnVzato(ctx, u.pool, pacientID, koncept, schvaleny)
+	}
+	if err == nil && (koncept != nil || schvaleny != nil) {
+		err = doplnKdy(ctx, u.pool, pacientID, koncept, schvaleny)
 	}
 	return koncept, schvaleny, err
 }
@@ -288,6 +294,7 @@ type PacientskaVeta struct {
 	Cas        *time.Time    `json:"cas"`
 	Od         *time.Time    `json:"od"`
 	Do         *time.Time    `json:"do"`
+	Kdy        *time.Time    `json:"kdy"`
 	Zdroje     []string      `json:"zdroje"`
 	Nazev      *string       `json:"nazev"`
 	Duvod      *string       `json:"duvod"`
@@ -359,7 +366,7 @@ func (u *Uloziste) PlanProPacienta(ctx context.Context, pacientID string) (*Paci
 			continue
 		}
 		out.Vety = append(out.Vety, PacientskaVeta{ID: v.ID, Oblast: v.Oblast, Stav: v.Stav, Text: v.Text,
-			Jednodussi: v.Jednodussi, Cas: v.Cas, Od: v.Od, Do: v.Do, Zdroje: v.Zdroje, Nazev: v.Nazev, Duvod: v.Duvod, Lek: v.Lek,
+			Jednodussi: v.Jednodussi, Cas: v.Cas, Od: v.Od, Do: v.Do, Kdy: v.Kdy, Zdroje: v.Zdroje, Nazev: v.Nazev, Duvod: v.Duvod, Lek: v.Lek,
 			Reakce: v.Reakce, Nerozumim: v.Nerozumim, Vzato: v.Vzato})
 	}
 	return out, nil
