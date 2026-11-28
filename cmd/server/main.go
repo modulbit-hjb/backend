@@ -8,11 +8,13 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/modulbit-hjb/backend/internal/hlas"
 	"github.com/modulbit-hjb/backend/internal/udalosti"
 	"github.com/modulbit-hjb/backend/internal/uloziste"
 )
@@ -21,6 +23,9 @@ type server struct {
 	u   *uloziste.Uloziste
 	hub *udalosti.Hub
 	lim *omezovac
+	// hlas is nil without PIPER_URL; voice endpoints then answer 503 and
+	// the tablet falls back to speech in the browser.
+	hlas *hlas.Hlas
 	// done is closed on shutdown so SSE streams end and Shutdown does not hang.
 	done chan struct{}
 }
@@ -36,6 +41,15 @@ func main() {
 	defer pool.Close()
 
 	s := &server{u: uloziste.New(pool), hub: udalosti.NewHub(), lim: novyOmezovac(10, 100), done: make(chan struct{})}
+	if piperURL := os.Getenv("PIPER_URL"); piperURL != "" {
+		adresar := envOr("HLAS_CACHE", filepath.Join(os.TempDir(), "hjb-hlas"))
+		if s.hlas, err = hlas.New(ctx, hlas.NovyPiper(piperURL), adresar, envOr("PIPER_HLAS", "cs_CZ-jirka-medium")); err != nil {
+			log.Fatal(err)
+		}
+		log.Printf("voice: piper at %s, cache in %s", piperURL, adresar)
+	} else {
+		log.Print("voice: PIPER_URL not set, voice endpoints answer 503")
+	}
 	srv := &http.Server{Addr: envOr("LISTEN_ADDR", ":8080"), Handler: s.routes(), ReadHeaderTimeout: 10 * time.Second}
 	srv.RegisterOnShutdown(func() { close(s.done) })
 	go func() {
@@ -73,6 +87,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /api/pacienti/{id}/prepocitat", s.postPrepocitat())
 	mux.HandleFunc("GET /api/pacienti/{id}/plany", s.getPlany())
 	mux.HandleFunc("GET /api/pacienti/{id}/plan-pacienta", s.getPlanPacienta())
+	mux.HandleFunc("GET /api/pacienti/{id}/hlas", s.getHlasSestra())
 	mux.HandleFunc("POST /api/plany/{id}/schvalit", s.postSchvalit())
 	mux.HandleFunc("PATCH /api/vety/{id}", s.patchVeta())
 	mux.HandleFunc("GET /api/upozorneni", s.getUpozorneni())
@@ -90,6 +105,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /api/pacient/parovani", s.postSparovat())
 	mux.HandleFunc("GET /api/pacient", s.getJa())
 	mux.HandleFunc("GET /api/pacient/plan", s.getMujPlan())
+	mux.HandleFunc("GET /api/pacient/hlas", s.getHlasPacient())
 	mux.HandleFunc("POST /api/pacient/vety/{id}/reakce", s.postReakce())
 	mux.HandleFunc("PUT /api/pacient/vety/{id}/vzato", s.putVzato())
 	mux.HandleFunc("GET /api/pacient/upozorneni", s.getMojeUpozorneni())

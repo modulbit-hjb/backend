@@ -331,7 +331,7 @@ Platný kód nastaví cookie a vrátí totéž co `GET /api/pacient`. Neplatný,
 
 ### `GET /api/pacient/plan`
 
-Poslední schválený plán. Stejnou odpověď dostane sestra pro náhled na `GET /api/pacienti/{id}/plan-pacienta`.
+Poslední schválený plán. Stejnou odpověď dostane sestra pro náhled na `GET /api/pacienti/{id}/plan-pacienta`. Namluvený plán: `GET /api/pacient/hlas`.
 
 ```json
 {"meni_se": false,
@@ -366,6 +366,35 @@ Poslední schválený plán. Stejnou odpověď dostane sestra pro náhled na `GE
 - Věty s `oblast: "zmena"` jsou „co se změnilo“ od minulého schváleného plánu, nemají `stav`.
 
 Věty mají i `reakce` a `nerozumim` (viz plány sestry), aby tablet po obnovení stránky věděl, co pacient už potvrdil, a `vzato` (odškrtnutý lék, `null` = u věty nic odškrtávat nejde).
+
+### `GET /api/pacient/hlas`
+
+Plán namluvený česky jako WAV (Piper, hlas `cs_CZ-jirka-medium`). Hlas čte **jen to, co vrací `GET /api/pacient/plan`**: text si backend bere ze schváleného plánu, z požadavku nikdy. Co tablet nezobrazí (neuvolněný výsledek, koncept), nikdy neuslyší.
+
+| Parametr | Co přečte |
+|---|---|
+| (žádný) | celý plán: nejdřív `upozorneni`, pak oblasti v pořadí plánu, před každou její název („Co se změnilo.“, „Jídlo a pití.“, „Léky.“ …) |
+| `oblast=leky` | věty jedné oblasti bez nadpisu. `oblast=zmena` = „Co se změnilo“ po schválení nového plánu |
+| `veta={id}` | jedna věta |
+| `veta={id}&varianta=1` | `jednodussi[0]` té věty, pro přečtení po „Nerozumím“ |
+| `rychlost=pomaleji` | pro „Pomaleji“, jde s každým z výše uvedených. Výchozí je `normalni` |
+
+```html
+<audio src="/api/pacient/hlas?oblast=leky&rychlost=pomaleji" controls></audio>
+```
+
+- **Znovu** = přehrát stejnou URL znovu. Audio se cachuje podle textu a rychlosti, podruhé se nesyntetizuje.
+- Odpověď má `ETag` a `Cache-Control: private, no-cache`: prohlížeč se vždycky zeptá, a když se plán nezměnil, dostane 304 bez stahování. Funguje `Range` (Safari ho u `<audio>` potřebuje).
+- Po schválení plánu backend celý plán na pozadí namluví v obou rychlostech, takže první přehrání obvykle nečeká. Jinak první přehrání delšího textu chvíli trvá (Piper má 1 CPU).
+- Text se pro řeč upraví, význam ne: „v 7:30“ → „v sedm třicet“, „24. 11.“ → „dvacátého čtvrtého listopadu“, „do 0:00“ → „do půlnoci“, „5 mg“ → „5 miligramů“, „4×“ → „čtyřikrát“, „CT“ → „cé té“, závorky jako pauza. Nová zkratka v textech plánu se musí doplnit do `internal/hlas/text.go`.
+
+| Kód | Kdy |
+|---|---|
+| 400 | neznámá `rychlost` nebo `oblast`, `veta` spolu s `oblast`, `varianta` bez `veta` nebo mimo rozsah `jednodussi` |
+| 404 | `veta` není v aktuálním plánu pacienta (plán se mezitím změnil: načíst ho znovu), nebo oblast nemá co přečíst |
+| 503 | hlas není k dispozici (Piper neběží nebo není nastavený). Tablet má přečíst `text` přes Web Speech API v prohlížeči (`speechSynthesis`, `lang: "cs-CZ"`, pomaleji `rate: 0.75`) |
+
+Sestra slyší totéž co pacient na `GET /api/pacienti/{id}/hlas` se stejnými parametry (náhled k `plan-pacienta`).
 
 ### `POST /api/pacient/vety/{id}/reakce`
 
@@ -450,6 +479,7 @@ Všechno je z `GET /api/pacient/plan`. Tablet nic nepočítá ani nedomýšlí: 
 | **Léky** | věty `oblast: "leky"`, `stav: "ano"` = berte, `ne` = neberte (pozastavený lék), `zeptat_se` = zeptejte se. `od` = od kdy, `null` = platí teď; `do` = nejpozději do („Teď, do 22:00“). Název z `nazev`, „jak“ z `lek.davkovani`, „na co“ z `lek.ucel`, „proč“ z `lek.duvod_stavu`, „nový lék“ z `lek.novy`. Premedikace je v `priprava`. Kolečko k odškrtnutí jen u vět s `vzato` různým od `null`; klepnutí = `PUT /api/pacient/vety/{id}/vzato`. |
 | **Celý plán** | všechny věty v pořadí `poradi` (oblasti mají pevné pořadí), nahoře věty `oblast: "zmena"` („Nově“, „Změna“, „Už neplatí“). |
 | **Nerozumím** | `POST /api/pacient/vety/{id}/reakce`, zobrazit vrácené `jednodussi`; `nabidnout_sestru` = nabídnout „Zavolat sestru“. |
+| **Přehrát / Znovu / Pomaleji** | `<audio>` s `GET /api/pacient/hlas`: celý plán bez parametrů, oblast `?oblast=…`, věta `?veta={id}`, „Pomaleji“ přidá `&rychlost=pomaleji`. Při 503 přečíst `text` v prohlížeči. |
 | **Je mi špatně** | `POST /api/pacient/upozorneni` s `typ: "je_mi_zle"`, „Odvolat“ = `POST /api/pacient/upozorneni/{id}/odvolat`. Po obnovení stránky stav z `GET /api/pacient/upozorneni`. |
 
 Při `meni_se: true` ukázat `upozorneni` nahoře; věty o jídle a pití jsou v tu chvíli nahrazené jednou „zeptejte se sestry“ (bez `id`, nejde na ni reagovat).
