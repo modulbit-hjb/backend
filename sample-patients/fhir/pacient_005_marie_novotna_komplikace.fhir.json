@@ -1,0 +1,2042 @@
+{
+  "resourceType": "Bundle",
+  "id": "FIKT-005",
+  "meta": {
+    "security": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+        "code": "HTEST",
+        "display": "test health data"
+      }
+    ]
+  },
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "FIKT-005",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/znamo-od",
+            "valueDateTime": "2026-11-23T07:00:00+01:00"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/vek",
+            "valueInteger": 74
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/karta-id",
+            "value": "FIKT-005"
+          }
+        ],
+        "name": [
+          {
+            "text": "Marie Novotná",
+            "family": "Novotná",
+            "given": [
+              "Marie"
+            ]
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1952",
+        "communication": [
+          {
+            "language": {
+              "coding": [
+                {
+                  "system": "urn:ietf:bcp:47",
+                  "code": "cs"
+                }
+              ]
+            },
+            "preferred": true
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "FIKT-005-chronicke-1",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "vysoký krevní tlak"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "FIKT-005-chronicke-2",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "cukrovka 2. typu"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "FIKT-005-alergie",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "code": {
+          "text": "bez známých lékových alergií"
+        },
+        "patient": {
+          "reference": "Patient/FIKT-005"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "FIKT-005-hospitalizace",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/prijeti",
+            "valueString": "plánovaný příjem k operaci 20. 11. 2026"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/predchozi-operace",
+            "valueString": "20. 11. 2026 laparoskopická resekce sigmatu pro stenozující divertikulární chorobu, primární kolorektální anastomóza; bez peroperačních komplikací"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/dosavadni-prubeh",
+            "valueString": "1.–2. pooperační den stabilní na JIP, mobilizace s dopomocí, postupný příjem tekutin, bez horeček. Ráno 3. pooperačního dne bez obtíží."
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/verze-formatu",
+            "valueString": "0.1"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/varianta",
+            "valueString": "komplikace"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/den",
+            "extension": [
+              {
+                "url": "datum",
+                "valueDate": "2026-11-23"
+              },
+              {
+                "url": "popis",
+                "valueString": "Den 3 po operaci — pondělí 23. 11. (překlad z JIP, odpoledne komplikace a urgentní operační revize)"
+              }
+            ]
+          }
+        ],
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "IMP",
+          "display": "inpatient encounter"
+        },
+        "serviceProvider": {
+          "display": "Chirurgická klinika FN Brno"
+        },
+        "status": "in-progress",
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "reasonCode": [
+          {
+            "text": "Plánovaná operace: zúžení esovité kličky tlustého střeva při divertikulární chorobě."
+          }
+        ],
+        "location": [
+          {
+            "location": {
+              "display": "ráno JIP, od 9:15 standardní lůžkové oddělení, pokoj 7; od 15:20 operační sál, od 18:20 JIP"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "FIKT-005-pracovni-diagnoza",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "provisional"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "encounter-diagnosis"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Stav po operaci tlustého střeva — odstranění zúženého úseku esovité kličky (3. den po operaci)"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "recordedDate": "2026-11-23T07:00:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "FIKT-005-O01",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O01"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "jine"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Překlad na standardní oddělení"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T08:00:00+01:00",
+        "requester": {
+          "display": "lékař JIP, vizita"
+        },
+        "note": [
+          {
+            "text": "Při stabilním stavu; pokračování standardní pooperační péče."
+          }
+        ],
+        "occurrencePeriod": {
+          "start": "2026-11-23T08:00:00+01:00",
+          "end": "2026-11-23T09:15:00+01:00"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "NutritionOrder",
+        "id": "FIKT-005-O02",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/typ-ordinace",
+            "valueCode": "dieta"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O02"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "patient": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "dateTime": "2026-11-23T09:15:00+01:00",
+        "orderer": {
+          "display": "lékař oddělení"
+        },
+        "oralDiet": {
+          "type": [
+            {
+              "coding": [
+                {
+                  "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/kod-dieta",
+                  "code": "0CH"
+                }
+              ],
+              "text": "Tekutá chirurgická"
+            }
+          ],
+          "schedule": [
+            {
+              "repeat": {
+                "boundsPeriod": {
+                  "start": "2026-11-23T09:15:00+01:00",
+                  "end": "2026-11-23T11:20:00+01:00"
+                }
+              }
+            }
+          ],
+          "instruction": "Pokračovat v příjmu stravy podle tolerance."
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "FIKT-005-O03",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O03"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "mobilita"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/kod-mobilita",
+              "code": "chuze_s_dohledem"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T09:15:00+01:00",
+        "requester": {
+          "display": "lékař oddělení"
+        },
+        "note": [
+          {
+            "text": "Samostatná chůze s dohledem."
+          }
+        ],
+        "occurrencePeriod": {
+          "start": "2026-11-23T09:15:00+01:00"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "FIKT-005-O04",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O04"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "sledovani"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Kontrola střevní pasáže"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T10:30:00+01:00",
+        "requester": {
+          "display": "lékař oddělení"
+        },
+        "note": [
+          {
+            "text": "Sledovat odchod plynů, stolici, nevolnost a toleranci stravy."
+          }
+        ],
+        "occurrencePeriod": {
+          "start": "2026-11-23T10:30:00+01:00"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "NutritionOrder",
+        "id": "FIKT-005-O21",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/typ-ordinace",
+            "valueCode": "lacneni"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O21"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "patient": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "dateTime": "2026-11-23T11:20:00+01:00",
+        "orderer": {
+          "display": "chirurg"
+        },
+        "oralDiet": {
+          "type": [
+            {
+              "text": "Nic ústy"
+            }
+          ],
+          "schedule": [
+            {
+              "repeat": {
+                "boundsPeriod": {
+                  "start": "2026-11-23T11:20:00+01:00"
+                }
+              }
+            }
+          ],
+          "instruction": "Nejíst, nepít. Dieta pozastavena do dalšího rozhodnutí."
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "FIKT-005-O22",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O22"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "sledovani"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Monitorace"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:25:00+01:00",
+        "requester": {
+          "display": "chirurg"
+        },
+        "note": [
+          {
+            "text": "Tlak, puls, saturace kyslíkem, teplota a množství moči — zpočátku každých 30 minut."
+          }
+        ],
+        "occurrencePeriod": {
+          "start": "2026-11-23T11:25:00+01:00"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "FIKT-005-O23",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O23"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "jine"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Odběry"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:30:00+01:00",
+        "requester": {
+          "display": "chirurg"
+        },
+        "note": [
+          {
+            "text": "Krevní obraz s diferenciálem, CRP, prokalcitonin, ionty, ledvinné funkce, laktát, srážlivost; hemokultury před antibiotiky."
+          }
+        ],
+        "occurrencePeriod": {
+          "start": "2026-11-23T11:30:00+01:00",
+          "end": "2026-11-23T11:30:00+01:00"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "FIKT-005-O24",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O24"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "inpatient"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "infuze"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "text": "Infuze do žíly"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:35:00+01:00",
+        "requester": {
+          "display": "chirurg"
+        },
+        "note": [
+          {
+            "text": "Rychlost a objem podle oběhového stavu a ordinace lékaře."
+          }
+        ],
+        "dispenseRequest": {
+          "validityPeriod": {
+            "start": "2026-11-23T11:35:00+01:00"
+          }
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "FIKT-005-O25",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/stav-ordinace",
+            "valueCode": "plati"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/zarazeni",
+            "valueString": "novy"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O25"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "inpatient"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "lek"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "text": "Antibiotika"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:45:00+01:00",
+        "requester": {
+          "display": "chirurg"
+        },
+        "note": [
+          {
+            "text": "podle ordinace lékaře, zahájit po odběru kultur. Přesný lék volí lékař podle místního postupu a funkce ledvin."
+          }
+        ],
+        "dosageInstruction": [
+          {
+            "text": "podle ordinace lékaře",
+            "route": {
+              "text": "do žíly"
+            }
+          }
+        ],
+        "dispenseRequest": {
+          "validityPeriod": {
+            "start": "2026-11-23T11:45:00+01:00"
+          }
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "FIKT-005-O26",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O26"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "jine"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "CT břicha a pánve"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T12:20:00+01:00",
+        "requester": {
+          "display": "chirurg"
+        },
+        "note": [
+          {
+            "text": "Urgentně, s kontrastní látkou do žíly po posouzení kontraindikací."
+          }
+        ],
+        "occurrencePeriod": {
+          "start": "2026-11-23T12:20:00+01:00"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "FIKT-005-O27",
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "O27"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-ordinace",
+                "code": "jine"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Příprava k operaci"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T14:45:00+01:00",
+        "requester": {
+          "display": "chirurg"
+        },
+        "note": [
+          {
+            "text": "Podle stavu, CT a rozhodnutí operatéra; informovaný souhlas získává lékař."
+          }
+        ],
+        "occurrencePeriod": {
+          "start": "2026-11-23T14:45:00+01:00"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U01",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T07:00:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Pacientka bez teploty, oběhově i dechově stabilní, bez nových bolestí břicha. Operační rány klidné."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U01"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "kontrola"
+            }
+          ]
+        },
+        "description": "Ranní kontrola na JIP",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T07:00:00+01:00",
+        "lastModified": "2026-11-23T07:00:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U02",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T08:00:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Dosavadní pooperační průběh bez komplikací; rozhodnuto o překladu na standardní chirurgické oddělení."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U02"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "vizita"
+            }
+          ]
+        },
+        "description": "Vizita na JIP",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T08:00:00+01:00",
+        "lastModified": "2026-11-23T08:00:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U03",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T09:15:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Přeložena na standardní chirurgické oddělení, pokoj 7. Orientovaná, bez obtíží, toleruje dietu 0CH, chodí s dohledem. Poučena o přivolání sestry při změně stavu."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U03"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "presun"
+            }
+          ]
+        },
+        "description": "Překlad na standardní oddělení",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T09:15:00+01:00",
+        "lastModified": "2026-11-23T09:15:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U04",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T10:30:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Pacientka udává odchod střevních plynů, bez nevolnosti a zvracení; břicho měkké, přiměřeně citlivé v okolí ran. Obnovuje se střevní pasáž."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U04"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "kontrola"
+            }
+          ]
+        },
+        "description": "Střevní pasáž",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T10:30:00+01:00",
+        "lastModified": "2026-11-23T10:30:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U21",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T11:00:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Pacientka hlásí zimnici a nově vzniklou bolest břicha, intenzita 7 z 10."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U21"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "kontrola"
+            }
+          ]
+        },
+        "description": "Kontrola sestrou",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:00:00+01:00",
+        "lastModified": "2026-11-23T11:00:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U22",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T11:10:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Teplota 38,8 °C, puls 112/min, tlak 105/65 mmHg, saturace 95 % bez kyslíku. Sestra informuje lékaře ve službě."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U22"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "kontrola"
+            }
+          ]
+        },
+        "description": "Měření teploty, tlaku a pulsu",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:10:00+01:00",
+        "lastModified": "2026-11-23T11:10:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U23",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T11:20:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Difuzní bolestivost břicha, výraznější vlevo, palpační obrana. Podezření na nitrobřišní pooperační komplikaci — dosud nepotvrzeno. Ordinováno lačnění a urgentní vyšetření. Pacientka ponechána lačná."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "az_po_osobnim_sdeleni"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U23"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "vizita"
+            }
+          ]
+        },
+        "description": "Vyšetření lékařem",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:20:00+01:00",
+        "lastModified": "2026-11-23T11:20:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U24",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T11:30:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Odběry krve a hemokultur provedeny; výsledky zatím nejsou k dispozici."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "vysledek_dostupny"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T12:15:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Laboratorní výsledky dostupné v systému; vyžadují zhodnocení lékařem."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U24"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "vysledek_dostupny"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "odber"
+            }
+          ]
+        },
+        "description": "Odběry krve a hemokultury",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:30:00+01:00",
+        "lastModified": "2026-11-23T12:15:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U25",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T11:45:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Po odběru kultur zahájena antibiotická léčba podle ordinace. Pacientce sděleno, že je nutné rychle vyšetřit příčinu horečky a bolesti."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U25"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "jine"
+            }
+          ]
+        },
+        "description": "Zahájení antibiotik do žíly",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T11:45:00+01:00",
+        "lastModified": "2026-11-23T11:45:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U26",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "indikovano"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T12:20:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "CT indikováno jako urgentní. Čas vyšetření závisí na naléhavosti a provozu radiologie."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "objednano"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T12:35:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "CT objednáno."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "pripravuje_se"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T13:00:00+01:00"
+              },
+              {
+                "url": "cas-vysetreni",
+                "valueDateTime": "2026-11-23T13:20:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Radiologie potvrzuje čas CT na 13:20; převoz na lůžku se zdravotnickým doprovodem."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "probiha"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T13:20:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "CT břicha a pánve probíhá."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T13:45:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "CT dokončeno; popis se připravuje."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "vysledek_dostupny"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T14:10:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Popis CT k dispozici."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/kontrast",
+            "valueString": "ano"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U26"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "vysledek_dostupny"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "vysetreni"
+            }
+          ]
+        },
+        "description": "CT břicha a pánve s kontrastní látkou do žíly",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T12:20:00+01:00",
+        "lastModified": "2026-11-23T14:10:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U27",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T12:35:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Chirurg hodnotí laboratorní nálezy, potvrzuje podezření na závažnou komplikaci; pacientce vysvětluje potřebu CT. Výsledky krve uvolněny pacientce."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "az_po_osobnim_sdeleni"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U27"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "vizita"
+            }
+          ]
+        },
+        "description": "Chirurg hodnotí výsledky odběrů",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T12:35:00+01:00",
+        "lastModified": "2026-11-23T12:35:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U28",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T14:30:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Chirurg konzultuje nález s operatérem; vzhledem ke stavu a CT rozhodnuto o urgentní operační revizi."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "po_uvolneni_lekarem"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/uvolneno-od",
+            "valueDateTime": "2026-11-23T14:45:00+01:00"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U28"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "konzilium"
+            }
+          ]
+        },
+        "description": "Konzultace s operatérem",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T14:30:00+01:00",
+        "lastModified": "2026-11-23T14:30:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U29",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T14:45:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Lékař pacientce osobně vysvětluje podezření na netěsnost střevního spojení, důvod urgentní operace a možnost vývodu střeva (stomie). Pacientka podepsala informovaný souhlas. Závěr CT uvolněn pacientce."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleno-pacientovi",
+            "valueString": "podezření na netěsnost střevního spojení"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleno-pacientovi",
+            "valueString": "důvod urgentní operace"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleno-pacientovi",
+            "valueString": "možnost vývodu střeva (stomie)"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U29"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "sdeleni"
+            }
+          ]
+        },
+        "description": "Lékař vysvětluje důvod urgentní operace",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T14:45:00+01:00",
+        "lastModified": "2026-11-23T14:45:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U30",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "indikovano"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T14:45:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Urgentní operace indikována, souhlas podepsán."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "transport"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T15:20:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Pacientka předána na operační sál."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T17:40:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Operační revize ukončena (operační protokol)."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U30"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "operace"
+            }
+          ]
+        },
+        "description": "Urgentní operační revize",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T14:45:00+01:00",
+        "lastModified": "2026-11-23T17:40:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Task",
+        "id": "FIKT-005-U31",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/historie",
+            "extension": [
+              {
+                "url": "stav",
+                "valueCode": "dokonceno"
+              },
+              {
+                "url": "cas",
+                "valueDateTime": "2026-11-23T18:20:00+01:00"
+              },
+              {
+                "url": "zapis",
+                "valueString": "Pacientka přijata na JIP k pooperační monitoraci; informace o výkonu sděluje lékař po stabilizaci."
+              }
+            ]
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "lze_sdelit"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "U31"
+          }
+        ],
+        "status": "completed",
+        "businessStatus": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/stav-udalosti",
+              "code": "dokonceno"
+            }
+          ]
+        },
+        "intent": "order",
+        "code": {
+          "coding": [
+            {
+              "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-udalosti",
+              "code": "presun"
+            }
+          ]
+        },
+        "description": "Přijetí na JIP po operaci",
+        "for": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "authoredOn": "2026-11-23T18:20:00+01:00",
+        "lastModified": "2026-11-23T18:20:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "FIKT-005-V21",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/vyhodnoceno-lekarem",
+            "valueDateTime": "2026-11-23T12:35:00+01:00"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "po_uvolneni_lekarem"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/uvolneno-od",
+            "valueDateTime": "2026-11-23T12:35:00+01:00"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "V21"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "LAB"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-vysledku",
+                "code": "laborator"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Odběry při zhoršení stavu"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "effectiveDateTime": "2026-11-23T11:30:00+01:00",
+        "issued": "2026-11-23T12:15:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "FIKT-005-V22",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "po_uvolneni_lekarem"
+          },
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/uvolneno-od",
+            "valueDateTime": "2026-11-23T14:45:00+01:00"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "V22"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "CT"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-vysledku",
+                "code": "ct"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Popis CT břicha a pánve"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "issued": "2026-11-23T14:10:00+01:00"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "FIKT-005-V23",
+        "extension": [
+          {
+            "url": "https://modulbit-hjb.github.io/fhir/StructureDefinition/sdeleni",
+            "valueCode": "az_po_osobnim_sdeleni"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://modulbit-hjb.github.io/fhir/NamingSystem/polozka-karty",
+            "value": "V23"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "https://modulbit-hjb.github.io/fhir/CodeSystem/typ-vysledku",
+                "code": "operacni_protokol"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "text": "Operační protokol"
+        },
+        "subject": {
+          "reference": "Patient/FIKT-005"
+        },
+        "encounter": {
+          "reference": "Encounter/FIKT-005-hospitalizace"
+        },
+        "issued": "2026-11-23T17:40:00+01:00"
+      }
+    }
+  ]
+}

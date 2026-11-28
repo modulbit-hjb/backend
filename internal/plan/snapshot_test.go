@@ -42,6 +42,12 @@ var okamzikySnapshotu = map[string][][2]string{
 		{"2026-11-23T09:15", "překlad na standardní oddělení"},
 		{"2026-11-23T20:00", "večer"},
 	},
+	"005k": {
+		{"2026-11-23T11:15", "horečka a bolest, čeká na lékaře"},
+		{"2026-11-23T12:40", "lačnění, CT objednáno"},
+		{"2026-11-23T15:00", "po vysvětlení, příprava na urgentní operaci"},
+		{"2026-11-23T18:30", "JIP po operační revizi"},
+	},
 }
 
 func TestSnapshoty(t *testing.T) {

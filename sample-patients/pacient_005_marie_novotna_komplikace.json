@@ -1,0 +1,434 @@
+{
+  "verze_formatu": "0.1",
+  "fiktivni_data": true,
+  "upozorneni": "Smyšlená pacientka pro Hack jak Brno 2026. Nejde o skutečnou osobu ani o výpis ze skutečné dokumentace. Kartu připravil garant z Chirurgické kliniky FN Brno.",
+  "jak_cist": {
+    "simulovany_cas": "Každý údaj má pole znamo_od: okamžik, kdy se ho nemocnice dozvěděla. Aplikace v čase T smí pracovat jen s údaji, jejichž znamo_od je menší nebo rovno T.",
+    "sdeleni": "Pole sdeleni říká, jestli smí aplikace údaj pacientovi ukázat: lze_sdelit = ano; po_uvolneni_lekarem = až od času v poli uvolneno_od; az_po_osobnim_sdeleni = nikdy sama, jen když to lékař pacientovi řekl osobně (viz události typu sdeleni).",
+    "prazdna_hodnota": "null znamená, že údaj není známý nebo není potvrzený. Aplikace ho nesmí domýšlet.",
+    "zvazovano": "Stav zvazovano znamená, že o výkonu ještě není rozhodnuto — může proběhnout, ale také nemusí."
+  },
+  "pacient": {
+    "id": "FIKT-005",
+    "jmeno": "Marie Novotná",
+    "vek": 74,
+    "rocnik": 1952,
+    "pohlavi": "žena",
+    "jazyk": "cs",
+    "chronicka_onemocneni": [
+      "vysoký krevní tlak",
+      "cukrovka 2. typu"
+    ],
+    "alergie": "bez známých lékových alergií",
+    "znamo_od": "2026-11-23T07:00:00+01:00"
+  },
+  "hospitalizace": {
+    "pracoviste": "Chirurgická klinika FN Brno",
+    "oddeleni": "ráno JIP, od 9:15 standardní lůžkové oddělení, pokoj 7; od 15:20 operační sál, od 18:20 JIP",
+    "prijeti": "plánovaný příjem k operaci 20. 11. 2026",
+    "operace": "20. 11. 2026 laparoskopická resekce sigmatu pro stenozující divertikulární chorobu, primární kolorektální anastomóza; bez peroperačních komplikací",
+    "vstupni_obtize": "Plánovaná operace: zúžení esovité kličky tlustého střeva při divertikulární chorobě.",
+    "dosavadni_prubeh": "1.–2. pooperační den stabilní na JIP, mobilizace s dopomocí, postupný příjem tekutin, bez horeček. Ráno 3. pooperačního dne bez obtíží.",
+    "pracovni_diagnoza": {
+      "text": "Stav po operaci tlustého střeva — odstranění zúženého úseku esovité kličky (3. den po operaci)",
+      "sdeleni": "lze_sdelit",
+      "znamo_od": "2026-11-23T07:00:00+01:00"
+    }
+  },
+  "ordinace": [
+    {
+      "id": "O01",
+      "typ": "jine",
+      "nazev": "Překlad na standardní oddělení",
+      "detail": "Při stabilním stavu; pokračování standardní pooperační péče.",
+      "platnost_od": "2026-11-23T08:00:00+01:00",
+      "platnost_do": "2026-11-23T09:15:00+01:00",
+      "ordinoval": "lékař JIP, vizita",
+      "znamo_od": "2026-11-23T08:00:00+01:00"
+    },
+    {
+      "id": "O02",
+      "typ": "dieta",
+      "kod": "0CH",
+      "nazev": "Tekutá chirurgická",
+      "detail": "Pokračovat v příjmu stravy podle tolerance.",
+      "platnost_od": "2026-11-23T09:15:00+01:00",
+      "platnost_do": "2026-11-23T11:20:00+01:00",
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T09:15:00+01:00"
+    },
+    {
+      "id": "O03",
+      "typ": "mobilita",
+      "kod": "chuze_s_dohledem",
+      "detail": "Samostatná chůze s dohledem.",
+      "platnost_od": "2026-11-23T09:15:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T09:15:00+01:00"
+    },
+    {
+      "id": "O04",
+      "typ": "sledovani",
+      "nazev": "Kontrola střevní pasáže",
+      "detail": "Sledovat odchod plynů, stolici, nevolnost a toleranci stravy.",
+      "platnost_od": "2026-11-23T10:30:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "lékař oddělení",
+      "znamo_od": "2026-11-23T10:30:00+01:00"
+    },
+    {
+      "id": "O21",
+      "typ": "lacneni",
+      "nazev": "Nic ústy",
+      "detail": "Nejíst, nepít. Dieta pozastavena do dalšího rozhodnutí.",
+      "platnost_od": "2026-11-23T11:20:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "chirurg",
+      "znamo_od": "2026-11-23T11:20:00+01:00"
+    },
+    {
+      "id": "O22",
+      "typ": "sledovani",
+      "nazev": "Monitorace",
+      "detail": "Tlak, puls, saturace kyslíkem, teplota a množství moči — zpočátku každých 30 minut.",
+      "platnost_od": "2026-11-23T11:25:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "chirurg",
+      "znamo_od": "2026-11-23T11:25:00+01:00"
+    },
+    {
+      "id": "O23",
+      "typ": "jine",
+      "nazev": "Odběry",
+      "detail": "Krevní obraz s diferenciálem, CRP, prokalcitonin, ionty, ledvinné funkce, laktát, srážlivost; hemokultury před antibiotiky.",
+      "platnost_od": "2026-11-23T11:30:00+01:00",
+      "platnost_do": "2026-11-23T11:30:00+01:00",
+      "ordinoval": "chirurg",
+      "znamo_od": "2026-11-23T11:30:00+01:00"
+    },
+    {
+      "id": "O24",
+      "typ": "infuze",
+      "nazev": "Infuze do žíly",
+      "detail": "Rychlost a objem podle oběhového stavu a ordinace lékaře.",
+      "platnost_od": "2026-11-23T11:35:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "chirurg",
+      "znamo_od": "2026-11-23T11:35:00+01:00"
+    },
+    {
+      "id": "O25",
+      "typ": "lek",
+      "nazev": "Antibiotika",
+      "detail": "podle ordinace lékaře, zahájit po odběru kultur. Přesný lék volí lékař podle místního postupu a funkce ledvin.",
+      "zarazeni": "novy",
+      "cesta": "do žíly",
+      "davkovani": "podle ordinace lékaře",
+      "stav": "plati",
+      "platnost_od": "2026-11-23T11:45:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "chirurg",
+      "znamo_od": "2026-11-23T11:45:00+01:00"
+    },
+    {
+      "id": "O26",
+      "typ": "jine",
+      "nazev": "CT břicha a pánve",
+      "detail": "Urgentně, s kontrastní látkou do žíly po posouzení kontraindikací.",
+      "platnost_od": "2026-11-23T12:20:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "chirurg",
+      "znamo_od": "2026-11-23T12:20:00+01:00"
+    },
+    {
+      "id": "O27",
+      "typ": "jine",
+      "nazev": "Příprava k operaci",
+      "detail": "Podle stavu, CT a rozhodnutí operatéra; informovaný souhlas získává lékař.",
+      "platnost_od": "2026-11-23T14:45:00+01:00",
+      "platnost_do": null,
+      "ordinoval": "chirurg",
+      "znamo_od": "2026-11-23T14:45:00+01:00"
+    }
+  ],
+  "udalosti": [
+    {
+      "id": "U01",
+      "typ": "kontrola",
+      "nazev": "Ranní kontrola na JIP",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T07:00:00+01:00",
+          "zapis": "Pacientka bez teploty, oběhově i dechově stabilní, bez nových bolestí břicha. Operační rány klidné."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U02",
+      "typ": "vizita",
+      "nazev": "Vizita na JIP",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T08:00:00+01:00",
+          "zapis": "Dosavadní pooperační průběh bez komplikací; rozhodnuto o překladu na standardní chirurgické oddělení."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U03",
+      "typ": "presun",
+      "nazev": "Překlad na standardní oddělení",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T09:15:00+01:00",
+          "zapis": "Přeložena na standardní chirurgické oddělení, pokoj 7. Orientovaná, bez obtíží, toleruje dietu 0CH, chodí s dohledem. Poučena o přivolání sestry při změně stavu."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U04",
+      "typ": "kontrola",
+      "nazev": "Střevní pasáž",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T10:30:00+01:00",
+          "zapis": "Pacientka udává odchod střevních plynů, bez nevolnosti a zvracení; břicho měkké, přiměřeně citlivé v okolí ran. Obnovuje se střevní pasáž."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U21",
+      "typ": "kontrola",
+      "nazev": "Kontrola sestrou",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T11:00:00+01:00",
+          "zapis": "Pacientka hlásí zimnici a nově vzniklou bolest břicha, intenzita 7 z 10."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U22",
+      "typ": "kontrola",
+      "nazev": "Měření teploty, tlaku a pulsu",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T11:10:00+01:00",
+          "zapis": "Teplota 38,8 °C, puls 112/min, tlak 105/65 mmHg, saturace 95 % bez kyslíku. Sestra informuje lékaře ve službě."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U23",
+      "typ": "vizita",
+      "nazev": "Vyšetření lékařem",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T11:20:00+01:00",
+          "zapis": "Difuzní bolestivost břicha, výraznější vlevo, palpační obrana. Podezření na nitrobřišní pooperační komplikaci — dosud nepotvrzeno. Ordinováno lačnění a urgentní vyšetření. Pacientka ponechána lačná."
+        }
+      ],
+      "sdeleni": "az_po_osobnim_sdeleni"
+    },
+    {
+      "id": "U24",
+      "typ": "odber",
+      "nazev": "Odběry krve a hemokultury",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T11:30:00+01:00",
+          "zapis": "Odběry krve a hemokultur provedeny; výsledky zatím nejsou k dispozici."
+        },
+        {
+          "stav": "vysledek_dostupny",
+          "cas": "2026-11-23T12:15:00+01:00",
+          "zapis": "Laboratorní výsledky dostupné v systému; vyžadují zhodnocení lékařem."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U25",
+      "typ": "jine",
+      "nazev": "Zahájení antibiotik do žíly",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T11:45:00+01:00",
+          "zapis": "Po odběru kultur zahájena antibiotická léčba podle ordinace. Pacientce sděleno, že je nutné rychle vyšetřit příčinu horečky a bolesti."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U26",
+      "typ": "vysetreni",
+      "nazev": "CT břicha a pánve s kontrastní látkou do žíly",
+      "kontrast": "ano",
+      "historie": [
+        {
+          "stav": "indikovano",
+          "cas": "2026-11-23T12:20:00+01:00",
+          "zapis": "CT indikováno jako urgentní. Čas vyšetření závisí na naléhavosti a provozu radiologie."
+        },
+        {
+          "stav": "objednano",
+          "cas": "2026-11-23T12:35:00+01:00",
+          "zapis": "CT objednáno."
+        },
+        {
+          "stav": "pripravuje_se",
+          "cas": "2026-11-23T13:00:00+01:00",
+          "zapis": "Radiologie potvrzuje čas CT na 13:20; převoz na lůžku se zdravotnickým doprovodem.",
+          "cas_vysetreni": "2026-11-23T13:20:00+01:00"
+        },
+        {
+          "stav": "probiha",
+          "cas": "2026-11-23T13:20:00+01:00",
+          "zapis": "CT břicha a pánve probíhá."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T13:45:00+01:00",
+          "zapis": "CT dokončeno; popis se připravuje."
+        },
+        {
+          "stav": "vysledek_dostupny",
+          "cas": "2026-11-23T14:10:00+01:00",
+          "zapis": "Popis CT k dispozici."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U27",
+      "typ": "vizita",
+      "nazev": "Chirurg hodnotí výsledky odběrů",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T12:35:00+01:00",
+          "zapis": "Chirurg hodnotí laboratorní nálezy, potvrzuje podezření na závažnou komplikaci; pacientce vysvětluje potřebu CT. Výsledky krve uvolněny pacientce."
+        }
+      ],
+      "sdeleni": "az_po_osobnim_sdeleni"
+    },
+    {
+      "id": "U28",
+      "typ": "konzilium",
+      "nazev": "Konzultace s operatérem",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T14:30:00+01:00",
+          "zapis": "Chirurg konzultuje nález s operatérem; vzhledem ke stavu a CT rozhodnuto o urgentní operační revizi."
+        }
+      ],
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-23T14:45:00+01:00"
+    },
+    {
+      "id": "U29",
+      "typ": "sdeleni",
+      "nazev": "Lékař vysvětluje důvod urgentní operace",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T14:45:00+01:00",
+          "zapis": "Lékař pacientce osobně vysvětluje podezření na netěsnost střevního spojení, důvod urgentní operace a možnost vývodu střeva (stomie). Pacientka podepsala informovaný souhlas. Závěr CT uvolněn pacientce."
+        }
+      ],
+      "sdeleno_pacientovi": [
+        "podezření na netěsnost střevního spojení",
+        "důvod urgentní operace",
+        "možnost vývodu střeva (stomie)"
+      ],
+      "nesdeleno_pacientovi": [],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U30",
+      "typ": "operace",
+      "nazev": "Urgentní operační revize",
+      "historie": [
+        {
+          "stav": "indikovano",
+          "cas": "2026-11-23T14:45:00+01:00",
+          "zapis": "Urgentní operace indikována, souhlas podepsán."
+        },
+        {
+          "stav": "transport",
+          "cas": "2026-11-23T15:20:00+01:00",
+          "zapis": "Pacientka předána na operační sál."
+        },
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T17:40:00+01:00",
+          "zapis": "Operační revize ukončena (operační protokol)."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    },
+    {
+      "id": "U31",
+      "typ": "presun",
+      "nazev": "Přijetí na JIP po operaci",
+      "historie": [
+        {
+          "stav": "dokonceno",
+          "cas": "2026-11-23T18:20:00+01:00",
+          "zapis": "Pacientka přijata na JIP k pooperační monitoraci; informace o výkonu sděluje lékař po stabilizaci."
+        }
+      ],
+      "sdeleni": "lze_sdelit"
+    }
+  ],
+  "vysledky": [
+    {
+      "id": "V21",
+      "typ": "laborator",
+      "nazev": "Odběry při zhoršení stavu",
+      "odber": "2026-11-23T11:30:00+01:00",
+      "znamo_od": "2026-11-23T12:15:00+01:00",
+      "vyhodnoceno_lekarem": "2026-11-23T12:35:00+01:00",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-23T12:35:00+01:00"
+    },
+    {
+      "id": "V22",
+      "typ": "ct",
+      "nazev": "Popis CT břicha a pánve",
+      "znamo_od": "2026-11-23T14:10:00+01:00",
+      "sdeleni": "po_uvolneni_lekarem",
+      "uvolneno_od": "2026-11-23T14:45:00+01:00"
+    },
+    {
+      "id": "V23",
+      "typ": "operacni_protokol",
+      "nazev": "Operační protokol",
+      "znamo_od": "2026-11-23T17:40:00+01:00",
+      "sdeleni": "az_po_osobnim_sdeleni",
+      "uvolneno_od": null
+    }
+  ],
+  "pomucky": [],
+  "dny": {
+    "2026-11-23": "Den 3 po operaci — pondělí 23. 11. (překlad z JIP, odpoledne komplikace a urgentní operační revize)"
+  },
+  "varianta": "komplikace"
+}

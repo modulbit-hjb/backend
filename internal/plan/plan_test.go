@@ -20,6 +20,8 @@ var vzory = map[string]string{
 	"003": "pacient_003_lucie_markova.json",
 	"004": "pacient_004_marie_svobodova.json",
 	"005": "pacient_005_marie_novotna.json",
+	// Version 2 of FIKT-005: the same day with a complication, built from the handwriting transcript.
+	"005k": "pacient_005_marie_novotna_komplikace.json",
 }
 
 func nacti(t *testing.T, n string) (*karta.Karta, []byte) {
