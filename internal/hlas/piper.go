@@ -12,14 +12,15 @@ import (
 )
 
 // Piper calls a Piper HTTP server (piper1-gpl `python -m piper.http_server`):
-// POST / with {"text", "length_scale"} returns a WAV.
+// POST /synthesize with {"text", "length_scale"} returns a WAV (GET / is
+// only its test page).
 type Piper struct {
 	URL    string
 	Klient *http.Client
 }
 
 func NovyPiper(url string) *Piper {
-	return &Piper{URL: strings.TrimRight(url, "/") + "/", Klient: &http.Client{Timeout: 2 * time.Minute}}
+	return &Piper{URL: strings.TrimRight(url, "/") + "/synthesize", Klient: &http.Client{Timeout: 2 * time.Minute}}
 }
 
 const maxWAV = 32 << 20

@@ -187,7 +187,7 @@ func TestPriprav(t *testing.T) {
 func TestPiperHTTP(t *testing.T) {
 	var got map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost || r.URL.Path != "/" {
+		if r.Method != http.MethodPost || r.URL.Path != "/synthesize" {
 			http.Error(w, "no", http.StatusNotFound)
 			return
 		}
