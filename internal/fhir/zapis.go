@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -219,4 +220,110 @@ func Provenance(targets []string, kdo string, kdy time.Time) (json.RawMessage, e
 		p.Target = append(p.Target, Reference{Reference: t})
 	}
 	return json.Marshal(p)
+}
+
+// Upozorneni is an alert from the patient's tablet.
+type Upozorneni struct {
+	ID        string // our alert id (uuid)
+	Typ       string // je_mi_zle | zavolat_sestru | nerozumi
+	VetaText  string // nerozumi: the sentence the patient did not understand
+	Vytvoreno time.Time
+	Vyrizeno  *time.Time
+	Vyridil   string
+	Odvolano  bool // withdrawn by the patient
+}
+
+// IDUpozorneni is the Communication id of an alert; alert ids are uuids, so
+// no patient prefix is needed (and a foreign card id could be too long).
+func IDUpozorneni(id string) string { return fhirID("planno-upoz", strings.ReplaceAll(id, "-", "")) }
+
+type communication struct {
+	ResourceType string            `json:"resourceType"`
+	ID           string            `json:"id"`
+	Meta         *Meta             `json:"meta"`
+	Identifier   []Identifier      `json:"identifier"`
+	Status       string            `json:"status"`
+	StatusReason *CodeableConcept  `json:"statusReason,omitempty"`
+	Category     []CodeableConcept `json:"category"`
+	Priority     string            `json:"priority"`
+	Subject      Reference         `json:"subject"`
+	Encounter    *Reference        `json:"encounter,omitempty"`
+	About        []Reference       `json:"about,omitempty"`
+	Sent         string            `json:"sent"`
+	Received     string            `json:"received,omitempty"`
+	Sender       Reference         `json:"sender"`
+	Recipient    []Reference       `json:"recipient"`
+	Payload      []cmPayload       `json:"payload"`
+	Note         []Annotation      `json:"note,omitempty"`
+}
+
+type cmPayload struct {
+	ContentString string `json:"contentString"`
+}
+
+const (
+	sysCommCategory = "http://terminology.hl7.org/CodeSystem/communication-category"
+	SysUpozorneni   = Base + "/NamingSystem/upozorneni-id"
+)
+
+// ZpravaUpozorneni writes a tablet alert as a Communication: from the patient to the ward nurse,
+// in progress until a nurse handles it (completed) or the patient withdraws
+// it (stopped). nerozumi points at the CarePlan (carePlan = its id, may be
+// empty) and quotes the sentence.
+func ZpravaUpozorneni(cil CilPlanu, carePlan string, u Upozorneni, fiktivni bool) (json.RawMessage, error) {
+	if u.ID == "" || cil.Pacient == "" {
+		return nil, fmt.Errorf("fhir: Communication needs an alert id and a patient")
+	}
+	meta := &Meta{Tag: []Coding{TagPlanno}}
+	if fiktivni {
+		meta.Security = []Coding{{System: sysActReason, Code: "HTEST", Display: "test health data"}}
+	}
+	c := communication{
+		ResourceType: "Communication", ID: IDUpozorneni(u.ID), Meta: meta,
+		Identifier: []Identifier{{System: SysUpozorneni, Value: u.ID}},
+		Status:     "in-progress",
+		Subject:    Reference{Reference: "Patient/" + cil.Pacient},
+		Sent:       u.Vytvoreno.Format(time.RFC3339),
+		Sender:     Reference{Reference: "Patient/" + cil.Pacient},
+		Recipient:  []Reference{{Display: "sestra na oddělení"}},
+	}
+	if cil.Encounter != "" {
+		c.Encounter = &Reference{Reference: "Encounter/" + cil.Encounter}
+	}
+	switch u.Typ {
+	case "je_mi_zle":
+		c.Category = []CodeableConcept{{Coding: []Coding{{System: sysCommCategory, Code: "alert"}}, Text: "Je mi špatně"}}
+		c.Priority = "urgent"
+		c.Payload = []cmPayload{{ContentString: "Pacient na tabletu hlásí: „Je mi špatně.“"}}
+	case "zavolat_sestru":
+		c.Category = []CodeableConcept{{Coding: []Coding{{System: sysCommCategory, Code: "notification"}}, Text: "Zavolat sestru"}}
+		c.Priority = "asap"
+		c.Payload = []cmPayload{{ContentString: "Pacient na tabletu žádá sestru."}}
+	case "nerozumi":
+		c.Category = []CodeableConcept{{Coding: []Coding{{System: sysCommCategory, Code: "notification"}}, Text: "Nerozumí plánu"}}
+		c.Priority = "routine"
+		text := "Pacient nerozumí větě plánu dne."
+		if u.VetaText != "" {
+			text = "Pacient nerozumí větě plánu dne: „" + u.VetaText + "“"
+		}
+		c.Payload = []cmPayload{{ContentString: text}}
+		if carePlan != "" {
+			c.About = []Reference{{Reference: "CarePlan/" + carePlan}}
+		}
+	default:
+		return nil, fmt.Errorf("fhir: unknown alert type %q", u.Typ)
+	}
+	if u.Vyrizeno != nil {
+		c.Received = u.Vyrizeno.Format(time.RFC3339)
+		if u.Odvolano {
+			c.Status = "stopped"
+			c.StatusReason = &CodeableConcept{Text: "Odvoláno pacientem"}
+		} else {
+			c.Status = "completed"
+			if u.Vyridil != "" {
+				c.Note = []Annotation{{Text: "Vyřídil(a): " + u.Vyridil}}
+			}
+		}
+	}
+	return json.Marshal(c)
 }

@@ -269,3 +269,14 @@ func (u *Uloziste) UpozorneniPacienta(ctx context.Context, pacientID string) ([]
 	}
 	return pgx.CollectRows(rows, scanUpozorneni)
 }
+
+// VsechnaUpozorneniPacienta lists all the patient's alerts, handled ones
+// too, oldest first (for writing them to the hospital system).
+func (u *Uloziste) VsechnaUpozorneniPacienta(ctx context.Context, pacientID string) ([]UpozorneniDetail, error) {
+	rows, err := u.pool.Query(ctx, upozorneniSelect+`
+		where a.pacient_id = $1 order by a.vytvoreno_at`, pacientID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, scanUpozorneni)
+}

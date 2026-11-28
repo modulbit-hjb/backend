@@ -167,6 +167,7 @@ func (k *Klient) hledej(ctx context.Context, cesta string, q url.Values) (*fhir.
 type zdroj struct {
 	typ, id string
 	r       *fhir.Resource
+	raw     json.RawMessage
 }
 
 // zdroje decodes a searchset's resources, dropping OperationOutcome.
@@ -180,7 +181,7 @@ func zdroje(b *fhir.Bundle) ([]zdroj, error) {
 		if r.ResourceType == "" || r.ResourceType == "OperationOutcome" {
 			continue
 		}
-		out = append(out, zdroj{r.ResourceType, r.ID, r})
+		out = append(out, zdroj{r.ResourceType, r.ID, r, e.Resource})
 	}
 	return out, nil
 }
