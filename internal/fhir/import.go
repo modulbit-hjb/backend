@@ -612,6 +612,7 @@ func (im *importer) ordinace(r *Resource) (karta.Ordinace, bool) {
 		o.Typ = r.Category.kod(csTypOrdinace)
 		if o.Typ == "" {
 			o.Typ = "jine"
+			im.vychozi[`ordinace without our category, typ set to "jine"`]++
 		}
 		o.Nazev = r.Code.popis()
 		o.Kod = kodp(r.Code.kod(kodSystem(o.Typ)))
@@ -666,6 +667,7 @@ func (im *importer) udalost(r *Resource) (karta.Udalost, bool) {
 		u.Typ = r.Code.kod(csTypUdalosti)
 		if u.Typ == "" {
 			u.Typ = "jine"
+			im.vychozi[`udalost without our type code, typ set to "jine"`]++
 		}
 		u.Nazev = r.Description
 		if u.Nazev == "" {

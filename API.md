@@ -523,7 +523,7 @@ Export a zpětný import vrátí stejnou kartu (`TestRoundTrip` na všech vzorov
 - přebírá i `Procedure` (jako událost) a `Observation` bez `DiagnosticReport` (každá jako jeden výsledek),
 - id položek složí z předpony a id zdroje (`O-mr-1`), takže nový import téhož Bundlu dá stejná id.
 
-Každou takovou náhradu vrátí ve `varovani`. Kódy NIS (SNOMED, LOINC, ATC) import nepřekládá na kódy karty: dieta z NIS nemá číslo diety FN, `ServiceRequest` bez naší kategorie je ordinace `jine`, `Task` bez našeho kódu událost `jine`.
+Každou takovou náhradu vrátí ve `varovani`. Kódy NIS (SNOMED, LOINC, ATC) import nepřekládá na kódy karty: dieta z NIS nemá číslo diety FN, `ServiceRequest` bez naší kategorie je ordinace `jine`, `Task` bez našeho kódu událost `jine` (obojí hlásí ve `varovani`). Plán událost `jine` zařadí podle názvu (CT, UZV, sono, RTG… → `ct_uzv`, odběr → `odbery`, konzilium → `konzilia`, jinak `operace`) a zvažovanou `jine` bere při lačnění opatrně jako možný výkon.
 
 ## Hodnoty
 

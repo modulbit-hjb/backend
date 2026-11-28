@@ -372,12 +372,25 @@ func TestImportCizihoBundlu(t *testing.T) {
 		"pacient.vek computed from birthDate",
 		"skipped 1× MedicationRequest (status stopped)",
 		"skipped 1× Practitioner (not used by the card)",
+		`1× udalost without our type code, typ set to "jine"`,
+		`1× ordinace without our category, typ set to "jine"`,
 	} {
 		if !strings.Contains(vse, w) {
 			t.Errorf("warnings miss %q:\n%s", w, vse)
 		}
 	}
 
+	// "jine" is a card value, so the stored card has no unknown-type warning.
+	ulozena, _ := json.Marshal(k)
+	_, kv, err := karta.Parse(ulozena)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range kv {
+		if strings.Contains(w, "unknown value") {
+			t.Errorf("card warning: %s", w)
+		}
+	}
 }
 
 func TestImportChyby(t *testing.T) {

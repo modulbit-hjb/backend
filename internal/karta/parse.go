@@ -12,7 +12,7 @@ import (
 var (
 	znameSdeleni  = set(LzeSdelit, PoUvolneniLekarem, AzPoOsobnimSdeleni)
 	typyOrdinaci  = set("lek", "dieta", "mobilita", "lacneni", "infuze", "sledovani", "jine")
-	typyUdalosti  = set("odber", "vysetreni", "presun", "sdeleni", "prijem", "operace", "vizita", "kontrola", "konzilium", "souhlas", "mobilizace", "cennosti", "edukace", "propusteni", "strava", "priprava")
+	typyUdalosti  = set("odber", "vysetreni", "presun", "sdeleni", "prijem", "operace", "vizita", "kontrola", "konzilium", "souhlas", "mobilizace", "cennosti", "edukace", "propusteni", "strava", "priprava", "jine")
 	stavyUdalosti = set("zvazovano", "indikovano", "objednano", "pripravuje_se", "transport", "probiha", "dokonceno", "zruseno", "odlozeno", "vysledek_dostupny", "snimky_dostupne", "povoleno")
 	typyVysledku  = set("laborator", "ekg", "rtg", "ct", "uzv", "operacni_protokol", "protokol")
 )

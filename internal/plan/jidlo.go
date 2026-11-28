@@ -22,7 +22,8 @@ func (b *builder) jidloPiti() {
 	}
 	var zvazovane []string
 	for _, u := range b.s.Udalosti {
-		if u.Stav == "zvazovano" && (u.Typ == "operace" || u.Typ == "vysetreni") {
+		// "jine" counts too: an event of unknown kind may be a procedure, so stay careful.
+		if u.Stav == "zvazovano" && (u.Typ == "operace" || u.Typ == "vysetreni" || u.Typ == "jine") {
 			zvazovane = append(zvazovane, u.ID)
 		}
 	}
