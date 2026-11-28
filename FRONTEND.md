@@ -79,7 +79,7 @@ export const vzato = (vetaId, ano) => api(`/pacient/vety/${vetaId}/vzato`, { met
 2. Kód přijde buď v URL z QR kódu (`?kod=408677`), nebo ho pacient napíše. Pak `sparuj(kod)`; vrátí totéž co `ja()`. Kód z URL po použití smaž (`history.replaceState`).
 3. Chyby: 400 = špatný, prošlý nebo použitý kód („Kód neplatí, požádejte sestru o nový“), 429 = moc pokusů, chvíli počkat.
 
-`ja()` vrací `{jmeno, pokoj, sim_cas}`. **`sim_cas` je „teď“ pro celou aplikaci:** celý pobyt je simulovaný, takže den/noc, „dnes“ a „zítra“ ber z `sim_cas`, ne z hodin tabletu (`new Date()`). Mění se, když porota posune čas; přijde to jako událost `plan` (bod 6). Aktuální `sim_cas` je i v odpovědi `plan()`, takže `ja()` znovu načítat netřeba.
+`ja()` vrací `{karta_id, jmeno, pokoj, sim_cas, vychozi_nastaveni}` (`vychozi_nastaveni` viz API.md, výchozí písmo/kontrast/hlas podle karty). **`sim_cas` je „teď“ pro celou aplikaci:** celý pobyt je simulovaný, takže den/noc, „dnes“ a „zítra“ ber z `sim_cas`, ne z hodin tabletu (`new Date()`). Mění se, když porota posune čas; přijde to jako událost `plan` (bod 6). Aktuální `sim_cas` je i v odpovědi `plan()`, takže `ja()` znovu načítat netřeba.
 
 ## 5. Plán → obrazovky
 
