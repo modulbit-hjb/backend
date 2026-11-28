@@ -56,7 +56,7 @@ Aktivní pacienti. `?archiv=1` vrátí archivované. Pacienti s otevřeným „j
 
 ### `POST /api/karty`
 
-Tělo je celá JSON karta (formát `sample-patients/*.json`). Nový `karta_id` založí pacienta, existující přidá novou verzi karty (stará zůstává). Pak se plán přepočítá.
+Tělo je celá JSON karta (formát `sample-patients/*.json`), nebo FHIR R4 `Bundle` (pozná se podle `Content-Type: application/fhir+json` nebo podle pole `resourceType`; viz [FHIR](#fhir)). Bundle se nejdřív převede na kartu a uloží se ta karta, ne Bundle. Nový `karta_id` založí pacienta, existující přidá novou verzi karty (stará zůstává). Pak se plán přepočítá.
 
 ```json
 {"pacient_id": "…", "karta_id": "FIKT-005", "verze": 2,
@@ -64,7 +64,7 @@ Tělo je celá JSON karta (formát `sample-patients/*.json`). Nový `karta_id` z
  "prepocet": {"vysledek": "novy_koncept", "plan_id": "…", "zmen": 4}}
 ```
 
-`varovani` nevadí (neznámý `typ`/`stav`). Chyby (`chyby`) nahrání odmítnou celé.
+`varovani` nevadí (neznámý `typ`/`stav`, u FHIR i doplněné výchozí hodnoty, začínají `fhir:`). Chyby (`chyby`) nahrání odmítnou celé.
 
 ### `GET /api/pacienti/{id}/plany`
 
@@ -129,6 +129,10 @@ Poslední verze karty pacienta přesně tak, jak byla nahraná, pro formulář �
 ```json
 {"verze": 2, "karta": {"verze_formatu": "0.1", "pacient": {"id": "FIKT-002", "jmeno": "Petr Dvořák", …}, "ordinace": […], …}}
 ```
+
+### `GET /api/pacienti/{id}/fhir`
+
+Poslední verze karty jako FHIR R4 `Bundle` (`type: collection`, `Content-Type: application/fhir+json`). Údaje doplněné sestrou (`S01…`) nejsou součástí karty, takže tu nejsou. Bundle jde poslat zpátky přes `POST /api/karty`, vznikne tatáž karta.
 
 ### `GET /api/pacienti/{id}/zdroje/{zdroj}`
 
@@ -488,6 +492,38 @@ Při `meni_se: true` ukázat `upozorneni` nahoře; věty o jídle a pití jsou v
 - zvlášť „smí jíst“ a „smí pít“. Karta je nerozlišuje: „Nic ústy“ je obojí, „Nejíst od půlnoci“ a „Nepít od 5:00“ se liší jen názvem, čajová dieta je pití. Backend by to musel číst z volného textu, a u lačnění (bezpečnostní údaj) se nedomýšlí. Tablet ukáže souhrn a pod ním jednotlivé pokyny s `od`.
 - čas jednotlivých dávek léku (Metoprolol „ráno v 6:00“). Je jen ve volném textu `davkovani`/`duvod_stavu`, ne jako čas. Jediné časy jsou `od` a `do` ordinace.
 - doplňující popisy typu „jste první na řadě na sále 3“. Jsou jen v interním zápisu historie události, který není psaný pro pacienta.
+
+## FHIR
+
+Převod je v `internal/fhir`. Export používá standardní prvky FHIR R4 všude, kde význam sedí; extensions (`https://modulbit-hjb.github.io/fhir/StructureDefinition/…`) jen pro to, co FHIR nemá: kdy se nemocnice údaj dozvěděla (`znamo_od`, kde nesedí `authoredOn`/`issued`/`recordedDate`), co smí aplikace pacientovi říct (`sdeleni`, `uvolneno_od`) a historii stavů události. Id položek (`O01`, `U03`…) jsou v `identifier` se systémem `…/NamingSystem/polozka-karty`, karta v `…/NamingSystem/karta-id`.
+
+| Karta | FHIR |
+|---|---|
+| `pacient` | `Patient` (`vek`, `komunikace`, `znamo_od` jako extension; `rocnik` → `birthDate`) |
+| `pacient.chronicka_onemocneni` | `Condition`, kategorie `problem-list-item` |
+| `pacient.alergie` | `AllergyIntolerance` (i „neudává“, jak to dělá FHIR pro „bez známé alergie“) |
+| `pacient.pravidelne_leky` | `MedicationStatement` |
+| `hospitalizace`, `dny`, `varianta` | `Encounter` |
+| `hospitalizace.pracovni_diagnoza` | `Condition`, kategorie `encounter-diagnosis`, `provisional` |
+| `ordinace` `lek`, `infuze` | `MedicationRequest` (`plati` → `active`, `pozastaveno` → `on-hold`) |
+| `ordinace` `dieta`, `lacneni` | `NutritionOrder` (kód diety v `oralDiet.type`) |
+| ostatní `ordinace` | `ServiceRequest` |
+| `udalosti` | `Task` (poslední stav v `businessStatus`, celá `historie` v extension) |
+| `vysledky` | `DiagnosticReport` + `Observation` za každou hodnotu (`priznak` → `interpretation` H/L, `ref` → `referenceRange` s textem i `low`/`high`) |
+| `pomucky` | `Device` + `DeviceUseStatement` |
+| `fiktivni_data` | `Bundle.meta.security` `HTEST` |
+
+Export a zpětný import vrátí stejnou kartu (`TestRoundTrip` na všech vzorových kartách). Ztratí se jen `jak_cist` a `upozorneni` (poznámky organizátorů k formátu) a rozdíl mezi prázdnou hodnotou (`""`, `[]`) a chybějícím polem, protože FHIR prázdné hodnoty nezná.
+
+**Bundle z jiného systému** (NIS) naše extensions nemá. Import pak:
+- vezme čas ze standardního prvku (`authoredOn`, `issued`, `recordedDate`, `recordedOn`, `period.start`…), jinak z `meta.lastUpdated`, jinak z `Bundle.timestamp`; bez času údaj odmítne,
+- chybějící `sdeleni` doplní nejopatrněji: diagnóza a události `az_po_osobnim_sdeleni`, výsledky `po_uvolneni_lekarem` bez `uvolneno_od` (skryté, dokud je lékař neuvolní),
+- historii události složí z aktuálního stavu (jeden záznam),
+- vynechá zrušené a ukončené ordinace (`stopped`, `completed`, `cancelled`, `entered-in-error`) a typy zdrojů, které karta nepotřebuje,
+- přebírá i `Procedure` (jako událost) a `Observation` bez `DiagnosticReport` (každá jako jeden výsledek),
+- id položek složí z předpony a id zdroje (`O-mr-1`), takže nový import téhož Bundlu dá stejná id.
+
+Každou takovou náhradu vrátí ve `varovani`. Kódy NIS (SNOMED, LOINC, ATC) import nepřekládá na kódy karty: dieta z NIS nemá číslo diety FN, `ServiceRequest` bez naší kategorie je ordinace `jine`, `Task` bez našeho kódu událost `jine` (obojí hlásí ve `varovani`). Plán událost `jine` zařadí podle názvu (CT, UZV, sono, RTG… → `ct_uzv`, odběr → `odbery`, konzilium → `konzilia`, jinak `operace`) a zvažovanou `jine` bere při lačnění opatrně jako možný výkon.
 
 ## Hodnoty
 

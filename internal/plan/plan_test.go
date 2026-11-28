@@ -486,3 +486,18 @@ func TestPoradiOblasti(t *testing.T) {
 		}
 	}
 }
+
+func TestOblastJine(t *testing.T) {
+	for nazev, want := range map[string]Oblast{
+		"UZV břicha":              CtUzv,
+		"CT hrudníku":             CtUzv,
+		"sonografie ledvin":       CtUzv,
+		"Odběr krve":              Odbery,
+		"Kardiologické konzilium": Konzilia,
+		"Edukace":                 Operace,
+	} {
+		if got := oblastJine(nazev); got != want {
+			t.Errorf("%q: %s, want %s", nazev, got, want)
+		}
+	}
+}

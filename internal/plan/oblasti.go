@@ -24,7 +24,32 @@ var oblastUdalosti = map[string]Oblast{
 	"vysetreni":  CtUzv,
 	"mobilizace": Mobilita,
 	"strava":     Dieta,
-	// "sdeleni" is rendered in vysledky(); unknown types fall back to Operace.
+	// "sdeleni" is rendered in vysledky(), "jine" by name (oblastJine);
+	// unknown types fall back to Operace.
+}
+
+// oblastJine places an event of type "jine" (e.g. a FHIR Task from NIS without
+// our type code) by its name. When nothing fits it goes to Operace, like any
+// unknown type.
+func oblastJine(nazev string) Oblast {
+	n := strings.ToLower(nazev)
+	obsahuje := func(slova ...string) bool {
+		for _, s := range slova {
+			if strings.Contains(n, s) {
+				return true
+			}
+		}
+		return false
+	}
+	switch {
+	case obsahuje("konzil"):
+		return Konzilia
+	case strings.Contains(nazev, "CT"), obsahuje("uzv", "sono", "ultrazv", "rtg", "rentgen", "magnetick", "endoskop", "gastroskop", "kolonoskop", "vyšetř"):
+		return CtUzv
+	case obsahuje("odběr", "krev"):
+		return Odbery
+	}
+	return Operace
 }
 
 var mobilitaKody = map[string]struct {
@@ -151,6 +176,9 @@ func (b *builder) udalosti() {
 		obl, ok := oblastUdalosti[u.Typ]
 		if !ok {
 			obl = Operace
+		}
+		if u.Typ == "jine" {
+			obl = oblastJine(u.Nazev)
 		}
 		st, parts := b.udalostVeta(u, posledni.Duvod)
 		jedn := b.udalostJednoduse(u)
