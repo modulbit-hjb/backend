@@ -103,10 +103,11 @@ Jinak `201` jako u `POST /api/karty` (nová verze, přepočet plánu). Za změnu
 
 #### Zápis zpátky do IRIS
 
-Backend po každé změně pošle do IRIS na pozadí aktuální stav pacienta, a to po nahrání nebo importu karty, doplněném údaji, schválení plánu a úpravě věty. Nemocnice tak v NIS vidí, co pacient dostal. Jde o jednu transakci (všechno, nebo nic):
+Backend po každé změně pošle do IRIS na pozadí aktuální stav pacienta: po nahrání nebo importu karty, doplněném údaji, schválení plánu, úpravě věty, upozornění z tabletu (i vyřízení a odvolání) a reakci na větu. Nemocnice tak v NIS vidí, co pacient dostal. Jde o jednu transakci (všechno, nebo nic):
 
 - **pacient, kterého do IRIS zapsala tahle aplikace** (jeho `Patient` má štítek `planno`) nebo kterého IRIS ještě nezná: celá karta i s doplněnými údaji (`S01…`), schválený plán jako `CarePlan` a `Provenance`. Položky, které nová verze karty vynechala, se smažou (`DELETE`).
-- **pacient z jiného systému:** jen `CarePlan` a `Provenance`. Jeho data se nepřepisují, protože karta nezná všechny jejich prvky.
+- **pacient z jiného systému:** jen to, co vzniklo v aplikaci (`CarePlan`, `Communication`, `Provenance`). Jeho data se nepřepisují, protože karta nezná všechny jejich prvky.
+- **upozornění z tabletu** (u obou): `Communication` od pacienta pro sestru. `je_mi_zle` má prioritu `urgent`, `zavolat_sestru` `asap`, `nerozumi` `routine` s citovanou větou a odkazem na `CarePlan`. Stav je `in-progress`, po vyřízení `completed` (kdo vyřídil je v `note`), po odvolání pacientem `stopped`.
 - Mažou se jen zdroje se štítkem `planno`, starší `Provenance` zůstávají jako historie. Co v IRIS už je beze změny, se neposílá znovu, takže v `_history` jsou jen skutečné změny.
 
 Když IRIS neběží, zápis se neopakuje. Stav se dorovná při další změně nebo přes `odeslat`.
@@ -123,7 +124,7 @@ Tělo nepovinné: `{"kdo": "Jana Nováková"}` (jde do `Provenance`). Zapíše h
 
 #### `GET /api/pacienti/{id}/iris`
 
-Poslední zápis (i ten na pozadí): `{"fhir_id": "FIKT-001", "souhrn": {…jako u odeslat}, "chyba": "…", "cas": "…"}`, nebo `{"souhrn": null}`, když od startu backendu žádný nebyl. Drží se jen v paměti.
+Poslední zápis (i ten na pozadí): `{"fhir_id": "FIKT-001", "souhrn": {…jako u odeslat}, "chyba": "…", "cas": "…", "probiha": 0}`, nebo `{"souhrn": null, "probiha": 0}`, když od startu backendu žádný nebyl. `probiha` = kolik zápisů na pozadí ještě běží (> 0 → „čeká na odeslání“). Drží se jen v paměti.
 
 ### `GET /api/pacienti/{id}/plany`
 
@@ -588,6 +589,8 @@ Export a zpětný import vrátí stejnou kartu (`TestRoundTrip` na všech vzorov
 **Transakce pro FHIR server.** `fhir.Transakce` udělá z Bundlu `collection` (nebo `searchset`) `transaction`: každý zdroj `PUT <Typ>/<id>`. Id z exportu jsou stálá, takže reference (`Patient/FIKT-001`) platí i na serveru a opakované odeslání zdroje jen aktualizuje. Z příkazové řádky: `go run ./cmd/fhir-transakce -base <url> <karta nebo bundle>`. Položky, které nová verze karty vynechá, PUT ze serveru nesmaže.
 
 **Lokální IRIS for Health** (FHIR R4 na `http://127.0.0.1:52773/fhir/r4`, Basic `SuperUser`/`SYS`): `docker compose --profile iris up -d iris && scripts/iris_setup.sh && scripts/iris_seed.sh`. Backend ho používá s `IRIS_FHIR_URL` (v compose `http://iris:52773/fhir/r4`), viz [Pacienti z IRIS](#pacienti-z-iris-nis). Seed pošle vzorové karty jako transakce (bez verzí `_komplikace`, ty jde poslat zvlášť jako argument). Zpátky: `Patient/{id}/$everything` + `Task?patient=Patient/{id}` (Task v Patient compartmentu není) dá po importu stejnou kartu.
+
+**Nemocniční systém v demu** zastupuje `go run ./cmd/iris-zapis KARTA.json…`. Zapíše karty do IRIS stejně jako backend (PUT změněného, DELETE toho, co karta už nemá). `-smazat` smaže všechno se štítkem `planno`. Celý scénář pro porotu (pacient z IRIS, schválení → `CarePlan`, „Je mi špatně“ → `Communication`, komplikace z NIS → nový plán a `_history`) projde `python3 -I scripts/iris_demo.py` (Enter mezi kroky, `--rovnou` bez pauz, `API_URL` = backend s `IRIS_FHIR_URL`). Demo smaže data aplikace v IRIS a nahraje je znovu, a v aplikaci archivuje FIKT-005 z minulého běhu.
 
 **Bundle z jiného systému** (NIS) naše extensions nemá. Import pak:
 - vezme čas ze standardního prvku (`authoredOn`, `issued`, `recordedDate`, `recordedOn`, `period.start`…), jinak z `meta.lastUpdated`, jinak z `Bundle.timestamp`; bez času údaj odmítne,

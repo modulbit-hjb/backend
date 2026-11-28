@@ -108,3 +108,36 @@ func TestDoplneneZpet(t *testing.T) {
 		t.Errorf("card from the written-back bundle does not parse: %v", err)
 	}
 }
+
+func TestZpravaUpozorneni(t *testing.T) {
+	cil := CilPlanu{Pacient: "FIKT-001", Encounter: "FIKT-001-hospitalizace"}
+	kdy := time.Date(2026, 11, 23, 14, 0, 0, 0, time.UTC)
+	pozdeji := kdy.Add(5 * time.Minute)
+	for _, tc := range []struct {
+		u    Upozorneni
+		want []string
+	}{
+		{Upozorneni{ID: "6f1c2a4e-0000-4000-8000-000000000001", Typ: "je_mi_zle", Vytvoreno: kdy},
+			[]string{`"status":"in-progress"`, `"priority":"urgent"`, `"code":"alert"`, `"sender":{"reference":"Patient/FIKT-001"}`}},
+		{Upozorneni{ID: "6f1c2a4e-0000-4000-8000-000000000002", Typ: "nerozumi", VetaText: "Nejezte.", Vytvoreno: kdy, Vyrizeno: &pozdeji, Vyridil: "Jana"},
+			[]string{`"status":"completed"`, `"about":[{"reference":"CarePlan/FIKT-001-plan"}]`, `Nejezte.`, `Vyřídil(a): Jana`}},
+		{Upozorneni{ID: "6f1c2a4e-0000-4000-8000-000000000003", Typ: "zavolat_sestru", Vytvoreno: kdy, Vyrizeno: &pozdeji, Odvolano: true},
+			[]string{`"status":"stopped"`, `Odvoláno pacientem`}},
+	} {
+		raw, err := ZpravaUpozorneni(cil, "FIKT-001-plan", tc.u, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !JePlanno(raw) || len(IDUpozorneni(tc.u.ID)) > 64 {
+			t.Errorf("%s: tag or id", tc.u.Typ)
+		}
+		for _, w := range tc.want {
+			if !strings.Contains(string(raw), w) {
+				t.Errorf("%s: no %s in %s", tc.u.Typ, w, raw)
+			}
+		}
+	}
+	if _, err := ZpravaUpozorneni(cil, "", Upozorneni{ID: "x", Typ: "neznamy"}, false); err == nil {
+		t.Error("unknown type: no error")
+	}
+}

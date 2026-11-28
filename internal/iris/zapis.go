@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"reflect"
 	"time"
 
@@ -132,4 +133,21 @@ func (k *Klient) Odesli(ctx context.Context, tx *fhir.Bundle) (*fhir.Bundle, err
 		}
 	}
 	return &out, nil
+}
+
+// Oznacene lists the resources of a type that carry fhir.TagPlanno.
+func (k *Klient) Oznacene(ctx context.Context, typ string) ([]Ulozeny, error) {
+	b, err := k.hledej(ctx, typ, url.Values{"_tag": {fhir.TagPlanno.System + "|" + fhir.TagPlanno.Code}, "_count": {"1000"}})
+	if err != nil {
+		return nil, err
+	}
+	zz, err := zdroje(b)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Ulozeny, len(zz))
+	for i, z := range zz {
+		out[i] = Ulozeny{Typ: z.typ, ID: z.id, Raw: z.raw}
+	}
+	return out, nil
 }

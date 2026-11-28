@@ -62,6 +62,7 @@ func (s *server) postReakce() http.HandlerFunc {
 			return
 		}
 		s.sestre("reakce", map[string]any{"pacient_id": pacientID, "veta_id": res.VetaID, "typ": res.Typ, "pokus": res.Pokus})
+		s.poZmene(pacientID, "")
 		writeJSON(w, http.StatusOK, res)
 	})
 }
@@ -87,6 +88,7 @@ func (s *server) postUpozorneni() http.HandlerFunc {
 		if !novy {
 			status = http.StatusOK
 		}
+		s.poZmene(pacientID, "")
 		writeJSON(w, status, map[string]any{"upozorneni": a, "novy": novy})
 	})
 }
@@ -145,6 +147,7 @@ func (s *server) postOdvolat() http.HandlerFunc {
 		s.sestre("upozorneni_vyrizeno", map[string]any{"upozorneni_id": id, "pacient_id": pacientID,
 			"vyridil": uloziste.OdvolanoPacientem, "odvolano": true})
 		s.pacientovi(pacientID, "upozorneni_vyrizeno", map[string]any{"upozorneni_id": id, "typ": typ, "odvolano": true})
+		s.poZmene(pacientID, "")
 		writeJSON(w, http.StatusOK, map[string]any{"upozorneni_id": id, "typ": typ, "odvolano": true})
 	})
 }
@@ -176,6 +179,7 @@ func (s *server) postVyridit() http.HandlerFunc {
 		}
 		s.sestre("upozorneni_vyrizeno", map[string]any{"upozorneni_id": id, "pacient_id": pacientID, "vyridil": req.Vyridil})
 		s.pacientovi(pacientID, "upozorneni_vyrizeno", map[string]any{"upozorneni_id": id, "typ": typ, "odvolano": false})
+		s.poZmene(pacientID, req.Vyridil)
 		writeJSON(w, http.StatusOK, map[string]any{"upozorneni_id": id})
 	}
 }
