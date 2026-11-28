@@ -26,8 +26,8 @@ import urllib.request
 
 API = os.environ.get("API_URL", "http://127.0.0.1:8080").rstrip("/") + "/api"
 FHIR = os.environ.get("IRIS_FHIR_URL", "http://127.0.0.1:52773/fhir/r4").rstrip("/")
-AUTH = "Basic " + base64.b64encode(
-    (os.environ.get("IRIS_USER", "SuperUser") + ":" + os.environ.get("IRIS_PASSWORD", "SYS")).encode()).decode()
+USER = os.environ.get("IRIS_USER", "SuperUser")
+AUTH = "Basic " + base64.b64encode((USER + ":" + os.environ.get("IRIS_PASSWORD", "SYS")).encode()).decode()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KARTA = "FIKT-005"
 SESTRA = "Jana Nováková"
@@ -219,7 +219,7 @@ krok(8, "Kde se na to podívat")
 _, pv = iris(f"Provenance?_count=200")
 rekni(f"Provenance v IRIS: {len(pv.get('entry', []))} (kdo co kdy zapsal)",
       "",
-      "Swagger UI:        http://localhost:52773/fhir/swagger-ui/index.html  (SuperUser / SYS)",
+      f"Swagger UI:        http://localhost:52773/fhir/swagger-ui/index.html  (uživatel {USER}, heslo {'z IRIS_PASSWORD' if os.environ.get('IRIS_PASSWORD') else 'SYS'})",
       "Management Portal: http://localhost:52773/csp/sys/UtilHome.csp → Health → FHIRSERVER",
       f"CarePlan:          {FHIR}/CarePlan/{KARTA}-plan/_history",
       f"Komunikace:        {FHIR}/Communication?subject=Patient/{KARTA}",
