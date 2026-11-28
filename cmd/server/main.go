@@ -80,6 +80,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /api/pacienti/{id}/archivovat", s.postArchivovat(false))
 	mux.HandleFunc("POST /api/pacienti/{id}/obnovit", s.postArchivovat(true))
 	mux.HandleFunc("GET /api/pacienti/{id}/karta", s.getKarta())
+	mux.HandleFunc("GET /api/pacienti/{id}/fhir", s.getFhir())
 	mux.HandleFunc("GET /api/pacienti/{id}/zdroje/{zdroj}", s.getZdroj())
 	mux.HandleFunc("POST /api/pacienti/{id}/parovaci-kod", s.postParovaciKod())
 	mux.HandleFunc("DELETE /api/pacienti/{id}/parovani", s.deleteParovani())

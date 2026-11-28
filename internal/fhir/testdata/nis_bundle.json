@@ -1,0 +1,131 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "timestamp": "2026-11-24T12:00:00+01:00",
+  "entry": [
+    {"resource": {"resourceType": "Practitioner", "id": "lekar-1", "name": [{"text": "lékař oddělení"}]}},
+    {"resource": {
+      "resourceType": "Patient", "id": "p1",
+      "meta": {"lastUpdated": "2026-11-24T08:00:00+01:00"},
+      "identifier": [{"system": "https://nis.example.cz/pacient", "value": "NIS-778899"}],
+      "name": [{"family": "Beneš", "given": ["Tomáš"]}],
+      "gender": "male", "birthDate": "1955-03-14",
+      "communication": [{"language": {"coding": [{"system": "urn:ietf:bcp:47", "code": "cs"}]}}]
+    }},
+    {"resource": {
+      "resourceType": "Encounter", "id": "e1", "status": "in-progress",
+      "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "IMP"},
+      "type": [{"text": "akutní příjem"}],
+      "subject": {"reference": "Patient/p1"},
+      "period": {"start": "2026-11-24T07:40:00+01:00"},
+      "location": [{"location": {"display": "Chirurgie, pokoj 3"}}],
+      "reasonCode": [{"text": "bolest v pravém podbřišku"}],
+      "serviceProvider": {"display": "Chirurgická klinika"}
+    }},
+    {"resource": {
+      "resourceType": "Condition", "id": "c1",
+      "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]},
+      "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "problem-list-item"}]}],
+      "code": {"text": "fibrilace síní"}, "subject": {"reference": "Patient/p1"}
+    }},
+    {"resource": {
+      "resourceType": "Condition", "id": "c2",
+      "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}],
+      "code": {"text": "akutní apendicitida"}, "subject": {"reference": "Patient/p1"},
+      "encounter": {"reference": "Encounter/e1"}, "recordedDate": "2026-11-24T08:10:00+01:00"
+    }},
+    {"resource": {
+      "resourceType": "Condition", "id": "c3",
+      "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "resolved"}]},
+      "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "problem-list-item"}]}],
+      "code": {"text": "zlomenina předloktí"}, "subject": {"reference": "Patient/p1"}
+    }},
+    {"resource": {
+      "resourceType": "AllergyIntolerance", "id": "a1", "type": "allergy",
+      "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical", "code": "active"}]},
+      "code": {"text": "penicilin"}, "patient": {"reference": "Patient/p1"}
+    }},
+    {"resource": {
+      "resourceType": "MedicationRequest", "id": "mr-1", "status": "active", "intent": "order",
+      "medicationCodeableConcept": {"text": "Metronidazol 500 mg"},
+      "subject": {"reference": "Patient/p1"}, "authoredOn": "2026-11-24T08:20:00+01:00",
+      "requester": {"display": "lékař oddělení"},
+      "dosageInstruction": [{
+        "text": "500 mg každých 8 hodin",
+        "route": {"coding": [{"display": "intravenózně"}]},
+        "timing": {"repeat": {"boundsPeriod": {"start": "2026-11-24T09:00:00+01:00"}}}
+      }]
+    }},
+    {"resource": {
+      "resourceType": "MedicationRequest", "id": "mr-2", "status": "stopped", "intent": "order",
+      "medicationCodeableConcept": {"text": "Warfarin 5 mg"},
+      "subject": {"reference": "Patient/p1"}, "authoredOn": "2026-11-24T08:20:00+01:00"
+    }},
+    {"resource": {
+      "resourceType": "NutritionOrder", "id": "no-1", "status": "active", "intent": "order",
+      "patient": {"reference": "Patient/p1"}, "dateTime": "2026-11-24T08:10:00+01:00",
+      "oralDiet": {"type": [{"text": "Nic ústy"}], "instruction": "Nejíst, nepít."}
+    }},
+    {"resource": {
+      "resourceType": "ServiceRequest", "id": "sr-1", "status": "active", "intent": "order",
+      "code": {"text": "Monitorace fyziologických funkcí á 2 h"},
+      "subject": {"reference": "Patient/p1"}, "authoredOn": "2026-11-24T08:15:00+01:00"
+    }},
+    {"resource": {
+      "resourceType": "Procedure", "id": "pr-1", "status": "preparation",
+      "meta": {"lastUpdated": "2026-11-24T10:00:00+01:00"},
+      "category": {"text": "Surgical procedure"},
+      "code": {"text": "Laparoskopická apendektomie"},
+      "subject": {"reference": "Patient/p1"},
+      "bodySite": [{"text": "břicho"}],
+      "location": {"display": "sál 2"}
+    }},
+    {"resource": {
+      "resourceType": "Task", "id": "t1", "status": "accepted", "intent": "order",
+      "code": {"text": "sonografie"}, "description": "UZV břicha",
+      "for": {"reference": "Patient/p1"}, "authoredOn": "2026-11-24T08:30:00+01:00",
+      "executionPeriod": {"start": "2026-11-24T11:30:00+01:00"}
+    }},
+    {"resource": {
+      "resourceType": "DiagnosticReport", "id": "dr-1", "status": "final",
+      "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074", "code": "LAB"}]}],
+      "code": {"text": "Krevní obraz a CRP"}, "subject": {"reference": "Patient/p1"},
+      "effectiveDateTime": "2026-11-24T08:05:00+01:00", "issued": "2026-11-24T09:10:00+01:00",
+      "result": [{"reference": "Observation/o1"}, {"reference": "https://nis.example.cz/fhir/Observation/o2"}]
+    }},
+    {"resource": {
+      "resourceType": "Observation", "id": "o1", "status": "final",
+      "code": {"text": "Leukocyty"}, "subject": {"reference": "Patient/p1"},
+      "valueQuantity": {"value": 15.4, "unit": "10^9/l"},
+      "interpretation": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation", "code": "H"}]}],
+      "referenceRange": [{"low": {"value": 4.0}, "high": {"value": 10.0}}]
+    }},
+    {"fullUrl": "https://nis.example.cz/fhir/Observation/o2", "resource": {
+      "resourceType": "Observation", "id": "o2", "status": "final",
+      "code": {"text": "CRP"}, "subject": {"reference": "Patient/p1"},
+      "valueQuantity": {"value": 85, "system": "http://unitsofmeasure.org", "code": "mg/L"},
+      "interpretation": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation", "code": "H"}]}],
+      "referenceRange": [{"high": {"value": 5}}]
+    }},
+    {"resource": {
+      "resourceType": "Observation", "id": "o3", "status": "final",
+      "meta": {"lastUpdated": "2026-11-24T08:30:00+01:00"},
+      "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}]}],
+      "code": {"text": "Tělesná teplota"}, "subject": {"reference": "Patient/p1"},
+      "effectiveDateTime": "2026-11-24T08:25:00+01:00",
+      "valueQuantity": {"value": 37.9, "unit": "°C"}
+    }},
+    {"resource": {
+      "resourceType": "Device", "id": "d1", "status": "active",
+      "deviceName": [{"name": "Periferní žilní kanyla", "type": "user-friendly-name"}],
+      "type": {"text": "kanyla"}, "patient": {"reference": "Patient/p1"}
+    }},
+    {"resource": {
+      "resourceType": "DeviceUseStatement", "id": "dus-1", "status": "active",
+      "subject": {"reference": "Patient/p1"}, "device": {"reference": "Device/d1"},
+      "timingPeriod": {"start": "2026-11-24T08:00:00+01:00"},
+      "recordedOn": "2026-11-24T08:00:00+01:00",
+      "bodySite": {"text": "pravé předloktí"}
+    }}
+  ]
+}

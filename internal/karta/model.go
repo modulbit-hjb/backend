@@ -17,20 +17,24 @@ const (
 )
 
 type Karta struct {
-	VerzeFormatu  string        `json:"verze_formatu"`
-	Varianta      string        `json:"varianta,omitempty"`
-	Pacient       Pacient       `json:"pacient"`
-	Hospitalizace Hospitalizace `json:"hospitalizace"`
-	Ordinace      []Ordinace    `json:"ordinace"`
-	Udalosti      []Udalost     `json:"udalosti"`
-	Vysledky      []Vysledek    `json:"vysledky"`
-	Pomucky       []Pomucka     `json:"pomucky"`
+	VerzeFormatu string `json:"verze_formatu"`
+	Varianta     string `json:"varianta,omitempty"`
+	FiktivniData *bool  `json:"fiktivni_data,omitempty"`
+	// Day labels, e.g. "2026-11-23": "Den 1 — pondělí 23. 11. (přijetí, den před operací)".
+	Dny           map[string]string `json:"dny,omitempty"`
+	Pacient       Pacient           `json:"pacient"`
+	Hospitalizace Hospitalizace     `json:"hospitalizace"`
+	Ordinace      []Ordinace        `json:"ordinace"`
+	Udalosti      []Udalost         `json:"udalosti"`
+	Vysledky      []Vysledek        `json:"vysledky"`
+	Pomucky       []Pomucka         `json:"pomucky"`
 }
 
 type Pacient struct {
 	ID                  string   `json:"id"`
 	Jmeno               string   `json:"jmeno"`
 	Vek                 int      `json:"vek"`
+	Rocnik              *int     `json:"rocnik,omitempty"`
 	Pohlavi             string   `json:"pohlavi"`
 	Jazyk               string   `json:"jazyk"`
 	Komunikace          string   `json:"komunikace,omitempty"`
@@ -44,7 +48,11 @@ type Hospitalizace struct {
 	Pracoviste string `json:"pracoviste"`
 	Oddeleni   string `json:"oddeleni"`
 	// Free text in some cards ("plánovaný příjem k operaci 20. 11. 2026"), not a timestamp.
-	Prijeti          string    `json:"prijeti"`
+	Prijeti       string `json:"prijeti"`
+	VstupniObtize string `json:"vstupni_obtize,omitempty"`
+	// Surgery done before this card version and the course since, both free text.
+	Operace          string    `json:"operace,omitempty"`
+	DosavadniPrubeh  string    `json:"dosavadni_prubeh,omitempty"`
 	PracovniDiagnoza *Diagnoza `json:"pracovni_diagnoza,omitempty"`
 }
 
@@ -95,7 +103,7 @@ type Udalost struct {
 type HistorieZaznam struct {
 	Stav         string       `json:"stav"`
 	Cas          Cas          `json:"cas"`
-	CasVysetreni VolitelnyCas `json:"cas_vysetreni"`
+	CasVysetreni VolitelnyCas `json:"cas_vysetreni,omitzero"`
 	Zapis        string       `json:"zapis,omitempty"`
 	Duvod        string       `json:"duvod,omitempty"`
 
@@ -142,6 +150,18 @@ type Cas struct {
 
 func NewCas(t time.Time) Cas { return Cas{raw: t.Format(time.RFC3339), t: t} }
 
+// CasZ keeps raw exactly as given; a parse error is reported by Parse like any other.
+func CasZ(raw string) Cas {
+	c := Cas{raw: raw}
+	if raw != "" {
+		var err error
+		if c.t, err = time.Parse(time.RFC3339, raw); err != nil {
+			c.err = fmt.Errorf("%q is not an RFC 3339 timestamp", raw)
+		}
+	}
+	return c
+}
+
 func (c Cas) T() time.Time   { return c.t }
 func (c Cas) IsZero() bool   { return c.raw == "" }
 func (c Cas) String() string { return c.raw }
@@ -174,6 +194,9 @@ type VolitelnyCas struct {
 	Uveden bool
 	Cas    *Cas
 }
+
+// IsZero makes omitzero leave out a cas_vysetreni the card did not have.
+func (v VolitelnyCas) IsZero() bool { return !v.Uveden }
 
 func (v *VolitelnyCas) UnmarshalJSON(b []byte) error {
 	v.Uveden = true
