@@ -92,8 +92,8 @@ def main(karta_path, prepis_path, out_path):
     k = copy.deepcopy(k1)
     k["varianta"] = "komplikace"
     k["dny"] = {DATUM: "Den 3 po operaci — pondělí 23. 11. (překlad z JIP, odpoledne komplikace a urgentní operační revize)"}
-    k["hospitalizace"]["oddeleni"] = ("ráno JIP, od 9:15 standardní lůžkové oddělení, pokoj 7; "
-                                       "od 15:20 operační sál, od 18:20 JIP")
+    # hospitalizace has no znamo_od, and the room is read from the end of "oddeleni"
+    # ("…, pokoj 7"), so it stays as in version 1.
 
     # Ordinances: keep the ones still on sheet 1, end the diet at "nic ústy", add the new ones.
     # O21 says "Dieta pozastavena", so the diet ends there. Nothing on the sheets ends
