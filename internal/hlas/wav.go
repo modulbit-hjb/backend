@@ -64,6 +64,12 @@ func (f format) bajtuZa(d time.Duration) int {
 	return int(int64(f.Vzorkovani)*int64(d)/int64(time.Second)) * ramec
 }
 
+// delka is how long n bytes of PCM play.
+func (f format) delka(n int) time.Duration {
+	ramec := int(f.Kanaly) * int(f.Bity) / 8
+	return time.Duration(int64(n/ramec) * int64(time.Second) / int64(f.Vzorkovani))
+}
+
 // Usek is one piece of a recording: its audio and the silence after it.
 type Usek struct {
 	Audio []byte
@@ -71,23 +77,26 @@ type Usek struct {
 }
 
 // spojWAV joins recordings of the same format into one WAV, with silence
-// after each piece. Piper's output for one voice always has one format.
-func spojWAV(useky []Usek) ([]byte, error) {
+// after each piece, and returns where each piece starts. Piper's output for
+// one voice always has one format.
+func spojWAV(useky []Usek) ([]byte, []time.Duration, error) {
 	if len(useky) == 0 {
-		return nil, errors.New("nothing to join")
+		return nil, nil, errors.New("nothing to join")
 	}
+	od := make([]time.Duration, len(useky))
 	var prvni *wav
 	var pcm bytes.Buffer
 	for i, u := range useky {
 		w, err := cistWAV(u.Audio)
 		if err != nil {
-			return nil, fmt.Errorf("piece %d: %w", i, err)
+			return nil, nil, fmt.Errorf("piece %d: %w", i, err)
 		}
 		if prvni == nil {
 			prvni = w
 		} else if w.format != prvni.format {
-			return nil, fmt.Errorf("piece %d: WAV format %+v differs from %+v", i, w.format, prvni.format)
+			return nil, nil, fmt.Errorf("piece %d: WAV format %+v differs from %+v", i, w.format, prvni.format)
 		}
+		od[i] = prvni.delka(pcm.Len())
 		pcm.Write(w.pcm)
 		if u.Pauza > 0 && i < len(useky)-1 {
 			pcm.Write(make([]byte, prvni.bajtuZa(u.Pauza)))
@@ -104,5 +113,5 @@ func spojWAV(useky []Usek) ([]byte, error) {
 	out.WriteString("data")
 	binary.Write(&out, le, uint32(pcm.Len()))
 	out.Write(pcm.Bytes())
-	return out.Bytes(), nil
+	return out.Bytes(), od, nil
 }

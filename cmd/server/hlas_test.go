@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
 
 	"github.com/modulbit-hjb/backend/internal/hlas"
 	"github.com/modulbit-hjb/backend/internal/plan"
@@ -56,6 +57,12 @@ func TestCastiHlasu(t *testing.T) {
 	if cely[2].Pauza != pauzaOblast || cely[6].Pauza != pauzaVeta {
 		t.Errorf("pauses %v / %v", cely[2].Pauza, cely[6].Pauza)
 	}
+	// Plan sentences carry their id (the tablet highlights them), names and the notice do not.
+	for i, id := range []string{"", "", "z1", "", "", "", "l1", "l2"} {
+		if cely[i].Veta != id {
+			t.Errorf("whole plan [%d] veta %q, want %q", i, cely[i].Veta, id)
+		}
+	}
 
 	for _, c := range []struct {
 		q    string
@@ -99,5 +106,15 @@ func TestHlasBezPiperu(t *testing.T) {
 	s.routes().ServeHTTP(rec, httptest.NewRequest("GET", "/api/pacienti/00000000-0000-0000-0000-000000000000/hlas", nil))
 	if rec.Code != http.StatusServiceUnavailable {
 		t.Errorf("want 503, got %d", rec.Code)
+	}
+}
+
+func TestHlavickaVet(t *testing.T) {
+	got := hlavickaVet([]hlas.Zacatek{{Od: 0}, {Veta: "z1", Od: 1520 * time.Millisecond}, {Veta: "a&b", Od: 2315 * time.Millisecond}})
+	if want := "=0.000&z1=1.520&a%26b=2.315"; got != want {
+		t.Errorf("X-Vety %q, want %q", got, want)
+	}
+	if got := hlavickaVet(nil); got != "" {
+		t.Errorf("no sentences: %q", got)
 	}
 }
