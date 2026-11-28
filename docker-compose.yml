@@ -31,6 +31,9 @@ services:
       IRIS_FHIR_URL: ${IRIS_FHIR_URL:-}
       IRIS_USER: ${IRIS_USER:-SuperUser}
       IRIS_PASSWORD: ${IRIS_PASSWORD:-SYS}
+      # Empty = no handwriting reading (/api/rukopis answers 503)
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      RUKOPIS_MODEL: ${RUKOPIS_MODEL:-anthropic/claude-haiku-5.5}
     volumes:
       - hlas:/var/cache/hlas
     depends_on:

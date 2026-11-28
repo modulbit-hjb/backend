@@ -66,6 +66,45 @@ Tělo je celá JSON karta (formát `sample-patients/*.json`), nebo FHIR R4 `Bund
 
 `varovani` nevadí (neznámý `typ`/`stav`, u FHIR i doplněné výchozí hodnoty, začínají `fhir:`). Chyby (`chyby`) nahrání odmítnou celé.
 
+### Ručně psané listy (OCR)
+
+Jen když běží backend s `OPENROUTER_API_KEY`, jinak `503`. Sestra vyfotí ručně psané ordinace a dekurz, backend je přečte vision modelem (`RUKOPIS_MODEL`, výchozí `anthropic/claude-haiku-5.5`) a složí z nich **návrh karty**. Nic se neukládá: sestra návrh zkontroluje, opraví a nahraje přes [`POST /api/karty`](#post-apikarty). Úlohy žijí jen v paměti backendu 2 hodiny.
+
+#### `POST /api/rukopis`
+
+`multipart/form-data`, pole `foto` = jeden soubor na list (1–12, JPEG nebo PNG, každý do 25 MB). Pořadí nevadí, listy se seřadí podle „List č.“. Velké fotky z mobilu backend sám otočí podle EXIF a zmenší. HEIC z iPhonu neprojde (`400`); prohlížeč ho převede, když fotku před odesláním vykreslí do `<canvas>` a pošle jako JPEG.
+
+```json
+202 {"id": "9f2c…", "stav": "cte", "listu": 6, "precteno": 0, "cena_usd": 0, "vytvoreno": "…"}
+```
+
+Čtení trvá zhruba 30–60 s. Průběh chodí jako SSE `rukopis` na [`/api/udalosti`](#get-apiudalosti-sse), výsledek je v `GET /api/rukopis/{id}`.
+
+#### `GET /api/rukopis/{id}`
+
+```json
+{"id": "9f2c…", "stav": "hotovo", "listu": 6, "precteno": 6, "cena_usd": 0.024,
+ "karta": {"verze_formatu": "0.1", "pacient": {…}, "ordinace": […], "udalosti": […], "prevod": {…}},
+ "chyby": null, "varovani": ["ordinace[15].kod: …"]}
+```
+
+`stav`: `cte` (čte fotky, `precteno` z `listu`) → `prevadi` (skládá kartu) → `hotovo`, nebo `chyba` (`chyba` = text). `chyby` = návrh zatím neprojde validací karty (třeba nečitelná hlavička); sestra to opraví před nahráním. `varovani` jako u `POST /api/karty`.
+
+`karta` je běžná karta plus objekt `prevod`. Backend neznámá pole ignoruje a kartu ukládá tak, jak přišla, takže `prevod` zůstane i v [`GET /api/pacienti/{id}/karta`](#get-apipacientiidkarta):
+
+| Pole | Co v něm je | K čemu v UI |
+|---|---|---|
+| `ke_kontrole` | `[{id, radek, proc}]`: položka karty (`O05`, `U03`), řádek listu a proč | zvýraznit položku, ukázat důvod |
+| `nejiste` | `[{id, radek, slova}]`: slova, která OCR nepřečetlo spolehlivě | podtrhnout slova v textu položky |
+| `puvod` | `{"O05": ["L1R5"], "U03": ["L3R2", "L3R4"]}`: ze kterých řádků položka vznikla | „odkud to je“ |
+| `radky` | `{"L1R5": {list, druh, foto, foto_index, cas, napsano}}`: řádek, jak je na papíře | ukázat originál vedle návrhu |
+
+Řádek `L3R2` = 3. list (podle pořadí), 2. řádek. Každý řádek z papíru je v kartě právě jednou, s časem, který je na papíře. Výjimkou jsou celé přeškrtnuté řádky: ty v kartě nejsou a jsou v `ke_kontrole`. Výsledky laboratoří a pomůcky na listech nejsou, `vysledky` a `pomucky` zůstávají prázdné.
+
+#### `GET /api/rukopis/{id}/foto/{n}`
+
+`n`-tá nahraná fotka (`foto_index`, od 1), jak šla do modelu. Pro porovnání návrhu s papírem.
+
 ### Pacienti z IRIS (NIS)
 
 Jen když běží backend s `IRIS_FHIR_URL` (FHIR R4 server InterSystems IRIS, viz [FHIR](#fhir)); jinak `503`. Když IRIS neodpovídá nebo vrátí chybu, `502` s textem od IRIS.
@@ -294,6 +333,7 @@ Proud změn pro sesternu, `EventSource("/api/udalosti")`. Události říkají je
 | `plan` | `{pacient_id, vysledek, plan_id}` (`vysledek`: `novy_koncept`, `beze_zmeny`, `koncept_beze_zmeny`, `schvaleno`, `uprava_vety`) | plány pacienta, seznam |
 | `pacient` | `{pacient_id, …}` (nahrání karty, archivace, spárování) | seznam pacientů |
 | `iris` | `{pacient_id, odeslano, chyba?}` (zápis do IRIS doběhl) | `GET /api/pacienti/{id}/iris` |
+| `rukopis` | `{id, stav, precteno, listu}` (čtení ručně psaných listů postoupilo) | `GET /api/rukopis/{id}`, když `stav` je `hotovo` nebo `chyba` |
 
 Každých 25 s chodí komentář `: ping`, takže spojení přes Cloudflare Tunnel nespadne.
 

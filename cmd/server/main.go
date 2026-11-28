@@ -16,6 +16,7 @@ import (
 
 	"github.com/modulbit-hjb/backend/internal/hlas"
 	"github.com/modulbit-hjb/backend/internal/iris"
+	"github.com/modulbit-hjb/backend/internal/rukopis"
 	"github.com/modulbit-hjb/backend/internal/udalosti"
 	"github.com/modulbit-hjb/backend/internal/uloziste"
 )
@@ -30,6 +31,9 @@ type server struct {
 	// iris is nil without IRIS_FHIR_URL; /api/iris/* then answer 503.
 	iris       *iris.Klient
 	irisZapisy irisZapisy
+	// rukopis is nil without OPENROUTER_API_KEY; POST /api/rukopis then answers 503.
+	rukopis *rukopis.Klient
+	ulohy   ulohyRukopisu
 	// done is closed on shutdown so SSE streams end and Shutdown does not hang.
 	done chan struct{}
 }
@@ -70,6 +74,12 @@ func main() {
 	} else {
 		log.Print("iris: IRIS_FHIR_URL not set, /api/iris answers 503")
 	}
+	if klic := os.Getenv("OPENROUTER_API_KEY"); klic != "" {
+		s.rukopis = rukopis.New(klic, os.Getenv("RUKOPIS_MODEL"))
+		log.Printf("rukopis: reading handwriting with %s", s.rukopis.Model)
+	} else {
+		log.Print("rukopis: OPENROUTER_API_KEY not set, /api/rukopis answers 503")
+	}
 	srv := &http.Server{Addr: envOr("LISTEN_ADDR", ":8080"), Handler: s.routes(), ReadHeaderTimeout: 10 * time.Second}
 	srv.RegisterOnShutdown(func() { close(s.done) })
 	go func() {
@@ -96,6 +106,9 @@ func (s *server) routes() http.Handler {
 
 	// Nurse station (no login: out of scope).
 	mux.HandleFunc("POST /api/karty", s.uploadCard())
+	mux.HandleFunc("POST /api/rukopis", s.postRukopis())
+	mux.HandleFunc("GET /api/rukopis/{id}", s.getRukopis())
+	mux.HandleFunc("GET /api/rukopis/{id}/foto/{n}", s.getRukopisFoto())
 	mux.HandleFunc("GET /api/pacienti", s.getPacienti())
 	mux.HandleFunc("POST /api/pacienti/{id}/archivovat", s.postArchivovat(false))
 	mux.HandleFunc("POST /api/pacienti/{id}/obnovit", s.postArchivovat(true))
