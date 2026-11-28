@@ -198,3 +198,39 @@ func (u *Uloziste) Zdroj(ctx context.Context, pacientID, zdrojID string) (json.R
 	}
 	return nil, ErrNenalezen
 }
+
+// VAplikaci says a card id is already a patient here.
+type VAplikaci struct {
+	PacientID   string `json:"pacient_id"`
+	VerzeKarty  int    `json:"verze_karty"`
+	Archivovany bool   `json:"archivovany"`
+}
+
+// PodleKaret looks up patients by karta_id. An active patient wins over
+// archived ones with the same card.
+func (u *Uloziste) PodleKaret(ctx context.Context, kartaIDs []string) (map[string]VAplikaci, error) {
+	out := map[string]VAplikaci{}
+	if len(kartaIDs) == 0 {
+		return out, nil
+	}
+	rows, err := u.pool.Query(ctx, `
+		select distinct on (p.karta_id) p.karta_id, p.id::text,
+		       (select max(verze) from karta_verze where pacient_id = p.id),
+		       p.archivovan_at is not null
+		from pacient p
+		where p.karta_id = any($1)
+		order by p.karta_id, p.archivovan_at desc nulls first`, kartaIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var kartaID string
+		var v VAplikaci
+		if err := rows.Scan(&kartaID, &v.PacientID, &v.VerzeKarty, &v.Archivovany); err != nil {
+			return nil, err
+		}
+		out[kartaID] = v
+	}
+	return out, rows.Err()
+}

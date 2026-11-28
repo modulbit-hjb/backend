@@ -66,6 +66,41 @@ Tělo je celá JSON karta (formát `sample-patients/*.json`), nebo FHIR R4 `Bund
 
 `varovani` nevadí (neznámý `typ`/`stav`, u FHIR i doplněné výchozí hodnoty, začínají `fhir:`). Chyby (`chyby`) nahrání odmítnou celé.
 
+### Pacienti z IRIS (NIS)
+
+Jen když běží backend s `IRIS_FHIR_URL` (FHIR R4 server InterSystems IRIS, viz [FHIR](#fhir)); jinak `503`. Když IRIS neodpovídá nebo vrátí chybu, `502` s textem od IRIS.
+
+#### `GET /api/iris/pacienti?q=`
+
+Bez `q` pacienti, kteří teď leží v nemocnici (`Encounter` ve stavu `in-progress`). S `q` hledání podle jména nebo identifikátoru, i mezi nehospitalizovanými (`hospitalizace: null`). Hospitalizovaní jsou první, pak podle jména.
+
+```json
+{"pacienti": [{
+  "fhir_id": "FIKT-001", "karta_id": "FIKT-001", "jmeno": "Jan Novák", "pohlavi": "muž", "rocnik": 1959,
+  "hospitalizace": {"encounter_id": "FIKT-001-hospitalizace", "oddeleni": "Chirurgie B, pokoj 12",
+                    "pokoj": "12", "od": "2026-11-23T10:50:00+01:00"},
+  "v_aplikaci": {"pacient_id": "…", "verze_karty": 2, "archivovany": false}
+}]}
+```
+
+- `fhir_id` je id v IRIS (jde do importu), `karta_id` je id karty, které import dostane. U našich pacientů jsou stejné, u cizích (Synthea) ne.
+- `v_aplikaci` = pacient se stejnou kartou už tu je (aktivní má přednost před archivovaným), jinak `null`. Import pak přidá novou verzi karty.
+- `rocnik`, `pohlavi`, `hospitalizace.oddeleni`, `pokoj`, `od` můžou chybět.
+
+#### `POST /api/iris/pacienti/{fhir_id}/import`
+
+Načte pacienta z IRIS (`Patient/{id}/$everything` + jeho `Task`) a uloží ho jako nahraný FHIR Bundle. Odpověď `201` je stejná jako u [`POST /api/karty`](#post-apikarty), včetně `varovani` `fhir: …`. `404` = v IRIS není, `422` = z dat v IRIS nejde složit karta (`chyby`), nic se neuložilo.
+
+#### `POST /api/pacienti/{id}/iris/aktualizovat`
+
+Znovu načte kartu pacienta z IRIS (dohledá ho podle `karta_id`). Když se nic nezměnilo, nová verze nevznikne:
+
+```json
+{"pacient_id": "…", "karta_id": "FIKT-005", "verze": 1, "varovani": null, "zmena": false}
+```
+
+Jinak `201` jako u `POST /api/karty` (nová verze, přepočet plánu). Za změnu se nepočítají poznámky organizátorů (`jak_cist`, `upozorneni`), které FHIR nenese. `404` = pacient tu není, nebo ho IRIS nezná.
+
 ### `GET /api/pacienti/{id}/plany`
 
 Koncept a schválený plán, kterýkoli může být `null`.
@@ -522,7 +557,7 @@ Export a zpětný import vrátí stejnou kartu (`TestRoundTrip` na všech vzorov
 
 **Transakce pro FHIR server.** `fhir.Transakce` udělá z Bundlu `collection` (nebo `searchset`) `transaction`: každý zdroj `PUT <Typ>/<id>`. Id z exportu jsou stálá, takže reference (`Patient/FIKT-001`) platí i na serveru a opakované odeslání zdroje jen aktualizuje. Z příkazové řádky: `go run ./cmd/fhir-transakce -base <url> <karta nebo bundle>`. Položky, které nová verze karty vynechá, PUT ze serveru nesmaže.
 
-**Lokální IRIS for Health** (FHIR R4 na `http://127.0.0.1:52773/fhir/r4`, Basic `SuperUser`/`SYS`): `docker compose --profile iris up -d iris && scripts/iris_setup.sh && scripts/iris_seed.sh`. Seed pošle vzorové karty jako transakce (bez verzí `_komplikace`, ty jde poslat zvlášť jako argument). Zpátky: `Patient/{id}/$everything` + `Task?patient=Patient/{id}` (Task v Patient compartmentu není) dá po importu stejnou kartu.
+**Lokální IRIS for Health** (FHIR R4 na `http://127.0.0.1:52773/fhir/r4`, Basic `SuperUser`/`SYS`): `docker compose --profile iris up -d iris && scripts/iris_setup.sh && scripts/iris_seed.sh`. Backend ho používá s `IRIS_FHIR_URL` (v compose `http://iris:52773/fhir/r4`), viz [Pacienti z IRIS](#pacienti-z-iris-nis). Seed pošle vzorové karty jako transakce (bez verzí `_komplikace`, ty jde poslat zvlášť jako argument). Zpátky: `Patient/{id}/$everything` + `Task?patient=Patient/{id}` (Task v Patient compartmentu není) dá po importu stejnou kartu.
 
 **Bundle z jiného systému** (NIS) naše extensions nemá. Import pak:
 - vezme čas ze standardního prvku (`authoredOn`, `issued`, `recordedDate`, `recordedOn`, `period.start`…), jinak z `meta.lastUpdated`, jinak z `Bundle.timestamp`; bez času údaj odmítne,

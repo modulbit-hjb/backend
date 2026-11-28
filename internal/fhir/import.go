@@ -374,37 +374,8 @@ func (im *importer) karta() *karta.Karta {
 func (im *importer) pacient(k *karta.Karta) {
 	r := im.pac
 	p := &k.Pacient
-	for _, i := range r.Identifier {
-		if i.System == SysKarta && i.Value != "" {
-			p.ID = i.Value
-		}
-	}
-	if p.ID == "" && len(r.Identifier) > 0 {
-		p.ID = r.Identifier[0].Value
-	}
-	if p.ID == "" {
-		p.ID = r.ID
-	}
-	if len(r.Name) > 0 {
-		n := r.Name[0]
-		p.Jmeno = n.Text
-		if p.Jmeno == "" {
-			p.Jmeno = spoj(" ", append(append([]string(nil), n.Given...), n.Family))
-		}
-	}
-	switch {
-	case r.e(extPohlavi) != "":
-		p.Pohlavi = r.e(extPohlavi)
-	case r.Gender == "male":
-		p.Pohlavi = "muž"
-	case r.Gender == "female":
-		p.Pohlavi = "žena"
-	}
-	if len(r.BirthDate) >= 4 {
-		if y, err := strconv.Atoi(r.BirthDate[:4]); err == nil {
-			p.Rocnik = &y
-		}
-	}
+	sh := Shrnuti(r)
+	p.ID, p.Jmeno, p.Pohlavi, p.Rocnik = sh.KartaID, sh.Jmeno, sh.Pohlavi, sh.Rocnik
 	for _, c := range r.Communication {
 		code := c.Language.kod(sysBCP47)
 		if code == "" && len(c.Language.Coding) > 0 {

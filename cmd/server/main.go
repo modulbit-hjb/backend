@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/modulbit-hjb/backend/internal/hlas"
+	"github.com/modulbit-hjb/backend/internal/iris"
 	"github.com/modulbit-hjb/backend/internal/udalosti"
 	"github.com/modulbit-hjb/backend/internal/uloziste"
 )
@@ -26,6 +27,8 @@ type server struct {
 	// hlas is nil without PIPER_URL; voice endpoints then answer 503 and
 	// the tablet falls back to speech in the browser.
 	hlas *hlas.Hlas
+	// iris is nil without IRIS_FHIR_URL; /api/iris/* then answer 503.
+	iris *iris.Klient
 	// done is closed on shutdown so SSE streams end and Shutdown does not hang.
 	done chan struct{}
 }
@@ -49,6 +52,22 @@ func main() {
 		log.Printf("voice: piper at %s, cache in %s", piperURL, adresar)
 	} else {
 		log.Print("voice: PIPER_URL not set, voice endpoints answer 503")
+	}
+	if irisURL := os.Getenv("IRIS_FHIR_URL"); irisURL != "" {
+		if s.iris, err = iris.New(irisURL, os.Getenv("IRIS_USER"), os.Getenv("IRIS_PASSWORD")); err != nil {
+			log.Fatal(err)
+		}
+		go func() {
+			c, cancel := context.WithTimeout(ctx, 10*time.Second)
+			defer cancel()
+			if err := s.iris.Dostupny(c); err != nil {
+				log.Printf("iris: %s not reachable yet: %v", irisURL, err)
+				return
+			}
+			log.Printf("iris: FHIR server at %s", irisURL)
+		}()
+	} else {
+		log.Print("iris: IRIS_FHIR_URL not set, /api/iris answers 503")
 	}
 	srv := &http.Server{Addr: envOr("LISTEN_ADDR", ":8080"), Handler: s.routes(), ReadHeaderTimeout: 10 * time.Second}
 	srv.RegisterOnShutdown(func() { close(s.done) })
@@ -95,6 +114,9 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /api/upozorneni/{id}/vyridit", s.postVyridit())
 	mux.HandleFunc("GET /api/udalosti", s.getUdalostiSestra())
 	mux.HandleFunc("GET /api/audit", s.getAudit())
+	mux.HandleFunc("GET /api/iris/pacienti", s.getIrisPacienti())
+	mux.HandleFunc("POST /api/iris/pacienti/{fhir_id}/import", s.postIrisImport())
+	mux.HandleFunc("POST /api/pacienti/{id}/iris/aktualizovat", s.postIrisAktualizovat())
 
 	// Simulation (jury, team).
 	mux.HandleFunc("GET /api/pacienti/{id}/stav", s.getStav())

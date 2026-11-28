@@ -126,15 +126,13 @@ func audit(ctx context.Context, q querier, pacientID, kdo, akce string, data any
 	return err
 }
 
-var pokojRe = regexp.MustCompile(`pokoj\s+(\S+)`)
-
 // UlozKartu stores an upload as a new card version and creates the patient
 // on first upload, with sim_cas = pacient.znamo_od (hospitalizace.prijeti is
 // free text in some cards).
 func (u *Uloziste) UlozKartu(ctx context.Context, k *karta.Karta, raw []byte) (pacientID string, verze int, err error) {
 	var pokoj *string
-	if m := pokojRe.FindStringSubmatch(k.Hospitalizace.Oddeleni); m != nil {
-		pokoj = &m[1]
+	if p := karta.Pokoj(k.Hospitalizace.Oddeleni); p != "" {
+		pokoj = &p
 	}
 	err = pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
 		// The upsert locks the patient row, so concurrent uploads get distinct versions.

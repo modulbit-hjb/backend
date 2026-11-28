@@ -17,7 +17,6 @@ const maxCardBytes = 5 << 20
 // uploadCard stores every upload as a new card version and recomputes the plan.
 // The body is a card, or a FHIR R4 Bundle that is converted to one first.
 func (s *server) uploadCard() http.HandlerFunc {
-	u := s.u
 	return func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxCardBytes))
 		if err != nil {
@@ -26,31 +25,43 @@ func (s *server) uploadCard() http.HandlerFunc {
 		}
 		body, k, varovani, err := nactiKartu(body, r.Header.Get("Content-Type"))
 		if err != nil {
-			var ve *karta.ChybaValidace
-			if errors.As(err, &ve) {
-				writeErr(w, http.StatusBadRequest, "invalid card", ve.Chyby...)
-			} else {
-				writeErr(w, http.StatusBadRequest, err.Error())
-			}
+			chybaKarty(w, http.StatusBadRequest, err)
 			return
 		}
-		pacientID, verze, err := u.UlozKartu(r.Context(), k, body)
-		if err != nil {
-			handleErr(w, "upload "+k.Pacient.ID, err)
-			return
-		}
-		prepocet, err := u.Prepocitej(r.Context(), pacientID, "")
-		if err != nil {
-			handleErr(w, "recompute "+pacientID, err)
-			return
-		}
-		s.sestre("pacient", map[string]any{"pacient_id": pacientID, "verze": verze})
-		s.poPrepoctu(pacientID, prepocet)
-		writeJSON(w, http.StatusCreated, map[string]any{
-			"pacient_id": pacientID, "karta_id": k.Pacient.ID, "verze": verze,
-			"varovani": varovani, "prepocet": prepocet,
-		})
+		s.ulozKartu(w, r, body, k, varovani)
 	}
+}
+
+// chybaKarty answers a card that does not parse, with the list of problems.
+func chybaKarty(w http.ResponseWriter, status int, err error) {
+	var ve *karta.ChybaValidace
+	if errors.As(err, &ve) {
+		writeErr(w, status, "invalid card", ve.Chyby...)
+	} else {
+		writeErr(w, status, err.Error())
+	}
+}
+
+// ulozKartu stores a parsed card as a new version, recomputes the plan and
+// answers 201 with what POST /api/karty returns.
+func (s *server) ulozKartu(w http.ResponseWriter, r *http.Request, body []byte, k *karta.Karta, varovani []string) {
+	u := s.u
+	pacientID, verze, err := u.UlozKartu(r.Context(), k, body)
+	if err != nil {
+		handleErr(w, "upload "+k.Pacient.ID, err)
+		return
+	}
+	prepocet, err := u.Prepocitej(r.Context(), pacientID, "")
+	if err != nil {
+		handleErr(w, "recompute "+pacientID, err)
+		return
+	}
+	s.sestre("pacient", map[string]any{"pacient_id": pacientID, "verze": verze})
+	s.poPrepoctu(pacientID, prepocet)
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"pacient_id": pacientID, "karta_id": k.Pacient.ID, "verze": verze,
+		"varovani": varovani, "prepocet": prepocet,
+	})
 }
 
 // nactiKartu parses an upload. A FHIR Bundle becomes a card first, and that

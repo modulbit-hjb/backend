@@ -61,7 +61,15 @@ type Bundle struct {
 	Meta         *Meta   `json:"meta,omitempty"`
 	Type         string  `json:"type"`
 	Timestamp    string  `json:"timestamp,omitempty"`
+	Total        *int    `json:"total,omitempty"`
+	Link         []Link  `json:"link,omitempty"`
 	Entry        []Entry `json:"entry,omitempty"`
+}
+
+// Link is a searchset page link ("self", "next").
+type Link struct {
+	Relation string `json:"relation"`
+	URL      string `json:"url"`
 }
 
 // Entry is a Bundle entry. Request is set in a transaction (see Transakce),
