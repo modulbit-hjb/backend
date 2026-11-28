@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"time"
 )
 
@@ -213,4 +214,14 @@ func (v VolitelnyCas) MarshalJSON() ([]byte, error) {
 		return []byte("null"), nil
 	}
 	return v.Cas.MarshalJSON()
+}
+
+var pokojRe = regexp.MustCompile(`pokoj\s+(\S+)`)
+
+// Pokoj is the room in hospitalizace.oddeleni ("Chirurgie, pokoj 12" → "12"), or "".
+func Pokoj(oddeleni string) string {
+	if m := pokojRe.FindStringSubmatch(oddeleni); m != nil {
+		return m[1]
+	}
+	return ""
 }
