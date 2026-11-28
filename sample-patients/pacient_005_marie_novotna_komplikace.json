@@ -24,7 +24,7 @@
   },
   "hospitalizace": {
     "pracoviste": "Chirurgická klinika FN Brno",
-    "oddeleni": "ráno JIP, od 9:15 standardní lůžkové oddělení, pokoj 7; od 15:20 operační sál, od 18:20 JIP",
+    "oddeleni": "ráno JIP, od 9:15 standardní lůžkové oddělení, pokoj 7",
     "prijeti": "plánovaný příjem k operaci 20. 11. 2026",
     "operace": "20. 11. 2026 laparoskopická resekce sigmatu pro stenozující divertikulární chorobu, primární kolorektální anastomóza; bez peroperačních komplikací",
     "vstupni_obtize": "Plánovaná operace: zúžení esovité kličky tlustého střeva při divertikulární chorobě.",
