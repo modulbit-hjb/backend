@@ -37,6 +37,17 @@ func Import(data []byte) (*karta.Karta, []string, error) {
 	return k, im.varovani(), nil
 }
 
+// odSestry tells a resource this app wrote for a nurse-entered record: its
+// card item id is S01, S02… (karta.Parse rejects such ids in a card).
+func odSestry(r *Resource) bool {
+	for _, i := range r.Identifier {
+		if i.System == SysPolozka && len(i.Value) > 1 && i.Value[0] == 'S' && i.Value[1] >= '0' && i.Value[1] <= '9' {
+			return true
+		}
+	}
+	return false
+}
+
 // IsFHIR tells a FHIR resource from a card: cards have no resourceType.
 func IsFHIR(data []byte) bool {
 	var h struct {
@@ -321,6 +332,9 @@ func (im *importer) karta() *karta.Karta {
 	}
 
 	for _, r := range im.vse {
+		if odSestry(r) {
+			continue // a nurse's record (S01…), written back by the app; not card data
+		}
 		switch r.ResourceType {
 		case "Condition":
 			im.condition(k, r)
@@ -671,6 +685,9 @@ func (im *importer) udalost(r *Resource) (karta.Udalost, bool) {
 	u.ID = im.polozkaID(r, "U")
 
 	for _, h := range najdiVse(r.Extension, extBase+extHistorie) {
+		if najdi(h.Extension, extDoplneno) != nil {
+			continue // a nurse's record: the app keeps it apart from the card
+		}
 		z := karta.HistorieZaznam{
 			Stav:  najdi(h.Extension, extHistorieStav).hodnota(),
 			Cas:   karta.CasZ(najdi(h.Extension, extHistorieCas).hodnota()),

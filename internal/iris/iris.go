@@ -185,10 +185,18 @@ func zdroje(b *fhir.Bundle) ([]zdroj, error) {
 	return out, nil
 }
 
-// PacientBundle returns everything an import of the patient needs, as a
-// collection Bundle for fhir.Import. $everything leaves out Task (it is not
-// in the Patient compartment), so Tasks are searched separately.
-func (k *Klient) PacientBundle(ctx context.Context, fhirID string) ([]byte, error) {
+// Ulozeny is a resource as the server has it.
+type Ulozeny struct {
+	Typ, ID string
+	Raw     json.RawMessage
+}
+
+func (u Ulozeny) URL() string { return u.Typ + "/" + u.ID }
+
+// Zdroje reads everything the server has for the patient: $everything plus
+// the patient's Tasks ($everything leaves out Task, it is not in the Patient
+// compartment). ErrNenalezen when there is no such Patient.
+func (k *Klient) Zdroje(ctx context.Context, fhirID string) ([]Ulozeny, error) {
 	if !platneID.MatchString(fhirID) {
 		return nil, ErrNenalezen
 	}
@@ -206,7 +214,7 @@ func (k *Klient) PacientBundle(ctx context.Context, fhirID string) ([]byte, erro
 		return nil, err
 	}
 
-	out := fhir.Bundle{ResourceType: "Bundle", Type: "collection"}
+	var out []Ulozeny
 	videno := map[string]bool{}
 	pacient := false
 	for _, b := range []*fhir.Bundle{vse, ukoly} {
@@ -215,17 +223,36 @@ func (k *Klient) PacientBundle(ctx context.Context, fhirID string) ([]byte, erro
 			if json.Unmarshal(e.Resource, &h) != nil || h.ResourceType == "" || h.ResourceType == "OperationOutcome" {
 				continue
 			}
-			klic := h.ResourceType + "/" + h.ID
-			if h.ID != "" && videno[klic] {
+			z := Ulozeny{Typ: h.ResourceType, ID: h.ID, Raw: e.Resource}
+			if h.ID != "" && videno[z.URL()] {
 				continue
 			}
-			videno[klic] = true
-			pacient = pacient || h.ResourceType == "Patient"
-			out.Entry = append(out.Entry, fhir.Entry{Resource: e.Resource})
+			videno[z.URL()] = true
+			pacient = pacient || (h.ResourceType == "Patient" && h.ID == fhirID)
+			out = append(out, z)
 		}
 	}
 	if !pacient {
 		return nil, ErrNenalezen
+	}
+	return out, nil
+}
+
+// PacientBundle returns everything an import of the patient needs, as a
+// collection Bundle for fhir.Import.
+func (k *Klient) PacientBundle(ctx context.Context, fhirID string) ([]byte, error) {
+	zz, err := k.Zdroje(ctx, fhirID)
+	if err != nil {
+		return nil, err
+	}
+	out := fhir.Bundle{ResourceType: "Bundle", Type: "collection"}
+	for _, z := range zz {
+		// What the app wrote about the card (the plan, its provenance) is
+		// not part of the card; leave it out rather than warn about it.
+		if (z.Typ == "CarePlan" || z.Typ == "Provenance") && fhir.JePlanno(z.Raw) {
+			continue
+		}
+		out.Entry = append(out.Entry, fhir.Entry{Resource: z.Raw})
 	}
 	return json.Marshal(out)
 }

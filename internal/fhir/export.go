@@ -36,14 +36,17 @@ func Export(k *karta.Karta) (*Bundle, error) {
 	}
 
 	b := &Bundle{ResourceType: "Bundle", ID: x.pac, Type: "collection"}
+	var htest []Coding
 	if k.FiktivniData != nil && *k.FiktivniData {
 		// On the Bundle and on every resource: a FHIR server stores the
 		// resources of a transaction, not the Bundle around them.
-		htest := []Coding{{System: sysActReason, Code: "HTEST", Display: "test health data"}}
+		htest = []Coding{{System: sysActReason, Code: "HTEST", Display: "test health data"}}
 		b.Meta = &Meta{Security: htest}
-		for i := range x.out {
-			x.out[i].Meta = &Meta{Security: htest}
-		}
+	}
+	for i := range x.out {
+		// TagPlanno marks what this app wrote, so a write-back only ever
+		// deletes its own resources on a FHIR server.
+		x.out[i].Meta = &Meta{Security: htest, Tag: []Coding{TagPlanno}}
 	}
 	for _, r := range x.out {
 		raw, err := json.Marshal(r)
@@ -350,6 +353,9 @@ func (x *exporter) udalost(u karta.Udalost) {
 		}
 		if h.Duvod != "" {
 			parts = append(parts, part(extHistorieDuvod, Extension{ValueString: strp(h.Duvod)}))
+		}
+		if h.Zdroj != "" {
+			parts = append(parts, part(extDoplneno, Extension{ValueString: strp(h.Zdroj)}))
 		}
 		e = append(e, Extension{URL: extBase + extHistorie, Extension: parts})
 	}

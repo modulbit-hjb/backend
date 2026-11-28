@@ -42,6 +42,8 @@ const (
 	extHistorieDuvod = "duvod"
 	extDenDatum      = "datum"
 	extDenPopis      = "popis"
+	// extDoplneno marks a history entry a nurse added (its doplneny id, S02…).
+	extDoplneno = "doplneno-sestrou"
 )
 
 // exts collects extensions, skipping empty values, so export code can list

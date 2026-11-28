@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/modulbit-hjb/backend/internal/fhir"
@@ -28,6 +29,11 @@ func TestStejnaKarta(t *testing.T) {
 	}
 	if ok, err := stejnaKarta(nahrana, zFhir); err != nil || !ok {
 		t.Errorf("card back from FHIR counted as a change (%v)", err)
+	}
+	slices.Reverse(zFhir.Udalosti)
+	slices.Reverse(zFhir.Ordinace)
+	if ok, err := stejnaKarta(nahrana, zFhir); err != nil || !ok {
+		t.Errorf("items in another order counted as a change (%v)", err)
 	}
 	zFhir.Pacient.Alergie += "; penicilin"
 	if ok, _ := stejnaKarta(nahrana, zFhir); ok {
