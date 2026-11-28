@@ -77,6 +77,7 @@ export const odvolej = (upozorneniId) => api(`/pacient/upozorneni/${upozorneniId
 1. Při startu `ja()`. Projde → tablet je spárovaný, ukaž plán. `Nesparovano` → obrazovka s kódem.
 2. Kód přijde buď v URL z QR kódu (`?kod=408677`), nebo ho pacient napíše. Pak `sparuj(kod)`; vrátí totéž co `ja()`. Kód z URL po použití smaž (`history.replaceState`).
 3. Chyby: 400 = špatný, prošlý nebo použitý kód („Kód neplatí, požádejte sestru o nový“), 429 = moc pokusů, chvíli počkat.
+4. Přístupový klíč (#46): když `ja()` vrátí `passkey: false` a `pin: false` (nebo jiný endpoint vrátí 403 `passkey required`), ukaž vytvoření klíče: `POST /api/pacient/passkey/volby` → `navigator.credentials.create()` → `POST /api/pacient/passkey`. Když klíč nejde, PIN přes `POST /api/pacient/pin`. Pak znovu `ja()` a plán. Pole chybí, když backend passkey nemá zapnuté (`PASSKEY_RP_ID`), a pak se nic nevytváří. Pro `npm run dev` dej do `.env` `PASSKEY_RP_ID=localhost` a `PASSKEY_ORIGINS=http://localhost:5173`.
 
 `ja()` vrací `{karta_id, jmeno, pokoj, sim_cas, vychozi_nastaveni}` (`vychozi_nastaveni` viz API.md, výchozí písmo/kontrast/hlas podle karty). **`sim_cas` je „teď“ pro celou aplikaci:** celý pobyt je simulovaný, takže den/noc, „dnes“ a „zítra“ ber z `sim_cas`, ne z hodin tabletu (`new Date()`). Mění se, když porota posune čas; přijde to jako událost `plan` (bod 6). Aktuální `sim_cas` je i v odpovědi `plan()`, takže `ja()` znovu načítat netřeba.
 

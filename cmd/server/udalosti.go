@@ -43,8 +43,8 @@ func (s *server) getUdalostiPacient() http.HandlerFunc {
 	return s.sPacientem(func(w http.ResponseWriter, r *http.Request, pacientID string) {
 		c, _ := r.Cookie(sessionCookie)
 		check := func() bool {
-			id, err := s.u.PacientZTokenu(r.Context(), c.Value)
-			return err == nil && id == pacientID
+			sess, err := s.u.PacientZTokenu(r.Context(), c.Value)
+			return err == nil && sess.PacientID == pacientID
 		}
 		s.hub.Stream(w, r, udalosti.KanalPacienta(pacientID), s.done, check)
 	})

@@ -34,6 +34,10 @@ services:
       # Empty = no handwriting reading (/api/rukopis answers 503)
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       RUKOPIS_MODEL: ${RUKOPIS_MODEL:-anthropic/claude-haiku-5.5}
+      # Empty = no passkey after pairing. Domain the tablet opens (passkeys need HTTPS or localhost)
+      PASSKEY_RP_ID: ${PASSKEY_RP_ID:-}
+      # Comma separated; empty = https://<PASSKEY_RP_ID>
+      PASSKEY_ORIGINS: ${PASSKEY_ORIGINS:-}
     volumes:
       - hlas:/var/cache/hlas
     depends_on:

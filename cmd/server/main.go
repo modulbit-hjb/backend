@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/modulbit-hjb/backend/internal/hlas"
@@ -34,6 +35,9 @@ type server struct {
 	// rukopis is nil without OPENROUTER_API_KEY; POST /api/rukopis then answers 503.
 	rukopis *rukopis.Klient
 	ulohy   ulohyRukopisu
+	// passkey is nil without PASSKEY_RP_ID; tablets then need no passkey or PIN
+	// and /api/pacient/passkey* and /api/pacient/pin answer 503.
+	passkey *webauthn.WebAuthn
 	// done is closed on shutdown so SSE streams end and Shutdown does not hang.
 	done chan struct{}
 }
@@ -82,6 +86,14 @@ func main() {
 		log.Printf("rukopis: reading handwriting with %s", s.rukopis.Model)
 	} else {
 		log.Print("rukopis: OPENROUTER_API_KEY not set, /api/rukopis answers 503")
+	}
+	if rpID := os.Getenv("PASSKEY_RP_ID"); rpID != "" {
+		if s.passkey, err = novyPasskey(rpID, os.Getenv("PASSKEY_ORIGINS")); err != nil {
+			log.Fatalf("passkey: %v", err)
+		}
+		log.Printf("passkey: required after pairing, RP ID %s, origins %v", rpID, s.passkey.Config.RPOrigins)
+	} else {
+		log.Print("passkey: PASSKEY_RP_ID not set, tablets need no passkey")
 	}
 	srv := &http.Server{Addr: envOr("LISTEN_ADDR", ":8080"), Handler: s.routes(), ReadHeaderTimeout: 10 * time.Second}
 	srv.RegisterOnShutdown(func() { close(s.done) })
@@ -148,6 +160,9 @@ func (s *server) routes() http.Handler {
 	// Tablet at the bed: everything except pairing needs the session cookie.
 	mux.HandleFunc("POST /api/pacient/parovani", s.postSparovat())
 	mux.HandleFunc("GET /api/pacient", s.getJa())
+	mux.HandleFunc("POST /api/pacient/passkey/volby", s.postPasskeyVolby())
+	mux.HandleFunc("POST /api/pacient/passkey", s.postPasskey())
+	mux.HandleFunc("POST /api/pacient/pin", s.postPin())
 	mux.HandleFunc("GET /api/pacient/plan", s.getMujPlan())
 	mux.HandleFunc("GET /api/pacient/hlas", s.getHlasPacient())
 	mux.HandleFunc("POST /api/pacient/vety/{id}/reakce", s.postReakce())

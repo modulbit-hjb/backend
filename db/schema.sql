@@ -152,10 +152,23 @@ create table session (
     pacient_id      uuid not null references pacient(id),
     vytvoreno_at    timestamptz not null default now(),
     naposledy_at    timestamptz,
-    zruseno_at      timestamptz                    -- sestra odebrala tablet
+    zruseno_at      timestamptz,                   -- sestra odebrala tablet
+    pin_hash        text,                          -- argon2id PIN místo přístupového klíče; nastavuje se jednou
+    passkey_volby   jsonb                          -- rozběhnutá registrace klíče (challenge), po dokončení null
 );
 
 create index on session (pacient_id) where zruseno_at is null;
+
+-- Přístupový klíč (passkey) tabletu. Bez klíče ani PINu tablet kromě GET /api/pacient nic nedostane.
+create table passkey (
+    id              bytea primary key,             -- credential ID
+    session_hash    text not null references session(token_hash),
+    pacient_id      uuid not null references pacient(id),
+    data            jsonb not null,                -- webauthn.Credential (veřejný klíč, počítadlo, příznaky)
+    vytvoreno_at    timestamptz not null default now()
+);
+
+create index on passkey (session_hash);
 
 -- ROZŠÍŘENÍ ----------------------------------------------------------------
 

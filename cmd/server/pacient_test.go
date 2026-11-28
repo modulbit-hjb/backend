@@ -33,6 +33,9 @@ func TestBezSessionNicNevraci(t *testing.T) {
 	h := s.routes()
 	for _, c := range []struct{ method, path string }{
 		{"GET", "/api/pacient"},
+		{"POST", "/api/pacient/passkey/volby"},
+		{"POST", "/api/pacient/passkey"},
+		{"POST", "/api/pacient/pin"},
 		{"GET", "/api/pacient/plan"},
 		{"GET", "/api/pacient/hlas"},
 		{"GET", "/api/pacient/udalosti"},

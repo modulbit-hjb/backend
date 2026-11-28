@@ -451,13 +451,20 @@ Všechno pod `/api/pacient` kromě párování vyžaduje cookie `hjb_session` z 
 
 Cookie je `HttpOnly; Secure; SameSite=Lax`, takže ji JavaScript nevidí a prohlížeč ji posílá sám. Na `http://localhost` funguje i se `Secure`. Frontend musí běžet na stejné doméně jako API (přes proxy), jinak ji prohlížeč nepošle.
 
+**Přístupový klíč (passkey) po spárování** (frontend #46): když má backend nastavené `PASSKEY_RP_ID`, spárování je hotové až po registraci passkey, nebo (když tablet klíč neumí) po nastavení PINu. Do té doby vrací všechno pod `/api/pacient` kromě `GET /api/pacient`, `POST /api/pacient/passkey/volby`, `POST /api/pacient/passkey` a `POST /api/pacient/pin` **403** `{"error": "passkey required"}` a žádná data. Platí to i pro tablety spárované před zapnutím. Bez `PASSKEY_RP_ID` se nic nevyžaduje, pole `passkey` a `pin` v odpovědích chybí a ty tři endpointy vrací 503.
+
+| Proměnná | Význam |
+| --- | --- |
+| `PASSKEY_RP_ID` | doména, na které tablet běží (`planno.example.cz` za tunelem, `localhost` při vývoji). Passkey funguje jen na HTTPS nebo `localhost`, ne přes IP adresu. |
+| `PASSKEY_ORIGINS` | povolené originy oddělené čárkou; prázdné = `https://<PASSKEY_RP_ID>`. Pro `npm run dev`: `http://localhost:5173`. |
+
 ### `POST /api/pacient/parovani`
 
 ```json
 {"kod": "408677"}
 ```
 
-Platný kód nastaví cookie a vrátí totéž co `GET /api/pacient`. Neplatný, prošlý nebo už použitý kód vrátí 400. Po 10 špatných kódech za minutu z jedné adresy (100 celkem) vrací 429.
+Platný kód nastaví cookie a vrátí totéž co `GET /api/pacient` (s passkey tedy `"passkey": false, "pin": false`). Neplatný, prošlý nebo už použitý kód vrátí 400. Po 10 špatných kódech za minutu z jedné adresy (100 celkem) vrací 429.
 
 ### `GET /api/pacient`
 
@@ -466,6 +473,8 @@ Platný kód nastaví cookie a vrátí totéž co `GET /api/pacient`. Neplatný,
  "vychozi_nastaveni": {"pismo": "xlarge", "kontrast": true, "hlas": 0.85, "duvody": ["zrak", "sluch"]}}
 ```
 
+S passkey navíc `"passkey": true|false` (tablet má registrovaný klíč) a `"pin": true|false` (má nastavený PIN). Když jsou obě `false`, tablet ukáže vytvoření klíče a plán nenačítá. Tenhle endpoint odpovídá i bez klíče.
+
 `vychozi_nastaveni` = jak má tablet vypadat, dokud si pacient nastavení nezmění sám (#43 ve frontendu). Počítá se jen z karty v `sim_cas` (`internal/karta/nastaveni.go`), nic se nedomýšlí; `null`, když karta nedává důvod nic měnit. Chybějící pole = neměnit.
 
 | Důvod | Kdy | Nastaví |
@@ -473,6 +482,32 @@ Platný kód nastaví cookie a vrátí totéž co `GET /api/pacient`. Neplatný,
 | `zrak` | `pacient.komunikace` zmiňuje větší/velké písmo nebo špatný zrak („špatně vidí“, „slabozraký“). Samotné brýle ne. | `pismo: "xlarge"`, `kontrast: true` |
 | `sluch` | `komunikace` zmiňuje nedoslýchavost, naslouchadlo, „špatně slyší“ | `hlas: 0.85` (rychlost čtení, 1 = normální) |
 | `vek` | věk ≥ 70 a karta nic neříká o zraku | `pismo: "large"` |
+
+### `POST /api/pacient/passkey/volby`
+
+Bez těla. Vrátí volby pro `navigator.credentials.create()` ve tvaru `PublicKeyCredentialCreationOptionsJSON` (binární hodnoty v base64url, knihovna `go-webauthn/webauthn`):
+
+```json
+{"publicKey": {"challenge": "…", "rp": {"name": "planno", "id": "planno.example.cz"},
+  "user": {"id": "…", "name": "planno – tablet pacienta", "displayName": "planno – tablet pacienta"},
+  "pubKeyCredParams": [{"type": "public-key", "alg": -7}, …], "timeout": 120000,
+  "authenticatorSelection": {"authenticatorAttachment": "platform", "residentKey": "preferred", "userVerification": "required"},
+  "attestation": "none", "hints": ["client-device"]}}
+```
+
+`excludeCredentials` (klíče už registrované z tohoto tabletu) chybí, když žádné nejsou. Klíč patří zámku obrazovky tabletu (obličej, otisk, kód zařízení). `user.id` je UUID pacienta a jméno klíče neobsahuje jméno pacienta, protože tablet se sdílí. Challenge platí 2 minuty a jen na jeden pokus. Nové volání předchozí nedokončenou registraci zruší.
+
+### `POST /api/pacient/passkey`
+
+Tělo = `PublicKeyCredential.toJSON()` vytvořeného klíče (`id`, `rawId`, `type`, `response.clientDataJSON`, `response.attestationObject`, `response.transports`). Backend ověří challenge, origin, RP ID a podpis a uloží veřejný klíč → `{"passkey": true}`. Neověřený klíč nebo chybějící volby → 400 `verification failed` (důvod je v logu backendu). Po chybě je potřeba nejdřív znovu `…/passkey/volby`.
+
+### `POST /api/pacient/pin`
+
+```json
+{"pin": "2486"}
+```
+
+PIN místo klíče, když ho tablet vytvořit neumí. Přesně 4 číslice, a ne snadno uhodnutelné (0000, 1111…, 1234, 9876…, stejné pravidlo jako `snadnyPin` ve frontendu) → `{"pin": true}`, jinak 400. Ukládá se jen hash (argon2id se solí), nikdy samotný PIN. Nastavuje se jednou: druhý pokus vrátí 409. Zatím se PIN nikde nezadává. Až se bude ověřovat (třeba obnova bez sestry), musí mít omezený počet pokusů, protože 4 číslice jsou jen 10 000 možností.
 
 ### `GET /api/pacient/plan`
 

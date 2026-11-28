@@ -118,28 +118,39 @@ func hashTokenu(token string) string {
 	return hex.EncodeToString(h[:])
 }
 
-// PacientZTokenu returns the patient of a valid session: not revoked and the
+// Session is a valid tablet session (not revoked, patient not archived).
+type Session struct {
+	PacientID string
+	Passkey   bool // at least one passkey registered from this tablet
+	Pin       bool // PIN set instead of a passkey
+	hash      string
+}
+
+// Zabezpecena: the tablet finished pairing with a passkey or a PIN (#46).
+func (s *Session) Zabezpecena() bool { return s.Passkey || s.Pin }
+
+// PacientZTokenu returns the session of a valid token: not revoked and the
 // patient not archived.
-func (u *Uloziste) PacientZTokenu(ctx context.Context, token string) (string, error) {
+func (u *Uloziste) PacientZTokenu(ctx context.Context, token string) (*Session, error) {
 	if token == "" {
-		return "", ErrNenalezen
+		return nil, ErrNenalezen
 	}
-	h := hashTokenu(token)
-	var pacientID string
+	s := Session{hash: hashTokenu(token)}
 	err := u.pool.QueryRow(ctx, `
-		select s.pacient_id::text from session s join pacient p on p.id = s.pacient_id
-		where s.token_hash = $1 and s.zruseno_at is null and p.archivovan_at is null`, h).Scan(&pacientID)
+		select s.pacient_id::text, s.pin_hash is not null, exists(select 1 from passkey k where k.session_hash = s.token_hash)
+		from session s join pacient p on p.id = s.pacient_id
+		where s.token_hash = $1 and s.zruseno_at is null and p.archivovan_at is null`, s.hash).Scan(&s.PacientID, &s.Pin, &s.Passkey)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", ErrNenalezen
+		return nil, ErrNenalezen
 	}
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	// Last seen, at most once a minute so polling tablets don't write on every request.
 	_, err = u.pool.Exec(ctx, `
 		update session set naposledy_at = now()
-		where token_hash = $1 and (naposledy_at is null or naposledy_at < now() - interval '1 minute')`, h)
-	return pacientID, err
+		where token_hash = $1 and (naposledy_at is null or naposledy_at < now() - interval '1 minute')`, s.hash)
+	return &s, err
 }
 
 // ZrusParovani unpairs all tablets of the patient and drops unused codes.
