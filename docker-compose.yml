@@ -25,11 +25,30 @@ services:
     environment:
       DATABASE_URL: postgres://hjb:${POSTGRES_PASSWORD}@db:5432/hjb?sslmode=disable
       TZ: Europe/Prague
+      # Empty = voice off (/hlas returns 503, tablet falls back to browser TTS)
+      PIPER_URL: http://piper:5000
+    volumes:
+      - hlas:/var/cache/hlas
     depends_on:
       db:
         condition: service_healthy
     ports:
       - "127.0.0.1:8080:8080"
+
+  # Czech TTS for #15; reachable from backend as http://piper:5000
+  piper:
+    build: ./piper
+    restart: unless-stopped
+    cpus: 1
+    mem_limit: 512m
+    volumes:
+      - piper-voices:/data
+    ports:
+      - "127.0.0.1:5000:5000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/voices')"]
+      interval: 10s
+      start_period: 60s
 
   # Public HTTPS without opening ports: `docker compose --profile tunnel up -d`
   cloudflared:
@@ -42,3 +61,5 @@ services:
 
 volumes:
   pgdata:
+  piper-voices:
+  hlas:
