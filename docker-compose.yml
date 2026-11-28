@@ -59,7 +59,29 @@ services:
     depends_on:
       - backend
 
+  # InterSystems IRIS for Health as the hospital system (FHIR R4 at /fhir/r4,
+  # Basic auth SuperUser/SYS). The image is ~4.7 GB and IRIS wants ~2 GB RAM:
+  #   docker compose --profile iris up -d iris && scripts/iris_setup.sh && scripts/iris_seed.sh
+  iris:
+    build: ./iris
+    container_name: hjb-iris
+    profiles: ["iris"]
+    restart: unless-stopped
+    environment:
+      ISC_DATA_DIRECTORY: /durable
+      ISC_CPF_MERGE_FILE: /iris/merge.cpf
+    volumes:
+      - iris-data:/durable
+      - ./iris:/iris:ro,Z
+    ports:
+      - "127.0.0.1:52773:52773"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf -u SuperUser:SYS http://127.0.0.1:52773/fhir/r4/metadata >/dev/null"]
+      interval: 10s
+      start_period: 120s
+
 volumes:
   pgdata:
   piper-voices:
   hlas:
+  iris-data:

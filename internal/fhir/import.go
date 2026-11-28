@@ -299,7 +299,9 @@ func (im *importer) karta() *karta.Karta {
 		VerzeFormatu: "0.1", Ordinace: []karta.Ordinace{}, Udalosti: []karta.Udalost{},
 		Vysledky: []karta.Vysledek{}, Pomucky: []karta.Pomucka{},
 	}
-	if im.b.Meta != nil && hasCode(im.b.Meta.Security, sysActReason, "HTEST") {
+	// On the Bundle in a file; read back from a server only the Patient carries it.
+	if im.b.Meta != nil && hasCode(im.b.Meta.Security, sysActReason, "HTEST") ||
+		im.pac.Meta != nil && hasCode(im.pac.Meta.Security, sysActReason, "HTEST") {
 		t := true
 		k.FiktivniData = &t
 	}

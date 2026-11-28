@@ -511,11 +511,15 @@ Převod je v `internal/fhir`. Export používá standardní prvky FHIR R4 všude
 | `udalosti` | `Task` (poslední stav v `businessStatus`, celá `historie` v extension) |
 | `vysledky` | `DiagnosticReport` + `Observation` za každou hodnotu (`priznak` → `interpretation` H/L, `ref` → `referenceRange` s textem i `low`/`high`) |
 | `pomucky` | `Device` + `DeviceUseStatement` |
-| `fiktivni_data` | `Bundle.meta.security` `HTEST` |
+| `fiktivni_data` | `meta.security` `HTEST` na Bundlu i na každém zdroji (server Bundle neukládá; import ho bere z Bundlu nebo z `Patient`) |
 
 Vzorové karty jako Bundle (to, co vrátí `GET /api/pacienti/{id}/fhir`) jsou v `sample-patients/fhir/`; po změně exportu je přegeneruje `go test ./internal/fhir -run TestVzoryFhir -update`. Bundle „z NIS“ bez našich extensions je `internal/fhir/testdata/nis_bundle.json`.
 
 Export a zpětný import vrátí stejnou kartu (`TestRoundTrip` na všech vzorových kartách). Ztratí se jen `jak_cist` a `upozorneni` (poznámky organizátorů k formátu) a rozdíl mezi prázdnou hodnotou (`""`, `[]`) a chybějícím polem, protože FHIR prázdné hodnoty nezná.
+
+**Transakce pro FHIR server.** `fhir.Transakce` udělá z Bundlu `collection` (nebo `searchset`) `transaction`: každý zdroj `PUT <Typ>/<id>`. Id z exportu jsou stálá, takže reference (`Patient/FIKT-001`) platí i na serveru a opakované odeslání zdroje jen aktualizuje. Z příkazové řádky: `go run ./cmd/fhir-transakce -base <url> <karta nebo bundle>`. Položky, které nová verze karty vynechá, PUT ze serveru nesmaže.
+
+**Lokální IRIS for Health** (FHIR R4 na `http://127.0.0.1:52773/fhir/r4`, Basic `SuperUser`/`SYS`): `docker compose --profile iris up -d iris && scripts/iris_setup.sh && scripts/iris_seed.sh`. Seed pošle vzorové karty jako transakce (bez verzí `_komplikace`, ty jde poslat zvlášť jako argument). Zpátky: `Patient/{id}/$everything` + `Task?patient=Patient/{id}` (Task v Patient compartmentu není) dá po importu stejnou kartu.
 
 **Bundle z jiného systému** (NIS) naše extensions nemá. Import pak:
 - vezme čas ze standardního prvku (`authoredOn`, `issued`, `recordedDate`, `recordedOn`, `period.start`…), jinak z `meta.lastUpdated`, jinak z `Bundle.timestamp`; bez času údaj odmítne,
