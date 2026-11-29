@@ -23,6 +23,8 @@ import (
 var (
 	ErrNenalezen = errors.New("not found")
 	ErrKonflikt  = errors.New("conflict")
+	// ErrZablokovano: too many wrong PINs, the session was revoked.
+	ErrZablokovano = errors.New("too many wrong PINs")
 )
 
 // ChybaVstupu is a client error with a message safe to return.
@@ -43,6 +45,7 @@ func (u *Uloziste) Migruj(ctx context.Context) error {
 		alter table upozorneni add column if not exists prijato_at timestamptz;
 		alter table session add column if not exists pin_hash text;
 		alter table session add column if not exists passkey_volby jsonb;
+		alter table session add column if not exists pin_chyby int not null default 0;
 		create table if not exists passkey (
 			id              bytea primary key,
 			session_hash    text not null references session(token_hash),

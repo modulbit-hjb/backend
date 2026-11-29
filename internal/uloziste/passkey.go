@@ -84,3 +84,68 @@ func (u *Uloziste) NastavPin(ctx context.Context, s *Session, pinHash string) er
 	}
 	return err
 }
+
+// Unlocking the tablet when the app is opened again: the patient confirms with
+// the passkey or the PIN set at pairing. The running sign-in (challenge) is
+// kept in passkey_volby like a registration, and used once.
+
+// AktualizujPasskey stores the credential again after a sign-in (sign counter, flags).
+func (u *Uloziste) AktualizujPasskey(ctx context.Context, s *Session, credID, data []byte) error {
+	_, err := u.pool.Exec(ctx, `update passkey set data = $3 where id = $1 and session_hash = $2`, credID, s.hash, data)
+	return err
+}
+
+// MaxPinChyb wrong PINs in a row revoke the session: 4 digits are 10 000
+// guesses, so the tablet then needs a new code from the nurse.
+const MaxPinChyb = 5
+
+// PokusPin reserves one PIN attempt before the PIN is checked, so parallel
+// guesses cannot get around the limit. It returns the stored hash and how
+// many attempts are left after this one. A session that used up its attempts
+// is revoked here and gets ErrZablokovano.
+func (u *Uloziste) PokusPin(ctx context.Context, s *Session) (pinHash string, zbyva int, err error) {
+	err = pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error {
+		var n int
+		var h *string
+		err := tx.QueryRow(ctx, `
+			update session set pin_chyby = pin_chyby + 1
+			where token_hash = $1 and zruseno_at is null
+			returning pin_chyby, pin_hash`, s.hash).Scan(&n, &h)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNenalezen
+		}
+		if err != nil {
+			return err
+		}
+		if h == nil {
+			return fmt.Errorf("%w: this tablet has no PIN", ErrKonflikt)
+		}
+		if n > MaxPinChyb {
+			if err := zablokuj(ctx, tx, s); err != nil {
+				return err
+			}
+			return ErrZablokovano
+		}
+		pinHash, zbyva = *h, MaxPinChyb-n
+		return nil
+	})
+	return pinHash, zbyva, err
+}
+
+// PinSedi clears the wrong attempts after a correct PIN.
+func (u *Uloziste) PinSedi(ctx context.Context, s *Session) error {
+	_, err := u.pool.Exec(ctx, `update session set pin_chyby = 0 where token_hash = $1`, s.hash)
+	return err
+}
+
+// Zablokuj revokes the session after its last wrong PIN.
+func (u *Uloziste) Zablokuj(ctx context.Context, s *Session) error {
+	return pgx.BeginFunc(ctx, u.pool, func(tx pgx.Tx) error { return zablokuj(ctx, tx, s) })
+}
+
+func zablokuj(ctx context.Context, q querier, s *Session) error {
+	if _, err := q.Exec(ctx, `update session set zruseno_at = now() where token_hash = $1 and zruseno_at is null`, s.hash); err != nil {
+		return err
+	}
+	return audit(ctx, q, s.PacientID, "", "zruseni_parovani", map[string]any{"session": 1, "duvod": "spatny_pin"})
+}
