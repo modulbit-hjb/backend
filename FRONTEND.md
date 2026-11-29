@@ -162,6 +162,7 @@ export function poslouchej({ obnov, obnovUpozorneni, odparovano }) {
 - **Rozumím:** `reaguj(veta.id, 'rozumim')`.
 - **Nerozumím:** `reaguj(veta.id, 'nerozumim')` vrátí `{jednodussi, pokus, nabidnout_sestru}`. Místo textu věty ukaž `jednodussi`. Když je `nabidnout_sestru` (po 3. pokusu nebo když varianty došly), nabídni „Zavolat sestru“: `upozorni('zavolat_sestru', veta.id)`.
 - **Je mi špatně:** `upozorni('je_mi_zle')` vrátí `{upozorneni: {id, …}, novy}`. Opakovaný stisk nové upozornění nevytvoří, dokud ho sestra nevyřídí (`novy: false`). „Odvolat, byl to omyl“ = `odvolej(upozorneni.id)`; 409 znamená, že ho sestra už vyřídila, tlačítko tedy stejně vrať. Po obnovení stránky `mojeUpozorneni()`: je-li v seznamu `je_mi_zle`, ukaž rovnou „Sestra o vás ví“ s jeho `id`.
+- **Zeptejte se:** jen když `ja().otazky`. `POST /api/pacient/otazka {dotaz}` vrátí `{odpoved, vety}`: `veta` = ukaž `vety` (věty plánu, nic nového), `spatne` = odkaž na „Je mi špatně“, `nevim` = „Zeptejte se sestry“. 502/503 = „Teď to nejde, zeptejte se sestry“. Hotové v `src/ZeptatSe.jsx`.
 - **409** u reakce = plán se mezitím změnil: načti `plan()` znovu a reakci nehlas jako chybu.
 
 ## 8. Rychlá kontrola bez frontendu
