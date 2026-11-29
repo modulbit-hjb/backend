@@ -132,10 +132,12 @@ type ja struct {
 	*uloziste.InfoPacienta
 	Passkey *bool `json:"passkey,omitempty"`
 	Pin     *bool `json:"pin,omitempty"`
+	// Otazky: "Zeptat se" works (IRIS is configured, POST /api/pacient/otazka).
+	Otazky bool `json:"otazky"`
 }
 
 func (s *server) jaPro(info *uloziste.InfoPacienta, sess *uloziste.Session) ja {
-	o := ja{InfoPacienta: info}
+	o := ja{InfoPacienta: info, Otazky: s.iris != nil}
 	if s.passkey != nil {
 		o.Passkey, o.Pin = &sess.Passkey, &sess.Pin
 	}

@@ -81,6 +81,14 @@ func main() {
 				return
 			}
 			log.Printf("iris: FHIR server at %s", irisURL)
+			// Loads the embedding model in IRIS now, not on the first question.
+			c2, cancel2 := context.WithTimeout(ctx, time.Minute)
+			defer cancel2()
+			if st, err := s.iris.PlannoStav(c2); err != nil {
+				log.Printf("iris: /planno (Zeptat se) not available: %v", err)
+			} else {
+				log.Printf("iris: /planno Vector Search ready: %v", st)
+			}
 		}()
 	} else {
 		log.Print("iris: IRIS_FHIR_URL not set, /api/iris answers 503")
@@ -174,6 +182,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/pacient/plan", s.getMujPlan())
 	mux.HandleFunc("GET /api/pacient/hlas", s.getHlasPacient())
 	mux.HandleFunc("POST /api/pacient/vety/{id}/reakce", s.postReakce())
+	mux.HandleFunc("POST /api/pacient/otazka", s.postOtazka())
 	mux.HandleFunc("GET /api/pacient/upozorneni", s.getMojeUpozorneni())
 	mux.HandleFunc("POST /api/pacient/upozorneni", s.postUpozorneni())
 	mux.HandleFunc("POST /api/pacient/upozorneni/{id}/odvolat", s.postOdvolat())

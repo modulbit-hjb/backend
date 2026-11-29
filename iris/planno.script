@@ -1,0 +1,7 @@
+zn "FHIRSERVER"
+for f = "Planno.Veta", "Planno.Otazka", "Planno.Otazky" { set sc = $system.OBJ.Load("/iris/"_f_".cls", "ck-d")  if 'sc { do $system.Status.DisplayError(sc) } }
+write !, "Planno classes: ", ##class(%Dictionary.CompiledClass).%ExistsId("Planno.Otazky"), !
+zn "%SYS"
+if '##class(Security.Applications).Exists("/planno") { set p("NameSpace") = "FHIRSERVER", p("DispatchClass") = "Planno.Otazky", p("AutheEnabled") = 32, p("Enabled") = 1, p("Description") = "Planno: otázky pacienta nad schváleným plánem (Vector Search)"  set sc = ##class(Security.Applications).Create("/planno", .p)  if 'sc { do $system.Status.DisplayError(sc) } }
+write !, "/planno: ", ##class(Security.Applications).Exists("/planno"), !
+halt

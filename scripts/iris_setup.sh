@@ -13,3 +13,5 @@ for i in $(seq 1 150); do
   sleep 2
 done
 docker exec -i "$C" iris session IRIS -U %SYS < "$dir/install.script"
+# Planno.Otazky (Vector Search for the tablet's "Zeptat se"), web app /planno.
+docker exec -i "$C" iris session IRIS -U %SYS < "$dir/planno.script"
