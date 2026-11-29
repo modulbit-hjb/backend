@@ -176,7 +176,8 @@ create table session (
     naposledy_at    timestamptz,
     zruseno_at      timestamptz,                   -- sestra odebrala tablet
     pin_hash        text,                          -- argon2id PIN místo přístupového klíče; nastavuje se jednou
-    passkey_volby   jsonb                          -- rozběhnutá registrace klíče (challenge), po dokončení null
+    passkey_volby   jsonb,                         -- rozběhnutá registrace / odemknutí klíčem (challenge), po dokončení null
+    pin_chyby       int not null default 0         -- špatné PINy při odemykání za sebou; po 5. se session zruší
 );
 
 create index on session (pacient_id) where zruseno_at is null;

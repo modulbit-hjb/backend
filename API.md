@@ -549,7 +549,27 @@ Tělo = `PublicKeyCredential.toJSON()` vytvořeného klíče (`id`, `rawId`, `ty
 {"pin": "2486"}
 ```
 
-PIN místo klíče, když ho tablet vytvořit neumí. Přesně 4 číslice, a ne snadno uhodnutelné (0000, 1111…, 1234, 9876…, stejné pravidlo jako `snadnyPin` ve frontendu) → `{"pin": true}`, jinak 400. Ukládá se jen hash (argon2id se solí), nikdy samotný PIN. Nastavuje se jednou: druhý pokus vrátí 409. Zatím se PIN nikde nezadává. Až se bude ověřovat (třeba obnova bez sestry), musí mít omezený počet pokusů, protože 4 číslice jsou jen 10 000 možností.
+PIN místo klíče, když ho tablet vytvořit neumí. Přesně 4 číslice, a ne snadno uhodnutelné (0000, 1111…, 1234, 9876…, stejné pravidlo jako `snadnyPin` ve frontendu) → `{"pin": true}`, jinak 400. Ukládá se jen hash (argon2id se solí), nikdy samotný PIN. Nastavuje se jednou: druhý pokus vrátí 409. Zadává se pak při odemykání tabletu (`POST /api/pacient/odemknout/pin`).
+
+### Odemknutí tabletu
+
+Tablet s klíčem nebo PINem se při každém otevření appky (i po obnovení stránky) a po minutě na pozadí sám zamkne (frontend `src/zamek.js`). Odemkne ho klíč nebo PIN z párování, které ověří tyhle endpointy. Je to zámek obrazovky u lůžka, ne přihlášení: cookie platí dál a ostatní endpointy na odemknutí nečekají. Všechny tři chtějí dokončené spárování (jinak 403 `passkey required`) a bez `PASSKEY_RP_ID` vrací 503.
+
+#### `POST /api/pacient/odemknout/volby`
+
+Bez těla → `{"publicKey": {...}}` pro `navigator.credentials.get()` (binární hodnoty base64url: `challenge`, `allowCredentials[].id`). `userVerification` je `required`. Tablet bez klíče (jen PIN) → 409. Volby platí 2 minuty a na jeden pokus; nové volby nahradí starší i rozběhnutou registraci klíče.
+
+#### `POST /api/pacient/odemknout/klic`
+
+Tělo = `PublicKeyCredential.toJSON()` podpisu (`id`, `rawId`, `type`, `response.clientDataJSON`, `response.authenticatorData`, `response.signature`, `response.userHandle`). Backend ověří challenge, origin, RP ID, příznak ověření uživatele a podpis klíčem z párování → `{"odemceno": true}`. Jinak 400 `verification failed` (důvod v logu) a je potřeba nejdřív znovu `…/odemknout/volby`.
+
+#### `POST /api/pacient/odemknout/pin`
+
+```json
+{"pin": "2486"}
+```
+
+Správný PIN → `{"odemceno": true}`. Špatný → 400 `{"error": "wrong pin", "zbyva": 3}` (kolik pokusů zbývá). Po **5 špatných PINech za sebou** backend tablet odpáruje (zapíše `zruseni_parovani` s `"duvod": "spatny_pin"` do historie a sestře pošle událost `pacient`) a vrátí 401 `{"error": "too many wrong PINs"}`; tablet pak potřebuje nový kód od sestry. Správný PIN nebo odemknutí klíčem počet chyb vynuluje. Pokus se započítá ještě před kontrolou, takže limit neobejdou ani souběžné požadavky. Tablet bez PINu → 409, nejsou to 4 číslice → 400 (pokus se nepočítá).
 
 ### `GET /api/pacient/plan`
 
