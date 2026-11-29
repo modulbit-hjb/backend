@@ -515,6 +515,8 @@ S passkey navíc `"passkey": true|false` (tablet má registrovaný klíč) a `"p
 
 `dite` = pacient je dítě (viz [Dětský režim](#dětský-režim)), tablet ukáže dětský vzhled s maskotem; u dospělého `null`.
 
+`otazky` = funguje „Zeptejte se“ (`POST /api/pacient/otazka`), tedy backend má nastavené IRIS (`IRIS_FHIR_URL`). Při `false` tablet sekci nezobrazí.
+
 `vychozi_nastaveni` = jak má tablet vypadat, dokud si pacient nastavení nezmění sám (#43 ve frontendu). Počítá se jen z karty v `sim_cas` (`internal/karta/nastaveni.go`), nic se nedomýšlí; `null`, když karta nedává důvod nic měnit. Chybějící pole = neměnit.
 
 | Důvod | Kdy | Nastaví |
@@ -619,6 +621,28 @@ Plán namluvený česky jako WAV (Piper, hlas `cs_CZ-jirka-medium`). Hlas čte *
 
 Sestra slyší totéž co pacient na `GET /api/pacienti/{id}/hlas` se stejnými parametry (náhled k `plan-pacienta`).
 
+### `POST /api/pacient/otazka`
+
+Pacient napíše otázku vlastními slovy, odpovědí jsou **věty jeho schváleného plánu** (stejné jako v `GET /api/pacient/plan`, včetně dětských textů a „plán se mění“). Nový text se nikdy nevytváří.
+
+```json
+{"dotaz": "kdy můžu jíst"}
+```
+
+```json
+{"odpoved": "veta", "vety": [{"id": "…", "oblast": "jidlo_piti", "text": "Teď nesmíte jíst.", …}]}
+```
+
+| `odpoved` | Co ukázat |
+| --- | --- |
+| `veta` | `vety` (1–4) s nadpisem „Ve vašem plánu je“. Otázka na jídlo nebo dietu má vždy napřed věty lačnění v pořadí plánu, jinak napřed to, co pacienta teprve čeká. |
+| `spatne` | otázka popisuje příznak („bolí mě břicho“, „je mi zle“): odkázat na tlačítko „Je mi špatně“. `vety` je prázdné. |
+| `nevim` | plán odpověď nemá: „Zeptejte se prosím sestry“. `vety` je prázdné. |
+
+Jak se hledá (IRIS, namespace `FHIRSERVER`, třída `Planno.Otazky`): otázka se převede na embedding (Embedded Python, fastembed, `paraphrase-multilingual-MiniLM-L12-v2`, běží lokálně v IRIS) a v SQL přes `VECTOR_COSINE` se porovná s typickými otázkami ke každé oblasti a s větami pacienta v tabulce `Planno.Veta`. Každá otázka se zapíše do `Planno.Otazka` (pacient, dotaz, odpověď, skóre, čas); nikam mimo nemocniční systém nejde.
+
+400 = prázdný `dotaz` nebo delší než 300 znaků. 503 = IRIS není nastavený (`otazky: false`). 502 = IRIS neodpověděl; tablet ukáže „Teď to nejde. Zeptejte se prosím sestry.“, podrobnosti chyby nedostane.
+
 ### `POST /api/pacient/vety/{id}/reakce`
 
 ```json
@@ -690,6 +714,7 @@ Všechno je z `GET /api/pacient/plan`. Tablet nic nepočítá ani nedomýšlí: 
 | **Celý plán** | všechny věty v pořadí `poradi` (oblasti mají pevné pořadí), nahoře věty `oblast: "zmena"` („Nově“, „Změna“, „Už neplatí“). |
 | **Nerozumím** | `POST /api/pacient/vety/{id}/reakce`, zobrazit vrácené `jednodussi`; `nabidnout_sestru` = nabídnout „Zavolat sestru“. |
 | **Přehrát / Znovu / Pomaleji** | `<audio>` s `GET /api/pacient/hlas`: celý plán bez parametrů, oblast `?oblast=…`, věta `?veta={id}`, „Pomaleji“ přidá `&rychlost=pomaleji`. Při 503 přečíst `text` v prohlížeči. |
+| **Zeptejte se** | `POST /api/pacient/otazka` s `dotaz`; ukázat vrácené `vety`, u `spatne` odkaz na „Je mi špatně“, u `nevim` „Zeptejte se sestry“. Jen když `GET /api/pacient` vrací `otazky: true`. |
 | **Je mi špatně** | `POST /api/pacient/upozorneni` s `typ: "je_mi_zle"`, „Odvolat“ = `POST /api/pacient/upozorneni/{id}/odvolat`. Po obnovení stránky stav z `GET /api/pacient/upozorneni`. |
 
 Při `meni_se: true` ukázat `upozorneni` nahoře; věty o jídle a pití jsou v tu chvíli nahrazené jednou „zeptejte se sestry“ (bez `id`, nejde na ni reagovat).
