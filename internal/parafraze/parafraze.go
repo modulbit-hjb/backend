@@ -88,17 +88,33 @@ type Model interface {
 	JSON(ctx context.Context, system string, uzivatel any, nazev string, schema map[string]any, maxTokens int, out any) (rukopis.Cena, error)
 }
 
-const davka = 20 // sentences per request
+const (
+	davka = 20 // sentences per request
+	// maxTokens covers the reasoning tokens too: a batch of 20 plan sentences
+	// took 6000–7000 completion tokens with anthropic/claude-haiku-5.5.
+	maxTokens = 16000
+)
 
-// Parafrazuj rewrites vety for the profile. The error is set only when the
-// model could not be asked at all; per-sentence failures are in Vysledek.Chyba.
+// Parafrazuj rewrites vety for the profile. The error is set only when no
+// batch reached the model; a failed batch leaves its sentences with
+// Vysledek.Chyba, like a sentence that broke a rule.
 func Parafrazuj(ctx context.Context, m Model, p Profil, vety []Veta) ([]Vysledek, error) {
 	out := make([]Vysledek, len(vety))
+	var posledni error
+	uspech := false
 	for zacatek := 0; zacatek < len(vety); zacatek += davka {
 		konec := min(zacatek+davka, len(vety))
 		if err := parafrazujDavku(ctx, m, p, vety[zacatek:konec], out[zacatek:konec]); err != nil {
-			return nil, err
+			posledni = err
+			for i := zacatek; i < konec; i++ {
+				out[i] = Vysledek{Chyba: err.Error()}
+			}
+			continue
 		}
+		uspech = true
+	}
+	if !uspech && posledni != nil {
+		return nil, posledni
 	}
 	return out, nil
 }
@@ -141,7 +157,7 @@ func parafrazujDavku(ctx context.Context, m Model, p Profil, vety []Veta, out []
 		vstup[i] = vstupVety{ID: strconv.Itoa(i + 1), Oblast: v.Oblast, Stav: v.Stav, Text: v.Text}
 	}
 	var o odpoved
-	if _, err := m.JSON(ctx, Prompt(p), uzivatel(vstup), "detske_vety", schema, 4000, &o); err != nil {
+	if _, err := m.JSON(ctx, Prompt(p), uzivatel(vstup), "detske_vety", schema, maxTokens, &o); err != nil {
 		return err
 	}
 	for i := range out {
@@ -222,7 +238,7 @@ Tvrdá pravidla (porušení je vážná chyba):
 // Hard-rule checks on a paraphrase of v. They are deliberately strict: a
 // rejected sentence falls back to the original approved text.
 var (
-	reCislo      = regexp.MustCompile(`\d+`)
+	reCislo = regexp.MustCompile(`\d+`)
 	// Units (any ending) and number words (whole words only, so „jednoduše“ passes).
 	reCisloSlovy = regexp.MustCompile(`(?i)(?:^|[^\p{L}])(?:(hodin|minut|tablet|kapk|dávk|půlnoc|poledn)\p{L}*|(jedna|jeden|jedno|jednu|dva|dvě|tři|čtyři|pět|šest|sedm|osm|devět|deset|jedenáct|dvanáct|dvacet|třicet|půl|čtvrt|mg|ml)(?:[^\p{L}]|$))`)
 	reSlib       = regexp.MustCompile(`(?i)nebude to bolet|nebolí|nic se ti nestane|nic se nestane`)
@@ -231,7 +247,7 @@ var (
 	reSestra     = regexp.MustCompile(`(?i)zeptejte se|sestr`)
 	reSestraD    = regexp.MustCompile(`(?i)zeptej|sestr`)
 	reNejist     = regexp.MustCompile(`(?i)nesmíš|nejez|nepij|nalačno|nic nej|nemůžeš jíst|nemůžeš pít|jíst zatím ne`)
-	reSmiJist    = regexp.MustCompile(`(?i)(můžeš|smíš|můžete|smíte)\s+(jíst|se najíst|něco sníst)`)
+	reSmiJist    = regexp.MustCompile(`(?i)(?:^|[^\p{L}])(můžeš|smíš|můžete|smíte)\s+(jíst|se najíst|něco sníst)`) // whole words: „nesmíš jíst“ is no permission
 	reOtazka     = regexp.MustCompile(`(?i)(co|jestli|zda|kdy|než)\s+(můžeš|smíš|můžete|smíte)\s+(jíst|se najíst|něco sníst)`)
 	reKrev       = regexp.MustCompile(`(?i)krev|krve|krví|jehl|píchn|injekc|kanyl|řez|říznout|(?:^|[^\p{L}])rán[aěuy]`)
 )

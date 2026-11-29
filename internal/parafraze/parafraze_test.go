@@ -3,6 +3,8 @@ package parafraze
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -39,6 +41,9 @@ func TestZkontroluj(t *testing.T) {
 		{"zrána projde", Veta{"odbery", "ano", "Sestra Vám odebere vzorek."}, "Zrána ti sestřička vezme vzorek.", krev, true},
 		{"slib", Veta{"odbery", "ano", "Sestra Vám odebere krev."}, "Nebude to bolet.", nic, false},
 		{"lačnění", Veta{"jidlo_piti", "ne", "Teď nesmíte jíst."}, "Teď nic nejez.", nic, true},
+		{"nesmíš jíst", Veta{"jidlo_piti", "ne", "Teď nesmíte jíst."}, "Teď nesmíš jíst.", nic, true},
+		{"nemůžeš jíst", Veta{"jidlo_piti", "ne", "Teď nesmíte jíst."}, "Teď nemůžeš jíst ani pít.", nic, true},
+		{"smíš jíst při lačnění", Veta{"jidlo_piti", "ne", "Teď nesmíte jíst."}, "Nesmíš pít, ale smíš jíst.", nic, false},
 		{"lačnění ztracené", Veta{"jidlo_piti", "ne", "Teď nesmíte jíst."}, "Teď počkej na sestřičku.", nic, false},
 		{"smí jíst navíc", Veta{"jidlo_piti", "zeptat_se", "Zeptejte se sestry, co smíte jíst a pít."}, "Zeptej se sestřičky. Můžeš jíst.", nic, false},
 		{"zeptat se", Veta{"jidlo_piti", "zeptat_se", "Zeptejte se sestry, co smíte jíst a pít."}, "Než něco sníš nebo vypiješ, zeptej se sestřičky.", nic, true},
@@ -84,5 +89,58 @@ func TestParafrazuj(t *testing.T) {
 	}
 	if out[2].Text != "" || out[2].Chyba == "" {
 		t.Errorf("2 missing should fall back: %+v", out[2])
+	}
+}
+
+// davkovyModel fails the requests listed in selze (0-based) and answers the
+// others with „Lék dostaneš.“ for every sentence.
+type davkovyModel struct {
+	selze  map[int]bool
+	volani int
+}
+
+func (d *davkovyModel) JSON(_ context.Context, _ string, uzivatel any, _ string, _ map[string]any, _ int, out any) (rukopis.Cena, error) {
+	n := d.volani
+	d.volani++
+	if d.selze[n] {
+		return rukopis.Cena{}, errors.New("model stopped: length")
+	}
+	var o odpoved
+	for i := 1; strings.Contains(uzivatel.(string), "id "+strconv.Itoa(i)+" |"); i++ {
+		o.Vety = append(o.Vety, struct {
+			ID         string `json:"id"`
+			Text       string `json:"text"`
+			Jednodussi string `json:"jednodussi"`
+		}{strconv.Itoa(i), "Lék dostaneš.", ""})
+	}
+	b, _ := json.Marshal(o)
+	return rukopis.Cena{}, json.Unmarshal(b, out)
+}
+
+func TestParafrazujSelhanaDavka(t *testing.T) {
+	vety := make([]Veta, davka+5)
+	for i := range vety {
+		vety[i] = Veta{"leky", "ano", "Lék dostanete."}
+	}
+	m := &davkovyModel{selze: map[int]bool{0: true}}
+	out, err := Parafrazuj(context.Background(), m, Profil{Vek: 9}, vety)
+	if err != nil {
+		t.Fatalf("one failed batch must not fail the run: %v", err)
+	}
+	if m.volani != 2 {
+		t.Fatalf("volani = %d, the second batch must still be asked", m.volani)
+	}
+	for i, r := range out {
+		if i < davka && (r.Text != "" || r.Chyba == "") {
+			t.Errorf("%d: failed batch should keep the original: %+v", i, r)
+		}
+		if i >= davka && r.Text != "Lék dostaneš." {
+			t.Errorf("%d: second batch lost: %+v", i, r)
+		}
+	}
+
+	m = &davkovyModel{selze: map[int]bool{0: true, 1: true}}
+	if _, err := Parafrazuj(context.Background(), m, Profil{Vek: 9}, vety); err == nil {
+		t.Fatal("every batch failed, want an error")
 	}
 }
